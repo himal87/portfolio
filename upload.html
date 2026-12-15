@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2efe6">
-<meta name="description" content="Sign in to Online Games and keep your own HTML games in your private library.">
+<meta name="description" content="Publish an HTML game to the Online Games public collection and keep a private copy in your account.">
 <title>Upload Your Game — Online Games</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +29,9 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 .modal{position:fixed;inset:0;background:rgba(16,24,19,.84);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-card{width:min(1000px,100%);height:min(750px,88vh);background:#0f1713;border:1px solid #566454;display:flex;flex-direction:column}.modal-head{display:flex;align-items:center;justify-content:space-between;color:#f5f1e7;padding:12px 16px;font-size:11px}.modal-head button{border:1px solid #566454;background:#26372c;color:#fff;padding:8px 11px;font-size:10px}.modal iframe{width:100%;height:100%;border:0;background:#fff}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.private-note{white-space:normal}.topbar-inner,.page{width:calc(100% - 32px)}}
 @media(max-width:520px){.topbar{height:64px}.page{padding-top:30px}.panel{padding:19px}.upload-grid{grid-template-columns:1fr}.upload-grid .wide{grid-column:auto}.game-row{align-items:flex-start;flex-direction:column}.game-row-actions{justify-content:flex-start}.brand{font-size:11px}}
+
+.publish-consent label{display:flex;align-items:flex-start;gap:10px;line-height:1.55;font-weight:600;color:#4d554b}
+.publish-consent input{width:15px;height:15px;flex:0 0 15px;margin:1px 0 0;accent-color:var(--red)}
 </style>
 </head>
 <body>
@@ -64,7 +67,7 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 <div class="steps">
 <div class="step"><span class="step-num">01</span><div><strong>Create your account</strong><p>Sign in with your email address and password, or your Google account.</p></div></div>
 <div class="step"><span class="step-num">02</span><div><strong>Upload your game</strong><p>Add a title and choose a self-contained HTML game file.</p></div></div>
-<div class="step"><span class="step-num">03</span><div><strong>Open it whenever you like</strong><p>Your uploads stay in your account's private game library.</p></div></div>
+<div class="step"><span class="step-num">03</span><div><strong>Open it whenever you like</strong><p>Your published game appears in All Games after the site-owner games. A private copy also stays in your account library.</p></div></div>
 </div>
 <div class="file-rule"><strong>FILE REQUIREMENTS</strong><br>Single-file HTML games (.html or .htm), up to 5 MB each. Games run in an isolated preview frame and cannot read this website's page or account session.</div>
 </aside>
@@ -77,13 +80,14 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 </section>
 <section class="panel" id="libraryPanel">
 <div class="user-row"><div><div class="panel-kicker">SIGNED IN</div><div class="user-email" id="userIdentity"></div></div><button class="small-btn" id="signOutBtn" type="button">SIGN OUT</button></div>
-<div class="panel-kicker">YOUR PRIVATE LIBRARY</div><h2>Upload a game</h2><p class="panel-copy">Save a self-contained HTML game to your account.</p>
+<div class="panel-kicker">PUBLISH A GAME</div><h2>Upload a game</h2><p class="panel-copy">Publish your HTML game in All Games. It appears after the site-owner games, and a private copy stays in your account library.</p>
 <form id="uploadForm">
 <div class="upload-grid">
 <div class="field"><label for="gameTitle">Game title</label><input id="gameTitle" maxlength="60" required placeholder="My arcade game"></div>
 <div class="field"><label for="gameFile">Game file</label><label class="dropzone" for="gameFile"><input id="gameFile" type="file" accept=".html,.htm,text/html" required><span class="drop-icon">↑</span><strong id="fileLabel">Choose an HTML file</strong><small>Click to browse · Maximum 5 MB</small></label></div>
 <div class="field wide"><label for="gameDescription">Description (optional)</label><textarea id="gameDescription" maxlength="240" placeholder="What is this game about?"></textarea></div>
-<div class="wide"><button class="primary" id="uploadButton" type="submit">UPLOAD TO MY LIBRARY</button></div>
+<div class="field wide publish-consent"><label><input id="publishConsent" type="checkbox" required><span>I agree to publish this game publicly in All Games. Anyone visiting the website will be able to play it.</span></label></div>
+<div class="wide"><button class="primary" id="uploadButton" type="submit">PUBLISH TO ALL GAMES</button></div>
 </div>
 </form>
 <div class="status-line" id="uploadStatus" aria-live="polite"></div>
@@ -177,19 +181,23 @@ async function previewGame(game){
 }
 function closePreview(){$('#previewModal').classList.remove('open');$('#gameFrame').src='about:blank'}
 async function deleteGame(game,button){
- if(!confirm('Delete "'+game.title.replace(/"/g,'')+'" from your library?'))return;
+ if(!confirm('Delete "'+game.title.replace(/"/g,'')+'" from your private library and All Games?'))return;
  button.disabled=true;
- const removed=await client.storage.from('user-games').remove([game.storage_path]);
- if(removed.error){button.disabled=false;message(uploadStatus,removed.error.message,'error');return}
+ const publicFile=await client.storage.from('community-games').remove([game.storage_path]);
+ if(publicFile.error){button.disabled=false;message(uploadStatus,publicFile.error.message,'error');return}
+ const publicRow=await client.from('community_games').delete().eq('storage_path',game.storage_path);
+ if(publicRow.error){button.disabled=false;message(uploadStatus,'The public file was removed, but its All Games listing could not be deleted: '+publicRow.error.message,'error');return}
+ const privateFile=await client.storage.from('user-games').remove([game.storage_path]);
+ if(privateFile.error){button.disabled=false;message(uploadStatus,'The public listing was removed, but the private file could not be deleted: '+privateFile.error.message,'error');return}
  const result=await client.from('user_games').delete().eq('id',game.id);
- if(result.error){message(uploadStatus,'File removed, but its library entry could not be deleted: '+result.error.message,'error');}
- else message(uploadStatus,'Game deleted from your library.','success');
+ if(result.error){message(uploadStatus,'Files removed, but the private library entry could not be deleted: '+result.error.message,'error');}
+ else message(uploadStatus,'Game deleted from your library and All Games.','success');
  await loadGames();
 }
 function showLibrary(user){
  currentUser=user;$('#authLayout').style.display='none';$('#libraryPanel').style.display='block';
  $('#userIdentity').textContent=user.email||'Signed-in account';
- $('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#fileLabel').textContent='Choose an HTML file';
+ $('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#publishConsent').checked=false;$('#fileLabel').textContent='Choose an HTML file';
  message(uploadStatus,'');loadGames();
 }
 function renderSession(session){
@@ -263,17 +271,33 @@ $('#uploadForm').addEventListener('submit',async e=>{
  if(!/\.html?$/i.test(file.name)){message(uploadStatus,'Only .html or .htm files are accepted.','error');return}
  if(file.size>5*1024*1024){message(uploadStatus,'The file is larger than 5 MB.','error');return}
  if(!title){message(uploadStatus,'Enter a title for your game.','error');return}
+ if(!$('#publishConsent').checked){message(uploadStatus,'Confirm that this game may be published publicly in All Games.','error');return}
  setBusy($('#uploadButton'),true);
  const path=currentUser.id+'/'+crypto.randomUUID()+'.html';
- const upload=await client.storage.from('user-games').upload(path,file,{contentType:'text/html',cacheControl:'3600',upsert:false});
- if(upload.error){setBusy($('#uploadButton'),false,'UPLOAD TO MY LIBRARY');message(uploadStatus,upload.error.message,'error');return}
+ const privateUpload=await client.storage.from('user-games').upload(path,file,{contentType:'text/html',cacheControl:'3600',upsert:false});
+ if(privateUpload.error){setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');message(uploadStatus,privateUpload.error.message,'error');return}
+ const publicUpload=await client.storage.from('community-games').upload(path,file,{contentType:'text/html',cacheControl:'3600',upsert:false});
+ if(publicUpload.error){
+  await client.storage.from('user-games').remove([path]);
+  setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');message(uploadStatus,publicUpload.error.message,'error');return;
+ }
  const saved=await client.from('user_games').insert({user_id:currentUser.id,title,description,storage_path:path,original_file_name:file.name,file_size:file.size});
  if(saved.error){
+  await client.storage.from('community-games').remove([path]);
   await client.storage.from('user-games').remove([path]);
-  setBusy($('#uploadButton'),false,'UPLOAD TO MY LIBRARY');message(uploadStatus,saved.error.message,'error');return;
+  setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');message(uploadStatus,saved.error.message,'error');return;
  }
- setBusy($('#uploadButton'),false,'UPLOAD TO MY LIBRARY');$('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#fileLabel').textContent='Choose an HTML file';
- message(uploadStatus,'Your game has been saved to your private library.','success');loadGames();
+ const published=await client.from('community_games').insert({user_id:currentUser.id,title,description,storage_path:path,original_file_name:file.name,file_size:file.size});
+ if(published.error){
+  await client.from('user_games').delete().eq('storage_path',path);
+  await client.storage.from('community-games').remove([path]);
+  await client.storage.from('user-games').remove([path]);
+  setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');message(uploadStatus,published.error.message,'error');return;
+ }
+ setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');
+ $('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#publishConsent').checked=false;$('#fileLabel').textContent='Choose an HTML file';
+ message(uploadStatus,'Your game is now published in All Games, below the site-owner games. Returning to the collection…','success');
+ window.setTimeout(()=>{window.location.href='index.html#gameLibrary'},1400);
 });
 $('#refreshGames').addEventListener('click',loadGames);
 $('#closePreview').addEventListener('click',closePreview);
