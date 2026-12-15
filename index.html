@@ -935,7 +935,7 @@ function renderRotatingFeaturedGames(){
 }
 renderRotatingFeaturedGames();
 const modal=$('#gameModal'),gameWindow=$('.game-window',modal),content=$('#gameContent'),message=$('#gameMessage');
-let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null,chessDifficulty=null,gameDifficulty=null;
+let activeGame=null,cleanupGame=function(){},currentFilter='All',allGamesExpanded=false,plays=0,chessModeChoice=null,chessDifficulty=null,gameDifficulty=null;
 let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0;
 let ludoPartyMode=false,ludoPartyIsHost=false,ludoPartyStarted=false,ludoPartyCode='',ludoPartySeat=0,ludoPartyPeer=null,ludoPartyGuestConn=null,ludoPartyConnections=new Map(),ludoPartyDifficulty='medium';
 let preferredRoomGame='',gameFullscreenFallback=false,gameFullscreenActive=false,gameFullscreenJustExited=false;
@@ -2549,7 +2549,6 @@ function updateGameCount(){
 updateGameCount();
 const gameGridObserver=new MutationObserver(updateGameCount);
 gameGridObserver.observe($('#gameGrid'),{childList:true});
-let allGamesExpanded=false;
 function applyFilter(filter,query){
  currentFilter=filter;
  const cards=$('#gameGrid .game-card');
