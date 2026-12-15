@@ -154,7 +154,7 @@ async function syncProviderAvailability(){
  if(!configured)return;
  const notice=$('#providerNotice');
  try{
-  const response=await fetch(cfg.url.replace(/\\/+$/,'')+'/auth/v1/settings',{headers:{apikey:cfg.publishableKey}});
+  const response=await fetch(cfg.url+'/auth/v1/settings',{headers:{apikey:cfg.publishableKey}});
   if(!response.ok)throw new Error('Provider settings could not be checked.');
   const settings=await response.json();
   const external=settings.external||{};
