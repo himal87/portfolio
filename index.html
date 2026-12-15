@@ -999,6 +999,7 @@ function updateGameCount(){
  const total=$$('#gameGrid .game-card').length;
  $('#headerGameCount').textContent=String(total);
  $('#heroGameCount').textContent=String(total);
+ applyFilter(currentFilter,$('#searchInput').value);
 }
 updateGameCount();
 const gameGridObserver=new MutationObserver(updateGameCount);
