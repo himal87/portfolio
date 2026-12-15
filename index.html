@@ -3183,10 +3183,14 @@ advertiseForm.addEventListener('submit',async e=>{
   if(!response.ok||result.ok!==true)throw new Error(result.message||'The enquiry could not be saved. Please try again.');
   advertiseForm.reset();
   advertiseStatus.textContent=result.message||'Your enquiry has been recorded.';
+  if(result.emailSent===true)alert('Email address checked successfully. Your advertising enquiry has been sent.');
+  else alert(result.message||'Your enquiry was saved, but email notification was not confirmed.');
  }catch(error){
-  advertiseStatus.textContent=error.name==='TimeoutError'
+  const message=error.name==='TimeoutError'
    ?'The server took too long to respond. Your enquiry may have been saved; check your inbox before submitting again.'
    :(error.message||'Unable to submit right now. Please try again.');
+  advertiseStatus.textContent=message;
+  alert(message);
  }finally{
   advertiseSubmit.disabled=false;
   advertiseSubmit.innerHTML='SEND ENQUIRY <span aria-hidden="true">↗</span>';
