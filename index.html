@@ -1833,6 +1833,21 @@ function startLudoPartyGame(){
  ludoPartyConnections.forEach((conn,seat)=>{if(conn&&conn.open)conn.send({type:'ludo-party-start',state:JSON.parse(JSON.stringify(ludoState)),seat,difficulty:ludoPartyDifficulty})});
  ludoBroadcastState();ludoScheduleCpu();
 }
+function resetLudoPartySection(){
+ ludoPartyMode=false;
+ const section=$('#friendPlay');
+ if(!section)return;
+ section.querySelector('.section-kicker').textContent='Same game, different places';
+ section.querySelector('.section-head h2').textContent='Play with a friend';
+ section.querySelector('.section-note').textContent='Two players · One match';
+ $('#friendPlay .friend-multiplayer').hidden=false;
+ $('#createRoomBtn').innerHTML='<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v8M15 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>GENERATE ROOM CODE ↗';
+ $('#joinRoomBtn').innerHTML='<svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 11h6m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>JOIN ROOM ↗';
+ $('#roomCodeWrap').hidden=true;$('#createRoomBtn').disabled=false;$('#joinRoomBtn').disabled=false;
+ $('#hostRoomStatus').textContent='Not connected';$('#joinRoomStatus').textContent='Waiting for a room code';
+ $('#friendGameStatus').textContent="Create a room or join your friend's room above. Once both players are connected and the request is accepted, choose one of these games in the multiplayer game picker.";
+ if($('#startLudoPartyBtn'))$('#startLudoPartyBtn').remove();
+}
 function leaveLudoParty(notify){
  if(notify!==false&&ludoPartyIsHost)ludoPartyConnections.forEach(conn=>{try{if(conn&&conn.open)conn.send({type:'ludo-party-ended'})}catch(e){}});
  if(ludoPartyGuestConn){try{ludoPartyGuestConn.close()}catch(e){}}
@@ -1842,9 +1857,8 @@ function leaveLudoParty(notify){
  ludoTimers.forEach(clearTimeout);ludoTimers=[];if(ludoDieTimer){clearTimeout(ludoDieTimer);ludoDieTimer=null;}ludoRolling=false;
  if(ludoMode==='friends'){ludoMode=null;ludoState=null;}
  if(activeGame==='ludo'){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';activeGame=null;}
- $('#endOnlineRoom').hidden=true;$('#createRoomBtn').disabled=false;$('#joinRoomBtn').disabled=false;
- if($('#startLudoPartyBtn'))$('#startLudoPartyBtn').remove();
- if(ludoPartyMode){$('#roomCodeWrap').hidden=true;ludoPartyStatus('host','Ludo room ended. Generate a new code or join another room.');ludoPartyStatus('join','Ludo room ended. Enter a new code to join.');}
+ $('#endOnlineRoom').hidden=true;
+ resetLudoPartySection();
 }
 
 async function makeRoom(){
@@ -2147,6 +2161,7 @@ if(publicGamesClient){publicGamesClient.auth.onAuthStateChange((event,session)=>
 else $('#communityFeed').innerHTML='<div class="community-feed-empty">Community services are not configured yet.</div>';
 $('#gameGrid').addEventListener('click',e=>{
  const card=e.target.closest('.game-card');if(!card)return;
+ if(card.dataset.id!=='ludo'&&ludoPartyMode){if(ludoPartyPeer)leaveLudoParty(true);else resetLudoPartySection();}
  if(card.dataset.communityPath){openCommunityGame(card.dataset.communityPath,card.dataset.name,card.dataset.id);return}
  openGame(card.dataset.id);
 });
