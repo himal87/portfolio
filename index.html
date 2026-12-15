@@ -44,6 +44,14 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .header-count{font-size:11px;font-weight:800;color:#303b32}
 @media(max-width:650px){.nav-link[data-nav="home"],.nav-link[data-nav="games"],.nav-link[data-nav="friend"]{font-size:14px;font-weight:800}.header-count{font-size:10px}}
 @media(max-width:420px){.header-count{font-size:9px;padding-left:7px;letter-spacing:0}.header-inner{gap:8px}.header-right{gap:5px}.brand{font-size:10.5px}.menu-toggle{padding:6px 7px}}
+
+/* Give every primary navigation item equal visual emphasis. */
+.site-nav .nav-link,.site-nav .nav-link[data-nav]{font-size:14px;font-weight:800;letter-spacing:-.015em;color:#343d34}
+.site-nav .nav-link:hover,.site-nav .nav-link.active{color:var(--red)}
+.header-count{font-size:12px;font-weight:800;letter-spacing:.045em;color:#303b32}
+@media(max-width:850px) and (min-width:651px){.site-nav{gap:12px}.site-nav .nav-link,.site-nav .nav-link[data-nav]{font-size:12px}.header-count{font-size:10px;padding-left:9px}}
+@media(max-width:650px){.site-nav .nav-link,.site-nav .nav-link[data-nav]{font-size:14px;font-weight:800}.header-count{font-size:10px}}
+@media(max-width:420px){.header-count{font-size:9px;font-weight:800;letter-spacing:0;padding-left:7px}}
 </style>
 </head>
 <body>
