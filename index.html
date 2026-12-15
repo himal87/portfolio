@@ -446,16 +446,18 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 }
 
 .game-content:has(.snake-canvas){padding:0;background:#07131d;min-height:0}.snake-canvas{display:block;width:100%;max-width:640px;height:auto;max-height:none;aspect-ratio:20/14;flex:0 1 auto;object-fit:contain;margin:auto}
-/* Ludo dice controls belong in the unused space inside the STATUS HUD, below IN PROGRESS. */
-.game-hud:has(+ .game-content #ludoBoard) .hud-status-box{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:3px!important;min-width:0!important;overflow:visible!important}
-.game-hud:has(+ .game-content #ludoBoard) .hud-status-box #hudStatus{white-space:nowrap!important}
-.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel{position:static!important;width:100%!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;margin:4px 0 0!important;padding:5px 4px!important;border:1px solid #c9c3b5!important;border-radius:5px!important;background:#e8e4d9!important;color:#26392f!important;box-shadow:none!important;text-align:center!important}
-.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel .ludo-overline{font-size:6px!important;color:#596257!important;letter-spacing:.08em!important}
-.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel .ludo-dice-scene{width:62px!important;height:62px!important;transform:scale(.72)!important;margin:-5px 0!important}
-.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel #ludoDice{font:800 8px "IBM Plex Mono",monospace!important;min-height:10px!important}
-.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel .ludo-roll-button{width:100%!important;min-height:27px!important;padding:5px 3px!important;font-size:7px!important}
+
+/* Ludo: position the 3D die clearly below IN PROGRESS inside the dark status box. */
+.game-hud:has(+ .game-content #ludoBoard) .hud-status-box{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;overflow:visible!important;padding:9px 7px!important;min-height:0!important}
+.game-hud:has(+ .game-content #ludoBoard) .hud-status-box #hudStatus{order:0!important;margin-bottom:0!important}
+.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel{order:1!important;position:static!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-width:0!important;margin:30px 0 4px!important;padding:12px 7px!important;border:1px solid #46584e!important;border-radius:7px!important;background:linear-gradient(155deg,#1b2922,#101a15)!important;color:#f1f0e8!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 5px 14px rgba(0,0,0,.22)!important;text-align:center!important}
+.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel .ludo-overline{font-size:7px!important;color:#c1cbbb!important;letter-spacing:.1em!important}
+.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel .ludo-dice-scene{width:96px!important;height:96px!important;transform:scale(.9)!important;margin:0!important}
+.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel #ludoDice{font:800 10px "IBM Plex Mono",monospace!important;color:#f1df9e!important;min-height:13px!important}
+.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel .ludo-roll-button{width:100%!important;min-height:36px!important;padding:8px 4px!important;font-size:8px!important}
+.game-hud:has(+ .game-content #ludoBoard) .hud-status-box #hudDifficulty{order:2!important;margin-top:5px!important}
 .game-help #ludoDicePanel{display:none!important}
-@media(max-width:760px){.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel{padding:4px 2px!important}.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel .ludo-dice-scene{transform:scale(.62)!important;margin:-9px 0!important}}
+@media(max-width:760px){.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel{margin-top:20px!important;padding:9px 5px!important}.game-hud:has(+ .game-content #ludoBoard) .hud-status-box .ludo-dice-panel .ludo-dice-scene{transform:scale(.78)!important}}
 </style>
 <style>
 /* Game layout: keep the playable surface large and move secondary actions out of it. */
@@ -1513,7 +1515,8 @@ function ludoShowBoard(){
  dicePanel.innerHTML='<span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-1" aria-label="Three-dimensional die ready to roll"><span id="ludoDieNumber" class="ludo-die-number" aria-hidden="true">1</span><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button>';
  const statusBox=$('.game-hud .hud-status-box');
  if(!statusBox)throw new Error('Ludo status panel not found');
- statusBox.appendChild(dicePanel);
+ const difficultyLine=$('#hudDifficulty');
+ if(difficultyLine&&difficultyLine.parentElement===statusBox)statusBox.insertBefore(dicePanel,difficultyLine);else statusBox.appendChild(dicePanel);
  const side=$('#snakeControls');
  side.hidden=false;side.className='snake-controls ludo-side-actions';
  side.innerHTML='<div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div>';
