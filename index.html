@@ -536,6 +536,37 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  .hud-value{font-size:11px}
  .hud-difficulty{font-size:5px}
 }
+
+/* Ludo controls live in the right control rail, never over the board. */
+.game-window-body:has(.ludo-wrap){grid-template-columns:minmax(0,1fr) 190px!important;gap:8px!important}
+.game-window-body:has(.ludo-wrap) .game-hud{gap:4px;margin-bottom:4px!important}
+.game-window-body:has(.ludo-wrap) .hud-box{min-height:34px;padding:3px 6px!important}
+.game-window-body:has(.ludo-wrap) .hud-label{font-size:6px}
+.game-window-body:has(.ludo-wrap) .hud-value{font-size:10px;margin-top:1px}
+.game-window-body:has(.ludo-wrap) .hud-difficulty{display:none}
+.game-content:has(.ludo-wrap){height:auto!important;min-height:0!important;padding:4px!important;overflow:hidden!important;align-items:center!important;justify-content:center!important}
+.ludo-wrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+.ludo-board-canvas{width:min(100%,calc(100vh - 150px))!important;height:auto!important;max-width:600px!important;max-height:calc(100vh - 150px)!important;flex:0 1 auto!important}
+#snakeControls.ludo-side-controls{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:8px 6px!important;background:#e8e4d9;border:1px solid #d8d2c5;border-radius:4px}
+.ludo-side-turn,.ludo-side-dice{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border:1px solid #c9c3b5;background:#f4f1e8;border-radius:5px;color:#26392f;text-align:center}
+.ludo-side-turn strong,.ludo-side-dice strong{font:800 10px "IBM Plex Mono",monospace;letter-spacing:.05em}
+.ludo-side-dice .ludo-dice-scene{width:76px;height:76px;transform:scale(.72);margin:-8px 0}
+.ludo-side-dice .ludo-roll-button{width:100%;padding:8px 5px;font-size:9px}
+.ludo-side-controls .ludo-player-pills{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ludo-side-controls .ludo-player-pill{padding:6px 3px;font-size:7px;text-align:center;white-space:normal}
+.ludo-side-controls .ludo-state-text{color:#344238;font-size:7px;line-height:1.35;min-height:0}
+.ludo-side-controls .ludo-local-controls{display:flex;flex-direction:column;gap:5px}
+.ludo-side-controls .ludo-local-controls .small-control{width:100%;min-height:30px;font-size:7px;padding:6px 3px}
+@media(max-width:760px){
+ .game-window-body:has(.ludo-wrap){grid-template-columns:minmax(0,1fr)!important}
+ .game-content:has(.ludo-wrap){height:auto!important;min-height:0!important}
+ .ludo-board-canvas{width:min(100%,calc(100vw - 34px),calc(100vh - 235px))!important;max-height:calc(100vh - 235px)!important}
+ #snakeControls.ludo-side-controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important}
+ .ludo-side-turn,.ludo-side-dice{min-width:0}
+ .ludo-side-controls .ludo-player-pills,.ludo-side-controls .ludo-state-text,.ludo-side-controls .ludo-local-controls{grid-column:1/-1}
+ .ludo-side-controls .ludo-local-controls{flex-direction:row}
+ .ludo-side-controls .ludo-local-controls .small-control{flex:1}
+}
 </style></head>
 <body>
 <header class="site-header"><div class="header-inner">
@@ -1421,7 +1452,10 @@ function ludoOpenFriendsSection(){
 function ludoShowBoard(){
  ludoLastNotifiedTurn=null;if(ludoTurnToastTimer){clearTimeout(ludoTurnToastTimer);ludoTurnToastTimer=null;}
  const isParty=ludoMode==='friends'||ludoMode==='online';
- content.innerHTML='<div class="ludo-wrap"><div class="ludo-topbar"><div class="ludo-turn-copy"><span class="ludo-overline">CURRENT TURN</span><strong id="ludoTurn" aria-live="polite">RED PLAYER</strong></div><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-1" aria-label="Three-dimensional die ready to roll"><span id="ludoDieNumber" class="ludo-die-number" aria-hidden="true">1</span><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><div class="ludo-roll-panel"><span class="ludo-overline">ROLL THE DICE</span><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL</button></div></div><div id="ludoTurnToast" class="ludo-turn-toast" role="status" aria-live="polite" hidden><strong id="ludoTurnToastTitle">YOUR TURN</strong><span id="ludoTurnToastHint">YOU ARE RED · ROLL THE DICE</span></div><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas><div id="ludoPlayers" class="ludo-player-pills"></div><div id="ludoStateText" class="ludo-state-text">Roll the dice to begin your turn.</div><div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div></div>';
+ content.innerHTML='<div class="ludo-wrap"><div id="ludoTurnToast" class="ludo-turn-toast" role="status" aria-live="polite" hidden><strong id="ludoTurnToastTitle">YOUR TURN</strong><span id="ludoTurnToastHint">YOU ARE RED · ROLL THE DICE</span></div><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas></div>';
+ const side=$('#snakeControls');
+ side.hidden=false;side.className='ludo-side-controls';
+ side.innerHTML='<div class="ludo-side-turn"><span class="ludo-overline">CURRENT TURN</span><strong id="ludoTurn" aria-live="polite">RED PLAYER</strong></div><div class="ludo-side-dice"><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-1" aria-label="Three-dimensional die ready to roll"><span id="ludoDieNumber" class="ludo-die-number" aria-hidden="true">1</span><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><span class="ludo-overline">ROLL THE DICE</span><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL</button></div><div id="ludoPlayers" class="ludo-player-pills"></div><div id="ludoStateText" class="ludo-state-text">Roll the dice to begin your turn.</div><div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div>';
  $('#ludoRoll').addEventListener('click',ludoRequestRoll);
  $('#ludoChangeMode').hidden=isParty;$('#ludoChangeDifficulty').hidden=isParty;
  $('#ludoChangeDifficulty').addEventListener('click',()=>{ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;gameDifficulty=null;renderDifficultyPicker('ludo')});
