@@ -21,6 +21,19 @@
 footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;color:#818176;font:9px 'IBM Plex Mono',monospace;letter-spacing:.035em}footer a{color:#555c53}footer a:hover{color:var(--red)}
 /* Game window */.game-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(21,29,24,.76)}.game-modal.open{display:flex}.game-window{width:min(940px,100%);max-height:95vh;overflow:auto;background:var(--paper);border:1px solid #373e35;box-shadow:0 20px 70px rgba(0,0,0,.32);animation:appear .18s ease}@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}.game-window-head{display:flex;align-items:center;justify-content:space-between;padding:14px 17px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:var(--paper)}.game-window-title{display:flex;align-items:center;gap:11px}.game-window-title .mini-icon{width:34px;height:30px;display:grid;place-items:center;background:var(--ink);color:var(--paper);font:10px 'IBM Plex Mono',monospace}.game-window-title h2{font-size:14px;margin:0}.game-window-title p{font:8px 'IBM Plex Mono',monospace;color:#77796f;margin:4px 0 0;letter-spacing:.08em}.close-game{border:1px solid var(--line);background:transparent;color:var(--ink);width:32px;height:32px;font-size:18px}.close-game:hover{background:var(--ink);color:var(--paper)}.game-window-body{display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:14px;padding:15px}.play-area{min-width:0}.game-hud{display:flex;gap:7px;margin-bottom:9px}.hud-box{flex:1;min-width:0;background:#e7e3d8;border:1px solid #d8d2c5;padding:8px 10px}.hud-label{font:8px 'IBM Plex Mono',monospace;color:#7c7e73;letter-spacing:.08em}.hud-value{font:16px 'IBM Plex Mono',monospace;color:var(--ink);margin-top:4px}.game-content{min-height:330px;border:1px solid #25342c;background:#101a18;padding:14px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.game-content:has(.dpad){flex-direction:column}.game-help{background:#e8e4d9;border:1px solid #d8d2c5;padding:14px;height:fit-content}.game-help h3{font:9px 'IBM Plex Mono',monospace;letter-spacing:.12em;margin:0 0 11px}.game-help p{font-size:10px;color:#64695f;line-height:1.75;margin:0 0 13px}.key-list{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:13px}.key{border:1px solid #c9c3b5;background:#f4f1e8;padding:4px 6px;font:8px 'IBM Plex Mono',monospace;color:#535a50}.game-message{font-size:10px;line-height:1.5;color:#9c4934;min-height:16px;margin:10px 0}.restart-btn{border:0;background:var(--ink);color:var(--paper);padding:10px 12px;font-size:9px;letter-spacing:.05em;width:100%;margin-top:4px}.restart-btn:hover{background:var(--red)}.game-canvas{width:100%;height:auto;max-height:60vh;display:block;touch-action:none}.dpad{display:grid;grid-template-columns:repeat(3,35px);gap:5px;margin:9px auto 0;justify-content:center}.dpad button,.small-control{border:1px solid #56645a;background:#1c2a24;color:#eff0e4;padding:7px;font-size:11px}.dpad button:active,.small-control:active{background:#526c58}.dpad .empty{visibility:hidden}.grid2048{width:min(100%,370px);display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:#766b5b;padding:8px;aspect-ratio:1}.tile{display:grid;place-items:center;background:#958c7c;font:700 clamp(16px,4vw,29px) 'IBM Plex Mono',monospace;color:#fffaf0;min-width:0}.tile.v0{background:#b5ad9e;color:transparent}.tile.v2{background:#eee5d4;color:#4e493e}.tile.v4{background:#e4d5b7;color:#4e493e}.tile.v8{background:#dba56b}.tile.v16{background:#cf835e}.tile.v32{background:#c66c50}.tile.v64{background:#b94d3b}.tile.v128,.tile.v256{background:#b9a34f}.tile.v512,.tile.v1024,.tile.v2048{background:#7c986a;color:#fff;font-size:clamp(11px,3vw,21px)}.memory-grid{width:min(100%,380px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.memory-card{aspect-ratio:1;border:1px solid #6d7b6f;background:#34483c;color:#f5f0e5;font-size:clamp(22px,5vw,34px)}.memory-card.flipped,.memory-card.matched{background:#d8dfd1;color:#29372d;border-color:#8c9a8a}.memory-card.matched{opacity:.64}.tic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:min(100%,320px)}.tic-cell{aspect-ratio:1;background:#24362e;border:1px solid #617365;font-size:clamp(30px,8vw,52px);font-weight:700;color:#e6c76f}.tic-cell.o{color:#e58d74}.tic-cell:disabled{cursor:default}.mine-grid{display:grid;grid-template-columns:repeat(9,minmax(23px,36px));gap:4px}.mine-cell{aspect-ratio:1;border:1px solid #637565;background:#314338;color:#eff2e8;font:600 11px 'IBM Plex Mono',monospace;padding:0}.mine-cell.revealed{background:#dfe4d8;border-color:#c3cbbd;color:#27362c}.mine-cell.flagged{color:#bd4c38;background:#ead5c9}.mine-cell.n1{color:#467fa2}.mine-cell.n2{color:#58834b}.mine-cell.n3{color:#bd4c38}.mine-cell.n4{color:#7663a5}.reaction-zone{width:min(100%,500px);min-height:220px;border:1px solid #5f7164;background:#293c31;color:#f3f1e7;font-size:17px;font-weight:700;display:grid;place-items:center;text-align:center;padding:25px;transition:background .12s}.reaction-zone.waiting{background:#a95a34}.reaction-zone.ready{background:#397a50}.reaction-zone.early{background:#9a3f3a}.word-box{width:min(100%,430px);text-align:center}.scramble-word{font:700 clamp(26px,6vw,42px) 'IBM Plex Mono',monospace;letter-spacing:6px;color:#e9d38d;margin:14px 0}.word-hint{font-size:11px;color:#c2c9b9;margin-bottom:16px}.word-input{background:#f1eee5;border:1px solid #95a08f;padding:12px;color:#202720;width:min(100%,280px);text-align:center;letter-spacing:2px;text-transform:uppercase}.word-pads{width:min(100%,320px);display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.simon-pad{height:100px;border:0;opacity:.78;transition:opacity .1s,transform .1s}.simon-pad.lit{opacity:1;transform:scale(.97);filter:brightness(1.25)}.pad-green{background:#557b5b}.pad-red{background:#b95443}.pad-blue{background:#527b9a}.pad-yellow{background:#d6b34f}
 .friend-room{padding:44px 0 50px;border-top:1px solid var(--line)}.friend-room-grid{display:grid;grid-template-columns:1fr 1fr;border:1px solid #c9c4b8;background:var(--white)}.friend-room-pane{padding:22px 24px;min-width:0}.friend-room-pane+.friend-room-pane{border-left:1px solid var(--line)}.friend-room-pane .tiny-label{color:var(--red);font:9px 'IBM Plex Mono',monospace;letter-spacing:.12em}.friend-room-pane h3{font-size:21px;letter-spacing:-.05em;margin:11px 0 6px}.friend-room-pane p{font-size:10px;line-height:1.65;color:#73766c;margin:0 0 15px;max-width:350px}.room-action{border:0;background:var(--ink);color:var(--paper);padding:11px 13px;font:9px 'IBM Plex Mono',monospace;letter-spacing:.06em}.room-action:hover{background:var(--red)}.room-action:disabled{opacity:.5;cursor:wait}.room-code{display:inline-flex;align-items:center;gap:12px;margin:12px 0 0;padding:8px 11px;background:#e9e5da;border:1px dashed #aaa493}.room-code strong{font:600 24px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:var(--ink)}.room-code button{border:0;background:transparent;color:var(--red);font:9px 'IBM Plex Mono',monospace}.room-join-row{display:flex;gap:7px;max-width:340px}.room-input{width:125px;background:transparent;border:1px solid #c9c4b8;padding:10px 12px;font:600 17px 'IBM Plex Mono',monospace;letter-spacing:.17em;color:var(--ink)}.room-status{font:9px 'IBM Plex Mono',monospace;color:#77796f;line-height:1.6;margin-top:12px;min-height:15px}.room-status.good{color:#526c58}.room-status.bad{color:#b13f2c}.friend-game-note{font:9px 'IBM Plex Mono',monospace;color:#657465;margin-top:10px}@media(max-width:650px){.friend-room{padding:36px 0}.friend-room-grid{grid-template-columns:1fr}.friend-room-pane{padding:19px}.friend-room-pane+.friend-room-pane{border-left:0;border-top:1px solid var(--line)}.room-join-row{max-width:none}.room-input{flex:1;min-width:0}}
+
+.room-request-backdrop{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(21,29,24,.7)}
+.room-request-backdrop.open{display:flex}
+.room-request-card{width:min(420px,100%);background:var(--paper);border:1px solid #8a8e7f;padding:25px;box-shadow:0 20px 65px rgba(0,0,0,.3)}
+.room-request-card .tiny-label{font:9px 'IBM Plex Mono',monospace;color:var(--red);letter-spacing:.13em}
+.room-request-card h2{font-size:25px;letter-spacing:-.06em;line-height:1.05;margin:14px 0 9px}
+.room-request-card p{font-size:11px;color:#6d7167;line-height:1.7;margin:0}
+.request-code{display:inline-block;margin-top:17px;background:#e8e4d9;border:1px dashed #aaa493;padding:8px 12px;font:600 21px 'IBM Plex Mono',monospace;letter-spacing:.18em}
+.request-actions{display:flex;gap:8px;margin-top:22px}
+.request-actions button{flex:1;padding:12px 10px;border:0;font:9px 'IBM Plex Mono',monospace;letter-spacing:.08em}
+.request-reject{background:#e5ded2;color:#383d35}.request-reject:hover{background:#d8cfc0}
+.request-accept{background:var(--green);color:#fff}.request-accept:hover{background:#405747}
+
 @media(max-width:850px){.header-inner,.page{width:min(100% - 42px,1200px)}.hero{gap:28px}.hero h1{font-size:clamp(48px,7vw,72px)}.game-art{height:140px}}
 @media(max-width:650px){.site-header{height:64px}.header-inner,.page{width:calc(100% - 34px)}.menu-toggle{display:block}.site-nav{display:none;position:absolute;top:63px;left:0;right:0;padding:15px 18px 18px;background:var(--paper);border-bottom:1px solid var(--line);gap:18px;flex-wrap:wrap}.site-nav.open{display:flex}.header-count{font-size:8px}.hero{padding:42px 0 36px;grid-template-columns:1fr;gap:24px}.hero h1{font-size:clamp(52px,13vw,72px);margin-top:17px}.hero-board{min-height:220px}.hero-board svg{width:min(75%,340px)}.rule-row{font-size:8px;flex-wrap:wrap}.featured{padding:40px 0}.feature-grid{grid-template-columns:1fr}.feature-card{min-height:174px}.feature-copy h3{font-size:23px}.library{padding:42px 0}.library-tools{align-items:flex-start;flex-direction:column;gap:12px}.search-box{width:100%}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.game-art{height:118px}.game-art svg{height:95px}.game-info{padding:10px}.game-title{font-size:11px}.game-desc{font-size:9px;min-height:28px}.game-type{font-size:7px}.about-strip{align-items:flex-start;flex-direction:column;gap:12px;padding:18px}.game-window-body{grid-template-columns:1fr}.game-help{display:grid;grid-template-columns:1fr auto;gap:4px 12px}.game-help h3{grid-column:1/-1}.game-help p{margin:0}.game-help .key-list{justify-content:flex-end;align-self:center}.game-help .game-message,.game-help .restart-btn{grid-column:1/-1}.game-content{min-height:280px}.game-modal{padding:6px}.game-window{max-height:98vh}.footer{flex-direction:column}}
 @media(max-width:420px){.game-grid{grid-template-columns:1fr 1fr}.game-art{height:104px}.game-art svg{height:82px}.header-count{display:none}.feature-card{padding:18px}.feature-copy{max-width:69%}.feature-graphic{width:34%}.game-window-body{padding:9px}.game-content{padding:9px}.game-hud{gap:4px}.hud-box{padding:7px}.hud-value{font-size:14px}.mine-grid{gap:2px;grid-template-columns:repeat(9,minmax(20px,1fr))}.mine-cell{font-size:9px}}
@@ -63,6 +76,17 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  <section class="about-strip" id="about"><div><strong>Made for the pause between things.</strong><p>A personal collection of small browser games, built to load quickly and play without an account.</p></div><span class="tiny-label">HIMAL ARCADE / 2026</span></section>
  <footer><span>© <span id="year"></span> HIMAL ARCADE</span><span>NO DOWNLOADS. NO SIGN-UP. <a href="https://himalkoirala.com.np">HIMAL KOIRALA.COM.NP ↗</a></span></footer>
 </div></main>
+
+<div class="room-request-backdrop" id="roomRequestModal" aria-hidden="true">
+ <section class="room-request-card" role="dialog" aria-modal="true" aria-labelledby="roomRequestTitle">
+  <div class="tiny-label">INCOMING GAME REQUEST</div>
+  <h2 id="roomRequestTitle">Someone wants to play.</h2>
+  <p>A player has entered your room code and is waiting for your approval. Accept to start an online Tic-Tac-Toe match, or reject to keep the room open.</p>
+  <div class="request-code" id="roomRequestCode">----</div>
+  <div class="request-actions"><button class="request-reject" id="rejectRoomRequest">REJECT</button><button class="request-accept" id="acceptRoomRequest">ACCEPT & PLAY</button></div>
+ </section>
+</div>
+
 <div class="game-modal" id="gameModal" aria-hidden="true"><div class="game-window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
  <div class="game-window-head"><div class="game-window-title"><div class="mini-icon" id="modalIcon">NS</div><div><h2 id="modalTitle">Game title</h2><p id="modalSub">HIMAL ARCADE / NOW PLAYING</p></div></div><button class="close-game" id="closeGame" aria-label="Close game">×</button></div>
  <div class="game-window-body"><section class="play-area"><div class="game-hud"><div class="hud-box"><div class="hud-label" id="hudLabel">SCORE</div><div class="hud-value" id="hudScore">0</div></div><div class="hud-box"><div class="hud-label" id="bestLabel">PERSONAL BEST</div><div class="hud-value" id="hudBest">0</div></div><div class="hud-box"><div class="hud-label">STATUS</div><div class="hud-value" id="hudStatus">READY</div></div></div><div class="game-content" id="gameContent"></div></section>
@@ -123,7 +147,7 @@ function restart(){if(activeGame==='tic'&&roomConn&&roomConn.open){resetOnlineBo
 $('#closeGame').addEventListener('click',closeGame);
 $('#restartGame').addEventListener('click',restart);
 modal.addEventListener('click',function(e){if(e.target===modal)closeGame()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal.classList.contains('open'))closeGame()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#roomRequestModal').classList.contains('open'))rejectRoomRequest();else if(e.key==='Escape'&&modal.classList.contains('open'))closeGame()});
 function canvasMarkup(w,h){return '<canvas class="game-canvas" width="'+w+'" height="'+h+'" aria-label="Playable game canvas"></canvas>'}
 function canvasContext(){const c=$('canvas',content);return c?c.getContext('2d'):null}
 function renderSnake(){
@@ -312,23 +336,200 @@ function renderSimon(){
  $('#simonStart').addEventListener('click',()=>{seq.length=0;level=0;index=0;started=true;busy=true;$('#simonStart').textContent='SEQUENCE RUNNING';say('Repeat each sequence in order.');addLevel()});
  setStats(0,'LEVEL');cleanupGame=function(){timers.forEach(clearTimeout)};
 }
-/* Online rooms: PeerJS brokers a WebRTC data channel; game moves are sent directly peer-to-peer. */
-let roomPeer=null,roomConn=null,roomCode='',roomRole='',roomTimeout=null;
+/* Four-digit friend rooms with explicit host approval. */
+let roomPeer=null,roomConn=null,roomCode='',roomRole='',roomTimeout=null,pendingRoomConn=null;
 let onlineSymbol='',onlineBoard=Array(9).fill(''),onlineTurn='X',onlineOver=false;
 function roomStatus(which,msg,kind){const el=which==='host'?$('#hostRoomStatus'):$('#joinRoomStatus');if(el){el.textContent=msg;el.className='room-status'+(kind?' '+kind:'')}}
-function destroyRoom(){if(roomTimeout)clearTimeout(roomTimeout);roomTimeout=null;if(roomConn){try{roomConn.close()}catch(e){}}if(roomPeer){try{roomPeer.destroy()}catch(e){}}roomConn=null;roomPeer=null;roomRole='';roomCode=''}
-function makeRoom(){if(!window.Peer){roomStatus('host','Connection library did not load. Refresh and try again.','bad');return}destroyRoom();$('#createRoomBtn').disabled=true;$('#roomCodeWrap').hidden=true;roomStatus('host','Finding an available four-digit code…');let tries=0;function attempt(){if(tries++>=30){$('#createRoomBtn').disabled=false;roomStatus('host','Could not reserve a code. Try again.','bad');return}const code=String(1000+Math.floor(Math.random()*9000));let peer;try{peer=new Peer('himalarcade-'+code,{debug:0})}catch(err){$('#createRoomBtn').disabled=false;roomStatus('host','Could not start: '+err.message,'bad');return}roomPeer=peer;roomRole='host';roomCode=code;let opened=false;peer.on('open',function(){opened=true;$('#createRoomBtn').disabled=false;$('#roomCodeDisplay').textContent=code;$('#roomCodeWrap').hidden=false;roomStatus('host','Room is ready. Waiting for your friend…','good')});peer.on('connection',function(conn){if(roomConn&&roomConn.open){conn.close();return}roomConn=conn;attachRoomConnection(conn,'host')});peer.on('error',function(err){if(err&&err.type==='unavailable-id'&&!opened){try{peer.destroy()}catch(e){}attempt();return}if(err&&err.type==='unavailable-id')return;$('#createRoomBtn').disabled=false;roomStatus('host','Connection error: '+(err.message||err.type||'unknown'),'bad')})}attempt()}
-function joinRoom(){const code=$('#joinRoomInput').value.replace(/\D/g,'').slice(0,4);$('#joinRoomInput').value=code;if(!/^\d{4}$/.test(code)){roomStatus('join','Enter all four digits of your friend’s code.','bad');return}if(!window.Peer){roomStatus('join','Connection library did not load. Refresh and try again.','bad');return}destroyRoom();$('#joinRoomBtn').disabled=true;roomStatus('join','Looking for room '+code+'…');let peer;try{peer=new Peer({debug:0})}catch(err){$('#joinRoomBtn').disabled=false;roomStatus('join','Could not start: '+err.message,'bad');return}roomPeer=peer;roomRole='guest';roomCode=code;let connected=false;peer.on('open',function(){const conn=peer.connect('himalarcade-'+code,{reliable:true});roomConn=conn;conn.on('open',function(){connected=true;$('#joinRoomBtn').disabled=false;roomStatus('join','Connected. Starting match…','good');attachRoomConnection(conn,'guest')});conn.on('error',function(err){$('#joinRoomBtn').disabled=false;roomStatus('join','Could not connect: '+(err.message||'check the code'),'bad')})});peer.on('error',function(err){if(connected)return;$('#joinRoomBtn').disabled=false;roomStatus('join',err&&err.type==='peer-unavailable'?'Room not found. Check the four digits and try again.':'Connection error: '+(err.message||err.type||'unknown'),'bad')});roomTimeout=setTimeout(function(){if(!connected){$('#joinRoomBtn').disabled=false;roomStatus('join','No response. Check that your friend still has the room open.','bad')}},18000)}
-function attachRoomConnection(conn,role){let started=false;function opened(){if(started)return;started=true;if(roomTimeout)clearTimeout(roomTimeout);roomTimeout=null;roomRole=role;roomStatus(role==='host'?'host':'join','Friend connected. You are Player '+(role==='host'?'X':'O')+'.','good');beginOnlineMatch(role==='host'?'X':'O')}conn.on('open',opened);if(conn.open)opened();conn.on('data',function(msg){if(!msg||typeof msg!=='object')return;if(msg.type==='move')applyRemoteOnlineMove(msg);if(msg.type==='rematch')resetOnlineBoard(false)});conn.on('close',function(){roomStatus(role==='host'?'host':'join','Friend disconnected. Create a new room to play again.','bad');if(activeGame==='tic'){setStatus('DISCONNECTED');say('Your friend disconnected.')}})}
+function hideRoomRequest(){const box=$('#roomRequestModal');if(box){box.classList.remove('open');box.setAttribute('aria-hidden','true')}}
+function showRoomRequest(conn){
+ if(pendingRoomConn&&pendingRoomConn!==conn){try{conn.send({type:'room-response',status:'rejected',reason:'The host is reviewing another request.'});setTimeout(()=>conn.close(),500)}catch(e){}return}
+ pendingRoomConn=conn;
+ $('#roomRequestCode').textContent=roomCode||'----';
+ $('#roomRequestModal').classList.add('open');
+ $('#roomRequestModal').setAttribute('aria-hidden','false');
+ roomStatus('host','A player entered your code. Accept or reject the request.','good');
+}
+function destroyRoom(){
+ if(roomTimeout)clearTimeout(roomTimeout);roomTimeout=null;
+ hideRoomRequest();pendingRoomConn=null;
+ if(roomConn){try{roomConn.close()}catch(e){}}
+ if(roomPeer){try{roomPeer.destroy()}catch(e){}}
+ roomConn=null;roomPeer=null;roomRole='';roomCode='';
+}
+function setupRoomGameEvents(conn,role){
+ roomConn=conn;roomRole=role;
+ conn.on('data',function(msg){
+  if(!msg||typeof msg!=='object')return;
+  if(msg.type==='move')applyRemoteOnlineMove(msg);
+  if(msg.type==='rematch')resetOnlineBoard(false);
+ });
+ conn.on('close',function(){
+  roomStatus(role==='host'?'host':'join','Friend disconnected. Create a new room to play again.','bad');
+  if(activeGame==='tic'){setStatus('DISCONNECTED');say('Your friend disconnected.')}
+  roomConn=null;
+ });
+ conn.on('error',function(err){
+  roomStatus(role==='host'?'host':'join','Game connection error: '+(err.message||'connection lost'),'bad');
+  if(activeGame==='tic'){setStatus('CONNECTION ERROR');say('The connection was interrupted.')}
+ });
+}
+function handleIncomingRoomConnection(conn){
+ if((roomConn&&roomConn.open)||(pendingRoomConn&&pendingRoomConn!==conn)){
+  conn.on('open',function(){try{conn.send({type:'room-response',status:'rejected',reason:'This room is already in use.'})}catch(e){}setTimeout(()=>conn.close(),500)});
+  return;
+ }
+ conn.on('data',function(msg){
+  if(!msg||typeof msg!=='object')return;
+  if(msg.type==='join-request'){showRoomRequest(conn);return}
+  if(conn===roomConn){
+   if(msg.type==='move')applyRemoteOnlineMove(msg);
+   if(msg.type==='rematch')resetOnlineBoard(false);
+  }
+ });
+ conn.on('close',function(){
+  if(pendingRoomConn===conn){pendingRoomConn=null;hideRoomRequest();roomStatus('host','The player cancelled the request. Your room is still open.')}
+  if(roomConn===conn){roomConn=null;if(activeGame==='tic'){setStatus('DISCONNECTED');say('Your friend disconnected.')}}
+ });
+ conn.on('error',function(err){if(pendingRoomConn===conn){pendingRoomConn=null;hideRoomRequest()}roomStatus('host','Incoming connection failed: '+(err.message||'network error'),'bad')});
+}
+function makeRoom(){
+ if(!window.Peer){roomStatus('host','PeerJS could not load. Refresh and try again.','bad');return}
+ destroyRoom();$('#createRoomBtn').disabled=true;$('#roomCodeWrap').hidden=true;
+ roomStatus('host','Connecting to the room service…');
+ let tries=0;
+ function attempt(){
+  if(tries++>=25){$('#createRoomBtn').disabled=false;roomStatus('host','Could not reserve a code. Check your connection and try again.','bad');return}
+  const code=String(1000+Math.floor(Math.random()*9000));let peer;
+  try{peer=new Peer('himalarcade-'+code,{debug:1})}
+  catch(err){$('#createRoomBtn').disabled=false;roomStatus('host','Could not start: '+err.message,'bad');return}
+  roomPeer=peer;roomRole='host';roomCode=code;
+  let opened=false;
+  peer.on('open',function(){
+   opened=true;$('#createRoomBtn').disabled=false;$('#roomCodeDisplay').textContent=code;$('#roomCodeWrap').hidden=false;
+   roomStatus('host','Room '+code+' is open. Keep this tab open while your friend joins.','good');
+  });
+  peer.on('connection',handleIncomingRoomConnection);
+  peer.on('disconnected',function(){roomStatus('host','Room service disconnected. Existing matches may remain open, but new players cannot join.','bad')});
+  peer.on('error',function(err){
+   if(err&&err.type==='unavailable-id'&&!opened){try{peer.destroy()}catch(e){}attempt();return}
+   if(err&&err.type==='unavailable-id')return;
+   $('#createRoomBtn').disabled=false;
+   const detail=err&&err.type?err.type+': ':'';
+   roomStatus('host','Room service error — '+detail+(err.message||'try again'),'bad');
+  });
+ }
+ attempt();
+}
+function joinRoom(){
+ const code=$('#joinRoomInput').value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4);
+ $('#joinRoomInput').value=code;
+ if(!/^\\d{4}$/.test(code)){roomStatus('join','Enter all four digits of your friend’s code.','bad');return}
+ if(!window.Peer){roomStatus('join','PeerJS could not load. Refresh and try again.','bad');return}
+ destroyRoom();$('#joinRoomBtn').disabled=true;roomStatus('join','Connecting to the room service…');
+ let peer;
+ try{peer=new Peer({debug:1})}
+ catch(err){$('#joinRoomBtn').disabled=false;roomStatus('join','Could not start: '+err.message,'bad');return}
+ roomPeer=peer;roomRole='guest';roomCode=code;
+ let channelOpen=false,requestAnswered=false;
+ peer.on('open',function(){
+  roomStatus('join','Looking for room '+code+'…');
+  const conn=peer.connect('himalarcade-'+code,{reliable:true,serialization:'json'});
+  roomConn=conn;
+  conn.on('open',function(){
+   channelOpen=true;
+   if(roomTimeout)clearTimeout(roomTimeout);
+   roomStatus('join','Room found. Your request has been sent. Waiting for the host to accept…');
+   conn.send({type:'join-request',code:code});
+   roomTimeout=setTimeout(function(){
+    if(!requestAnswered){
+     $('#joinRoomBtn').disabled=false;
+     roomStatus('join','The host has not responded. Ask them to check the request, then try again.','bad');
+     try{conn.close()}catch(e){}
+    }
+   },60000);
+  });
+  conn.on('data',function(msg){
+   if(!msg||typeof msg!=='object'||msg.type!=='room-response')return;
+   requestAnswered=true;if(roomTimeout)clearTimeout(roomTimeout);roomTimeout=null;
+   if(msg.status==='accepted'){
+    $('#joinRoomBtn').disabled=false;
+    roomStatus('join','The host accepted. You are Player O.','good');
+    setupRoomGameEvents(conn,'guest');beginOnlineMatch('O');
+   }else if(msg.status==='rejected'){
+    $('#joinRoomBtn').disabled=false;
+    roomStatus('join','The host rejected the request.'+(msg.reason?' '+msg.reason:''),'bad');
+    setTimeout(function(){try{conn.close()}catch(e){}},300);
+    roomConn=null;
+   }
+  });
+  conn.on('close',function(){
+   if(!requestAnswered&&channelOpen){$('#joinRoomBtn').disabled=false;roomStatus('join','The host closed the request before accepting.','bad')}
+  });
+  conn.on('error',function(err){$('#joinRoomBtn').disabled=false;roomStatus('join','Connection failed: '+(err.message||'check your network and code'),'bad')});
+ });
+ peer.on('disconnected',function(){if(!channelOpen){$('#joinRoomBtn').disabled=false;roomStatus('join','Disconnected from the room service. Check your connection.','bad')}});
+ peer.on('error',function(err){
+  if(channelOpen)return;
+  $('#joinRoomBtn').disabled=false;
+  const msg=err&&err.type==='peer-unavailable'?'No active room uses code '+code+'. Check the code and make sure the host still has the room open.':'Room service error — '+(err&&err.type?err.type+': ':'')+(err.message||'try again');
+  roomStatus('join',msg,'bad');
+ });
+ roomTimeout=setTimeout(function(){
+  if(!channelOpen){$('#joinRoomBtn').disabled=false;roomStatus('join','Could not reach the room. Check the four-digit code and both internet connections.','bad')}
+ },25000);
+}
+function acceptRoomRequest(){
+ const conn=pendingRoomConn;if(!conn)return;
+ if(!conn.open){pendingRoomConn=null;hideRoomRequest();roomStatus('host','The player disconnected before you could accept.','bad');return}
+ try{conn.send({type:'room-response',status:'accepted'})}
+ catch(err){roomStatus('host','Could not accept: '+err.message,'bad');return}
+ pendingRoomConn=null;hideRoomRequest();roomStatus('host','Player accepted. You are Player X.','good');
+ setupRoomGameEvents(conn,'host');beginOnlineMatch('X');
+}
+function rejectRoomRequest(){
+ const conn=pendingRoomConn;pendingRoomConn=null;hideRoomRequest();
+ roomStatus('host','Request rejected. Your room remains open for another player.');
+ if(conn){try{if(conn.open)conn.send({type:'room-response',status:'rejected',reason:'The host declined this request.'})}catch(e){}setTimeout(function(){try{conn.close()}catch(e){}},700)}
+}
 function beginOnlineMatch(symbol){onlineSymbol=symbol;onlineBoard=Array(9).fill('');onlineTurn='X';onlineOver=false;openGame('tic')}
-function onlineWinner(board){const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(const l of lines){const v=board[l[0]];if(v&&v===board[l[1]]&&v===board[l[2]])return v}return board.every(Boolean)?'T':''}
-function drawOnlineBoard(){const grid=$('#ticGrid');if(!grid)return;grid.innerHTML=onlineBoard.map((v,i)=>'<button class="tic-cell '+(v==='O'?'o':'')+'" data-online-cell="'+i+'" '+(v||onlineOver||onlineTurn!==onlineSymbol?'disabled':'')+'>'+v+'</button>').join('')}
-function finishOnlineBoard(){const result=onlineWinner(onlineBoard);if(!result)return false;onlineOver=true;if(result==='T'){setStatus('DRAW');say('Draw game. Use restart for a rematch.')}else if(result===onlineSymbol){setStatus('YOU WIN');say('You won. Use restart for a rematch.')}else{setStatus('YOU LOST');say('Your friend won. Use restart for a rematch.')}drawOnlineBoard();return true}
-function makeOnlineMove(index){if(onlineOver||onlineTurn!==onlineSymbol||onlineBoard[index]||!roomConn||!roomConn.open)return;onlineBoard[index]=onlineSymbol;roomConn.send({type:'move',index,symbol:onlineSymbol});onlineTurn=onlineSymbol==='X'?'O':'X';if(!finishOnlineBoard()){setStatus(onlineTurn===onlineSymbol?'YOUR TURN':'THEIR TURN');say(onlineTurn===onlineSymbol?'Your move.':'Waiting for your friend.');drawOnlineBoard()}}
-function applyRemoteOnlineMove(msg){if(onlineOver)return;const other=onlineSymbol==='X'?'O':'X';if(msg.symbol!==other||!Number.isInteger(msg.index)||msg.index<0||msg.index>8||onlineTurn!==other||onlineBoard[msg.index])return;onlineBoard[msg.index]=other;onlineTurn=onlineSymbol;if(!finishOnlineBoard()){setStatus('YOUR TURN');say('Your friend moved. Your turn.');drawOnlineBoard()}}
-function resetOnlineBoard(send){onlineBoard=Array(9).fill('');onlineTurn='X';onlineOver=false;if(send&&roomConn&&roomConn.open)roomConn.send({type:'rematch'});if(activeGame==='tic'){setStatus(onlineTurn===onlineSymbol?'YOUR TURN':'THEIR TURN');say('New match. X starts.');drawOnlineBoard()}}
-function renderOnlineTic(){content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"><div style="font:10px IBM Plex Mono;color:#d0d8c9">ONLINE MATCH · YOU ARE '+onlineSymbol+'</div><div class="tic-grid" id="ticGrid"></div><div style="font-size:9px;color:#aab5a3">X MOVES FIRST · LIVE TWO-PLAYER MATCH</div></div>';drawOnlineBoard();$('#ticGrid').addEventListener('click',function(e){const b=e.target.closest('[data-online-cell]');if(b)makeOnlineMove(Number(b.dataset.onlineCell))});setStatus(onlineTurn===onlineSymbol?'YOUR TURN':'THEIR TURN');if(onlineOver)finishOnlineBoard()}
-
+function onlineWinner(board){
+ const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,4,8],[2,4,6]];
+ for(const l of lines){const v=board[l[0]];if(v&&v===board[l[1]]&&v===board[l[2]])return v}
+ return board.every(Boolean)?'T':'';
+}
+function drawOnlineBoard(){
+ const grid=$('#ticGrid');if(!grid)return;
+ grid.innerHTML=onlineBoard.map((v,i)=>'<button class="tic-cell '+(v==='O'?'o':'')+'" data-online-cell="'+i+'" '+(v||onlineOver||onlineTurn!==onlineSymbol?'disabled':'')+'>'+v+'</button>').join('');
+}
+function finishOnlineBoard(){
+ const result=onlineWinner(onlineBoard);if(!result)return false;onlineOver=true;
+ if(result==='T'){setStatus('DRAW');say('Draw game. Use restart for a rematch.')}
+ else if(result===onlineSymbol){setStatus('YOU WIN');say('You won. Use restart for a rematch.')}
+ else{setStatus('YOU LOST');say('Your friend won. Use restart for a rematch.')}
+ drawOnlineBoard();return true;
+}
+function makeOnlineMove(index){
+ if(onlineOver||onlineTurn!==onlineSymbol||onlineBoard[index]||!roomConn||!roomConn.open)return;
+ onlineBoard[index]=onlineSymbol;roomConn.send({type:'move',index:index,symbol:onlineSymbol});
+ onlineTurn=onlineSymbol==='X'?'O':'X';
+ if(!finishOnlineBoard()){setStatus(onlineTurn===onlineSymbol?'YOUR TURN':'THEIR TURN');say(onlineTurn===onlineSymbol?'Your move.':'Waiting for your friend.');drawOnlineBoard()}
+}
+function applyRemoteOnlineMove(msg){
+ if(onlineOver)return;const other=onlineSymbol==='X'?'O':'X';
+ if(msg.symbol!==other||!Number.isInteger(msg.index)||msg.index<0||msg.index>8||onlineTurn!==other||onlineBoard[msg.index])return;
+ onlineBoard[msg.index]=other;onlineTurn=onlineSymbol;
+ if(!finishOnlineBoard()){setStatus('YOUR TURN');say('Your friend moved. Your turn.');drawOnlineBoard()}
+}
+function resetOnlineBoard(send){
+ onlineBoard=Array(9).fill('');onlineTurn='X';onlineOver=false;
+ if(send&&roomConn&&roomConn.open)roomConn.send({type:'rematch'});
+ if(activeGame==='tic'){setStatus(onlineTurn===onlineSymbol?'YOUR TURN':'THEIR TURN');say('New match. X starts.');drawOnlineBoard()}
+}
+function renderOnlineTic(){
+ content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"><div style="font:10px IBM Plex Mono;color:#d0d8c9">ONLINE MATCH · YOU ARE '+onlineSymbol+'</div><div class="tic-grid" id="ticGrid"></div><div style="font-size:9px;color:#aab5a3">X MOVES FIRST · LIVE TWO-PLAYER MATCH</div></div>';
+ drawOnlineBoard();$('#ticGrid').addEventListener('click',function(e){const b=e.target.closest('[data-online-cell]');if(b)makeOnlineMove(Number(b.dataset.onlineCell))});
+ setStatus(onlineTurn===onlineSymbol?'YOUR TURN':'THEIR TURN');if(onlineOver)finishOnlineBoard();
+}
 const cards=$$('.game-card');
 function applyFilter(filter,query){
  currentFilter=filter;let shown=0;cards.forEach(c=>{const match=(filter==='All'||c.dataset.category===filter)&&c.dataset.name.toLowerCase().includes(query.toLowerCase());c.style.display=match?'':'none';if(match)shown++});
@@ -346,7 +547,7 @@ $('#randomNav').addEventListener('click',()=>{const choices=Object.keys(gameInfo
 $$('[data-filter-nav]').forEach(b=>b.addEventListener('click',()=>{applyFilter(b.dataset.filterNav,'');$('#gameLibrary').scrollIntoView({behavior:'smooth'});$('#sidebar').classList.remove('open')}));
 $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav==='games'){$('#gameLibrary').scrollIntoView({behavior:'smooth'});applyFilter('All','')}else if(b.dataset.nav==='home'){window.scrollTo({top:0,behavior:'smooth'});applyFilter('All','')}else if(b.dataset.nav==='about'){$('#about').scrollIntoView({behavior:'smooth'})}else if(b.dataset.nav==='friend'){$('#friendPlay').scrollIntoView({behavior:'smooth'})}$('#sidebar').classList.remove('open')}));
 $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
-$('#createRoomBtn').addEventListener('click',makeRoom);$('#joinRoomBtn').addEventListener('click',joinRoom);$('#joinRoomInput').addEventListener('input',e=>{e.target.value=e.target.value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4)});$('#joinRoomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('#copyRoomCode').addEventListener('click',async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);roomStatus('host','Room code copied. Send it to your friend.','good')}catch(e){roomStatus('host','Your code is '+roomCode+'. Select and copy it.','good')}});
+$('#createRoomBtn').addEventListener('click',makeRoom);$('#acceptRoomRequest').addEventListener('click',acceptRoomRequest);$('#rejectRoomRequest').addEventListener('click',rejectRoomRequest);$('#joinRoomBtn').addEventListener('click',joinRoom);$('#joinRoomInput').addEventListener('input',e=>{e.target.value=e.target.value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4)});$('#joinRoomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('#copyRoomCode').addEventListener('click',async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);roomStatus('host','Room code copied. Send it to your friend.','good')}catch(e){roomStatus('host','Your code is '+roomCode+'. Select and copy it.','good')}});
 document.addEventListener('click',e=>{if(window.innerWidth<=760&&$('#sidebar').classList.contains('open')&&!e.target.closest('#sidebar')&&!e.target.closest('#menuToggle'))$('#sidebar').classList.remove('open')});
 })();
 </script>
