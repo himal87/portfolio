@@ -70,6 +70,11 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 </aside>
 </div>
 
+<section class="panel" id="recoveryPanel" style="display:none">
+<div class="panel-kicker">ACCOUNT SECURITY</div><h2>Choose a new password</h2><p class="panel-copy">Set a new password for your Online Games account.</p>
+<div class="notice" id="recoveryNotice" role="status" aria-live="polite"></div>
+<form id="recoveryForm"><div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"></div><div class="field"><label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Enter it again"></div><button class="primary" id="savePassword" type="submit">SAVE NEW PASSWORD</button></form>
+</section>
 <section class="panel" id="libraryPanel">
 <div class="user-row"><div><div class="panel-kicker">SIGNED IN</div><div class="user-email" id="userIdentity"></div></div><button class="small-btn" id="signOutBtn" type="button">SIGN OUT</button></div>
 <div class="panel-kicker">YOUR PRIVATE LIBRARY</div><h2>Upload a game</h2><p class="panel-copy">Save a self-contained HTML game to your account.</p>
@@ -187,7 +192,7 @@ function renderSession(session){
  if(session&&session.user)showLibrary(session.user);else{currentUser=null;showAuth()}
 }
 if(!configured){showAuth()}else{
- client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>renderSession(session),0)});
+ client.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{if(event==='PASSWORD_RECOVERY'){ $('#authLayout').style.display='none';$('#libraryPanel').style.display='none';$('#recoveryPanel').style.display='block';}else renderSession(session)},0)});
  client.auth.getSession().then(({data,error})=>{if(error)message(authStatus,error.message,'error');renderSession(data.session)});
 }
 document.querySelectorAll('[data-method]').forEach(button=>button.addEventListener('click',()=>{method=button.dataset.method;restoreAuthForm();showMethod();message(authNotice,'')}));
@@ -204,9 +209,9 @@ $('#authForm').addEventListener('submit',async e=>{
   const {data,error}=await client.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});
   setBusy($('#submitAuth'),false,'VERIFY PHONE');
   if(error){message(authNotice,error.message,'error');return}
-  if(data.session)renderSession(data.session);
-  else message(authNotice,'Phone verified. Sign in with your phone number and password.','success');
-  restoreAuthForm();$('#otpInput').value='';return;
+  if(data.session){pendingPhone=null;renderSession(data.session);return}
+  pendingPhone=null;mode='signin';restoreAuthForm();$('#otpInput').value='';
+  message(authNotice,'Phone verified. Sign in with your phone number and password.','success');return;
  }
  if(method==='phone'&&!/^\+[1-9]\d{7,14}$/.test(identity)){message(authNotice,'Enter the full mobile number with country code, for example +97798XXXXXXXX.','error');return}
  if(mode==='signup'&&password!==$('#confirmPassword').value){message(authNotice,'The passwords do not match.','error');return}
@@ -235,6 +240,18 @@ $('#forgotBtn').addEventListener('click',async()=>{
  const email=$('#identityInput').value.trim();if(!email){message(authNotice,'Enter your email address first.','error');return}
  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
  message(authNotice,error?error.message:'If an account exists for that address, a password reset email has been sent.',error?'error':'success');
+});
+$('#recoveryForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!client)return;
+ const password=$('#newPassword').value,confirmPassword=$('#confirmNewPassword').value;
+ if(password.length<8){message($('#recoveryNotice'),'Use a password with at least 8 characters.','error');return}
+ if(password!==confirmPassword){message($('#recoveryNotice'),'The passwords do not match.','error');return}
+ setBusy($('#savePassword'),true);
+ const {data,error}=await client.auth.updateUser({password});
+ setBusy($('#savePassword'),false,'SAVE NEW PASSWORD');
+ if(error){message($('#recoveryNotice'),error.message,'error');return}
+ $('#recoveryPanel').style.display='none';
+ if(data.user)showLibrary(data.user);else showAuth();
 });
 $('#signOutBtn').addEventListener('click',async()=>{
  if(!client)return;const {error}=await client.auth.signOut();if(error)message(uploadStatus,error.message,'error');
