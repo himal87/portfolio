@@ -349,7 +349,7 @@ function renderSpace(){
 function render2048(){
  content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center"><div class="grid2048" id="board2048"></div><div class="game-inline-controls"><button class="small-control" data-move="up">▲</button></div><div class="game-inline-controls"><button class="small-control" data-move="left">◀</button><button class="small-control" data-move="down">▼</button><button class="small-control" data-move="right">▶</button></div></div>';
  let board=Array.from({length:4},()=>[0,0,0,0]),score=0,finished=false;
- const fourChance=gameDifficulty==='easy'?.05:gameDifficulty==='hard'?.22:.10;
+ const fourChance=gameDifficulty==='easy'?.22:gameDifficulty==='hard'?.04:.10;
  function spawn(){const empty=[];board.forEach((r,y)=>r.forEach((v,x)=>{if(!v)empty.push({x,y})}));if(empty.length){const p=empty[Math.floor(Math.random()*empty.length)];board[p.y][p.x]=Math.random()<1-fourChance?2:4}}
  function draw(){const el=$('#board2048');el.innerHTML=board.flat().map(v=>'<div class="tile v'+v+'">'+(v||'')+'</div>').join('');setStats(score,'SCORE');saveBest('2048',score)}
  function move(dx,dy){
