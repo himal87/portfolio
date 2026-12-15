@@ -509,7 +509,7 @@ async function makeRoom(){
   roomPeer=peer;roomRole='host';roomCode=code;
   let opened=false;
   peer.on('open',function(){
-   opened=true;$('#createRoomBtn').disabled=false;$('#roomCodeDisplay').textContent=code;$('#roomCodeWrap').hidden=false;
+   opened=true;history.pushState({himalRoom:true},'','#friendPlay');$('#createRoomBtn').disabled=false;$('#roomCodeDisplay').textContent=code;$('#roomCodeWrap').hidden=false;
    roomStatus('host','Room '+code+' is open. Your friend can join from another network or country.','good');
   });
   peer.on('connection',handleIncomingRoomConnection);
@@ -540,7 +540,7 @@ async function joinRoom(){
  roomPeer=peer;roomRole='guest';roomCode=code;
  let channelOpen=false,requestAnswered=false;
  peer.on('open',function(){
-  roomStatus('join','Looking for room '+code+'…');
+  history.pushState({himalRoom:true},'','#friendPlay');roomStatus('join','Looking for room '+code+'…');
   const conn=peer.connect('himalarcade-'+code,{reliable:true,serialization:'json'});
   roomConn=conn;
   conn.on('open',function(){
@@ -604,6 +604,47 @@ function rejectRoomRequest(){
  if(conn){try{if(conn.open)conn.send({type:'room-response',status:'rejected',reason:'The host declined this request.'})}catch(e){}setTimeout(function(){try{conn.close()}catch(e){}},700)}
 }
 function beginOnlineMatch(symbol){onlineSymbol=symbol;onlineBoard=Array(9).fill('');onlineTurn='X';onlineOver=false;openGame('tic')}
+function renderOnlineChess(){
+ const game=onlineChess;if(!game)return;
+ content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"><div id="onlineChessStatus" style="font:11px IBM Plex Mono;color:#e3e8d9;text-align:center"></div><div class="chess-board" id="onlineChessBoard" role="grid" aria-label="Online chess board"></div><div class="chess-controls"><button id="onlineChessNew">NEW MATCH</button></div><div class="chess-moves" id="onlineChessMoves">Moves will appear here.</div></div>';
+ const boardEl=$('#onlineChessBoard');
+ function draw(){
+  const board=game.board();let out='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+   const square='abcdefgh'[c]+(8-r),piece=board[r][c],light=(r+c)%2===0;
+   const glyph=piece?({w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'}}[piece.color][piece.type]):'';
+   out+='<button class="chess-square '+(light?'light':'dark')+'" data-square="'+square+'">'+(c===0?'<span class="coord">'+(8-r)+'</span>':'')+(r===7?'<span class="coord" style="left:auto;right:3px;top:auto;bottom:2px">'+('abcdefgh'[c])+'</span>':'')+glyph+'</button>';
+  }
+  boardEl.innerHTML=out;
+  const done=game.game_over();
+  let label=game.in_checkmate()?'CHECKMATE — '+(game.turn()==='w'?'BLACK':'WHITE')+' WINS':game.in_stalemate()?'DRAW — STALEMATE':game.in_draw()?'DRAW':(game.turn()==='w'?'WHITE':'BLACK')+' TO MOVE'+(game.in_check()?' · CHECK':'');
+  $('#onlineChessStatus').textContent=done?label:label+(game.turn()===onlineChessColor?' · YOUR MOVE':' · WAITING FOR OPPONENT');
+  const hist=game.history();$('#onlineChessMoves').textContent=hist.length?hist.map((m,i)=>(i%2===0?(Math.floor(i/2)+1)+'. ':'')+m).join('  '):'No moves played yet.';
+  onlineChessOver=done;setStatus(done?'MATCH COMPLETE':game.turn()===onlineChessColor?'YOUR TURN':'THEIR TURN');
+ }
+ function move(from,to,promotion){
+  if(game.game_over()||game.turn()!==onlineChessColor)return false;
+  const result=game.move({from,to,promotion:promotion||'q'});if(!result)return false;
+  roomConn.send({type:'chess-move',from,to,promotion:promotion||'q'});draw();return true;
+ }
+ boardEl.addEventListener('click',e=>{
+  const b=e.target.closest('[data-square]');if(!b||game.game_over()||game.turn()!==onlineChessColor)return;
+  const sq=b.dataset.square,piece=game.get(sq);
+  if(!window.onlineChessSelected){if(piece&&piece.color===onlineChessColor){window.onlineChessSelected=sq;draw();boardEl.querySelector('[data-square="'+sq+'"]').classList.add('selected')}return}
+  const from=window.onlineChessSelected;window.onlineChessSelected=null;
+  const moves=game.moves({square:from,verbose:true}).filter(m=>m.to===sq);
+  if(!moves.length){if(piece&&piece.color===onlineChessColor){window.onlineChessSelected=sq;draw();boardEl.querySelector('[data-square="'+sq+'"]').classList.add('selected')}else draw();return}
+  if(moves.some(m=>m.flags.includes('p'))){const choice=prompt('Promote to queen, rook, bishop, or knight? Enter q, r, b, or n.','q');if(!['q','r','b','n'].includes((choice||'').toLowerCase())){draw();return}move(from,sq,choice.toLowerCase())}
+  else move(from,sq,'q');
+ });
+ $('#onlineChessNew').addEventListener('click',()=>{if(roomRole!=='host'||!roomConn||!roomConn.open)return;roomConn.send({type:'chess-rematch'});game.reset();window.onlineChessSelected=null;draw()});
+ draw();
+}
+function applyRemoteOnlineChessMove(msg){
+ if(onlineGame!=='chess'||!onlineChess||onlineChess.game_over()||!msg||typeof msg.from!=='string'||typeof msg.to!=='string')return;
+ const result=onlineChess.move({from:msg.from,to:msg.to,promotion:msg.promotion||'q'});if(!result)return;
+ if(activeGame==='chess')renderOnlineChess();
+}
 function onlineWinner(board){
  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
  for(const l of lines){const v=board[l[0]];if(v&&v===board[l[1]]&&v===board[l[2]])return v}
@@ -660,6 +701,7 @@ $$('[data-filter-nav]').forEach(b=>b.addEventListener('click',()=>{applyFilter(b
 $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav==='games'){$('#gameLibrary').scrollIntoView({behavior:'smooth'});applyFilter('All','')}else if(b.dataset.nav==='home'){window.scrollTo({top:0,behavior:'smooth'});applyFilter('All','')}else if(b.dataset.nav==='about'){$('#about').scrollIntoView({behavior:'smooth'})}else if(b.dataset.nav==='friend'){$('#friendPlay').scrollIntoView({behavior:'smooth'})}$('#sidebar').classList.remove('open')}));
 $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 $('#createRoomBtn').addEventListener('click',makeRoom);$('#acceptRoomRequest').addEventListener('click',acceptRoomRequest);$('#rejectRoomRequest').addEventListener('click',rejectRoomRequest);$('#joinRoomBtn').addEventListener('click',joinRoom);$('#joinRoomInput').addEventListener('input',e=>{e.target.value=e.target.value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4)});$('#joinRoomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('#copyRoomCode').addEventListener('click',async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);roomStatus('host','Room code copied. Send it to your friend.','good')}catch(e){roomStatus('host','Your code is '+roomCode+'. Select and copy it.','good')}});
+window.addEventListener('popstate',function(){if(roomPeer&&roomPeer.open){history.pushState({himalRoom:true},'','#friendPlay');$('#friendPlay').scrollIntoView({behavior:'smooth'})}});
 document.addEventListener('click',e=>{if(window.innerWidth<=760&&$('#sidebar').classList.contains('open')&&!e.target.closest('#sidebar')&&!e.target.closest('#menuToggle'))$('#sidebar').classList.remove('open')});
 })();
 </script>
