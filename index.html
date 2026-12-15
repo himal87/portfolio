@@ -905,46 +905,50 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 </style>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js" integrity="sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKIuzX4N8czSF6hdh23eAbZa3p" crossorigin="anonymous"></script>
 <style id="ludo-glb-die">
-.ludo-dice-scene{position:relative}
-.ludo-dice-scene .ludo-die-glb{
- display:block;position:relative;z-index:1;width:90px;height:90px;max-width:100%;
- background:transparent;--poster-color:transparent;--progress-bar-height:0;
- pointer-events:none;outline:none;transform-origin:50% 56%;
+.ludo-topbar{grid-template-columns:minmax(0,1fr) 210px minmax(0,1fr)!important}
+.ludo-dice-scene{
+ position:relative;isolation:isolate;justify-self:center;width:204px;height:112px;
+ display:block;overflow:hidden;border:1px solid rgba(215,190,128,.3);border-radius:13px;
+ background:
+  radial-gradient(ellipse at 50% 18%,rgba(124,151,112,.22),transparent 70%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 7px),
+  linear-gradient(155deg,#344d3a 0%,#203729 48%,#14271c 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -13px 22px rgba(0,0,0,.27),0 4px 9px rgba(0,0,0,.2);
+ perspective:900px;perspective-origin:50% 48%;
+}
+.ludo-dice-scene::before{
+ content:"";position:absolute;inset:7px;z-index:0;border:1px solid rgba(226,211,164,.09);
+ border-radius:8px;pointer-events:none;
 }
 .ludo-dice-scene::after{
- content:"";position:absolute;z-index:0;left:50%;bottom:8px;width:44px;height:10px;
- border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.46),rgba(0,0,0,0) 72%);
- filter:blur(1px);transform:translateX(-50%);pointer-events:none;
+ content:"";position:absolute;z-index:1;left:50%;bottom:13px;width:54px;height:11px;
+ border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.72),rgba(0,0,0,0) 72%);
+ filter:blur(2px);opacity:var(--ludo-die-shadow-opacity,.72);
+ transform:translate3d(calc(-50% + var(--ludo-die-shadow-x,0px)),0,0) scale(var(--ludo-die-shadow-scale,1));
+ pointer-events:none;will-change:transform,opacity;
 }
-.ludo-dice-scene.is-rolling .ludo-die-glb{
- animation:ludoDieLift var(--ludo-die-roll-duration,1550ms) cubic-bezier(.16,.76,.2,1) both;
- will-change:transform;
+.ludo-die-motion{
+ position:absolute;z-index:2;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;
+ transform:translate3d(0,0,0);transform-style:preserve-3d;will-change:transform;
 }
-.ludo-dice-scene.is-rolling::after{
- animation:ludoDieShadow var(--ludo-die-roll-duration,1550ms) ease-in-out both;
+.ludo-dice-scene .ludo-die-glb{
+ display:block;width:84px;height:84px;max-width:100%;
+ background:transparent;--poster-color:transparent;--progress-bar-height:0;
+ pointer-events:none;outline:none;
 }
-#gameModal #ludoDicePanel .ludo-die-glb{width:90px!important;height:90px!important}
+#gameModal #ludoDicePanel .ludo-die-glb{width:84px!important;height:84px!important}
 @media(max-width:760px){
  #gameModal #ludoDicePanel .ludo-die-glb{width:76px!important;height:76px!important}
 }
-@media(max-width:420px){
- #gameModal #ludoDicePanel .ludo-die-glb{width:66px!important;height:66px!important}
+@media(max-width:560px){
+ .ludo-topbar{grid-template-columns:minmax(0,1fr) 130px minmax(0,1fr)!important}
+ .ludo-dice-scene{width:124px;height:100px}
+ .ludo-die-motion{width:68px;height:68px;margin:-34px 0 0 -34px}
+ .ludo-dice-scene .ludo-die-glb{width:68px;height:68px}
+ #gameModal #ludoDicePanel .ludo-die-glb{width:68px!important;height:68px!important}
 }
-@keyframes ludoDieLift{
- 0%,100%{transform:translate3d(0,0,0) scale(1)}
- 11%{transform:translate3d(-7px,-18px,0) scale(1.045)}
- 24%{transform:translate3d(6px,-3px,0) scale(1.015)}
- 39%{transform:translate3d(-5px,-14px,0) scale(1.035)}
- 54%{transform:translate3d(4px,-2px,0) scale(1.012)}
- 69%{transform:translate3d(-3px,-8px,0) scale(1.02)}
- 84%{transform:translate3d(2px,-1px,0) scale(1.005)}
-}
-@keyframes ludoDieShadow{
- 0%,100%{opacity:.7;transform:translateX(-50%) scale(1)}
- 11%,39%{opacity:.28;transform:translateX(-50%) scale(.58)}
- 24%,54%{opacity:.55;transform:translateX(-50%) scale(.82)}
- 69%{opacity:.4;transform:translateX(-50%) scale(.72)}
- 84%{opacity:.62;transform:translateX(-50%) scale(.9)}
+@media(prefers-reduced-motion:reduce){
+ .ludo-die-motion{will-change:auto}
 }
 </style>
 </head>
@@ -1276,7 +1280,7 @@ function showGameResult(outcome,options={}){
 window.showGameResult=showGameResult;
 window.resetGameResult=resetGameResult;
 let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0;
-let ludoDieOrientation={roll:0,pitch:0,yaw:0},ludoDieAnimationToken=0;
+let ludoDieOrientation={roll:0,pitch:0,yaw:0},ludoDieAnimationToken=0,ludoDiePositionX=0;
 const LUDO_DIE_FACE_ORIENTATIONS={
  1:{roll:0,pitch:0,yaw:-90},
  2:{roll:0,pitch:90,yaw:0},
@@ -1586,7 +1590,7 @@ function ludoSetDieFace(value){
  const face=LUDO_DIE_FACE_ORIENTATIONS[value]||LUDO_DIE_FACE_ORIENTATIONS[1];
  const model=$('#ludoDieModel');
  if(model){
-  model.orientation=face.roll+'deg '+face.pitch+'deg '+face.yaw+'deg';
+  model.setAttribute('orientation',face.roll+'deg '+face.pitch+'deg '+face.yaw+'deg');
   model.setAttribute('aria-label','Realistic three-dimensional die showing '+value);
  }
  ludoDieOrientation={roll:face.roll,pitch:face.pitch,yaw:face.yaw};
@@ -1595,47 +1599,62 @@ function ludoStopDieAnimation(){
  ludoDieAnimationToken++;
  ludoRolling=false;
  if(ludoDieTimer){clearTimeout(ludoDieTimer);ludoDieTimer=null;}
- const scene=$('#ludoDieModel')?.closest('.ludo-dice-scene');
+ const model=$('#ludoDieModel');
+ const scene=model?.closest('.ludo-dice-scene');
+ const motion=$('#ludoDieMotion');
+ if(motion)motion.style.transform='translate3d('+ludoDiePositionX+'px,0,0)';
  if(scene){
-  scene.classList.remove('is-rolling');
-  scene.style.removeProperty('--ludo-die-roll-duration');
+  scene.style.removeProperty('--ludo-die-shadow-x');
+  scene.style.removeProperty('--ludo-die-shadow-scale');
+  scene.style.removeProperty('--ludo-die-shadow-opacity');
  }
 }
 function ludoAnimateDie(value,onDone){
  const model=$('#ludoDieModel');
  const scene=model?.closest('.ludo-dice-scene');
+ const motion=$('#ludoDieMotion');
  const token=++ludoDieAnimationToken;
  const start={...ludoDieOrientation};
  const target=LUDO_DIE_FACE_ORIENTATIONS[value]||LUDO_DIE_FACE_ORIENTATIONS[1];
- const fullTurns={roll:720,pitch:1080,yaw:720};
+ const direction=ludoDiePositionX>0? -1:ludoDiePositionX<0?1:(Math.random()<.5?-1:1);
+ const crossDirection=Math.random()<.5?-1:1;
+ const yawDirection=Math.random()<.5?-1:1;
+ const stageWidth=scene?.clientWidth||204;
+ const motionWidth=motion?.offsetWidth||84;
+ const maxTravel=Math.max(18,Math.min(66,(stageWidth-motionWidth)/2-5));
+ const startX=ludoDiePositionX;
+ const targetX=Math.max(-maxTravel,Math.min(maxTravel,startX+direction*maxTravel));
+ const fullTurns={roll:360*direction,pitch:360*crossDirection,yaw:360*yawDirection};
  const travel={
   roll:fullTurns.roll+target.roll-start.roll,
   pitch:fullTurns.pitch+target.pitch-start.pitch,
   yaw:fullTurns.yaw+target.yaw-start.yaw
  };
  const prefersReducedMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
- const duration=prefersReducedMotion?180:1550;
+ const duration=prefersReducedMotion?180:1850;
  const startedAt=performance.now();
  ludoRolling=true;
  let finished=false;
  if(scene){
-  scene.classList.remove('is-rolling');
-  scene.style.setProperty('--ludo-die-roll-duration',duration+'ms');
-  void scene.offsetWidth;
-  scene.classList.add('is-rolling');
+  scene.style.setProperty('--ludo-die-shadow-x',startX*.42+'px');
+  scene.style.setProperty('--ludo-die-shadow-scale','1');
+  scene.style.setProperty('--ludo-die-shadow-opacity','.72');
  }
  const finish=()=>{
   if(finished||token!==ludoDieAnimationToken)return;
   finished=true;
   if(ludoDieTimer){clearTimeout(ludoDieTimer);ludoDieTimer=null;}
   ludoDieOrientation={roll:target.roll,pitch:target.pitch,yaw:target.yaw};
+  ludoDiePositionX=targetX;
   if(model){
-   model.orientation=target.roll+'deg '+target.pitch+'deg '+target.yaw+'deg';
+   model.setAttribute('orientation',target.roll+'deg '+target.pitch+'deg '+target.yaw+'deg');
    model.setAttribute('aria-label','Three-dimensional die showing '+value);
   }
+  if(motion)motion.style.transform='translate3d('+targetX+'px,0,0)';
   if(scene){
-   scene.classList.remove('is-rolling');
-   scene.style.removeProperty('--ludo-die-roll-duration');
+   scene.style.setProperty('--ludo-die-shadow-x',targetX*.42+'px');
+   scene.style.setProperty('--ludo-die-shadow-scale','.92');
+   scene.style.setProperty('--ludo-die-shadow-opacity','.68');
   }
   ludoRolling=false;
   if(activeGame==='ludo')ludoRenderBoard();
@@ -1644,21 +1663,32 @@ function ludoAnimateDie(value,onDone){
  const tumble=now=>{
   if(token!==ludoDieAnimationToken||!ludoRolling)return;
   const progress=Math.min(1,(now-startedAt)/duration);
-  const spinProgress=Math.min(1,progress/.78);
-  const easedSpin=1-Math.pow(1-spinProgress,1.7);
-  const landingProgress=Math.max(0,(progress-.78)/.22);
-  const settleWobble=progress>.78?Math.sin(landingProgress*Math.PI*3)*(1-landingProgress)*7:0;
+  const spinProgress=Math.min(1,progress/.8);
+  const easedSpin=1-Math.pow(1-spinProgress,1.35);
+  const landingProgress=Math.max(0,(progress-.8)/.2);
+  const wobble=progress>.8?Math.sin(landingProgress*Math.PI*4)*(1-landingProgress)*13:0;
+  const bounce=Math.pow(Math.abs(Math.sin(easedSpin*Math.PI*2)),1.15)*13*(1-spinProgress*.32);
+  const arc=Math.sin(easedSpin*Math.PI)*4;
+  const x=startX+(targetX-startX)*easedSpin;
+  const y=-(bounce+arc)*(1-landingProgress*.88)-Math.abs(wobble)*.22;
   if(model){
-   const roll=start.roll+travel.roll*easedSpin+settleWobble;
-   const pitch=start.pitch+travel.pitch*easedSpin-settleWobble*.7;
-   const yaw=start.yaw+travel.yaw*easedSpin+settleWobble*.45;
-   model.orientation=roll.toFixed(2)+'deg '+pitch.toFixed(2)+'deg '+yaw.toFixed(2)+'deg';
+   const roll=start.roll+travel.roll*easedSpin+wobble;
+   const pitch=start.pitch+travel.pitch*easedSpin-wobble*.72;
+   const yaw=start.yaw+travel.yaw*easedSpin+wobble*.46;
+   model.setAttribute('orientation',roll.toFixed(2)+'deg '+pitch.toFixed(2)+'deg '+yaw.toFixed(2)+'deg');
+  }
+  if(motion)motion.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0)';
+  if(scene){
+   scene.style.setProperty('--ludo-die-shadow-x',x*.42+'px');
+   scene.style.setProperty('--ludo-die-shadow-scale',(1-bounce/48).toFixed(3));
+   scene.style.setProperty('--ludo-die-shadow-opacity',(Math.max(.26,.72-bounce/35)).toFixed(3));
   }
   if(progress<1)requestAnimationFrame(tumble);
   else finish();
  };
+ if(motion)motion.style.transform='translate3d('+startX+'px,0,0)';
  requestAnimationFrame(tumble);
- ludoDieTimer=setTimeout(finish,duration+240);
+ ludoDieTimer=setTimeout(finish,duration+260);
 }
 function ludoPerformRoll(){
  if(!ludoState||ludoState.winner||ludoState.dice!==null||ludoRolling||ludoMoving)return;
@@ -1960,7 +1990,7 @@ function ludoShowBoard(){
  const dicePanel=document.createElement('section');
  dicePanel.id='ludoDicePanel';dicePanel.className='ludo-dice-panel';
  dicePanel.setAttribute('aria-label','Ludo dice controls');
- dicePanel.innerHTML='<span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Realistic three-dimensional die"><model-viewer id="ludoDieModel" class="ludo-die-glb" src="https://cdn.mint.gg/owned-artifacts/eae3b26c7defc1d78af2d9905a843f7ee868bbcb6b4ec8a2abcdeddbb8f2a163" alt="Realistic white six-sided die with recessed black pips" orientation="0deg 0deg 0deg" camera-orbit="35deg 65deg 110%" field-of-view="30deg" environment-image="neutral" shadow-intensity="1.1" exposure="1.15" interaction-prompt="none" loading="eager"></model-viewer></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button>';
+ dicePanel.innerHTML='<span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Tabletop dice roll"><div class="ludo-die-motion" id="ludoDieMotion"><model-viewer id="ludoDieModel" class="ludo-die-glb" src="https://cdn.mint.gg/owned-artifacts/eae3b26c7defc1d78af2d9905a843f7ee868bbcb6b4ec8a2abcdeddbb8f2a163" alt="Realistic white six-sided die with recessed black pips" orientation="0deg 0deg 0deg" interpolation-decay="1" camera-orbit="35deg 65deg 110%" field-of-view="30deg" environment-image="neutral" shadow-intensity="1.35" shadow-softness="0.7" exposure="1.15" interaction-prompt="none" loading="eager"></model-viewer></div></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button>';
  const boardStage=$('#gameContent .ludo-board-stage');
  if(!boardStage)throw new Error('Ludo board stage not found');
  boardStage.appendChild(dicePanel);
