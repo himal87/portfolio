@@ -1605,7 +1605,7 @@ function ludoPerformRoll(){
  const value=1+Math.floor(Math.random()*6),actingTurn=ludoState.turn;
  ludoState.dice=value;ludoState.lastRoll=value;
 
- ludoBroadcastState();ludoRenderBoard();
+ ludoBroadcastState();
  ludoAnimateDie(value,()=>{
   if(!ludoState||ludoState.winner||ludoState.turn!==actingTurn||ludoState.dice!==value)return;
   const legal=ludoLegalTokens();
@@ -1619,6 +1619,7 @@ function ludoPerformRoll(){
   say(value===6?'Six! The player must move a token or bring one out.':'Rolled '+value+'. A legal token must move.');
   ludoScheduleCpu();
  });
+ ludoRenderBoard();
 }
 function ludoPerformMove(tokenIndex){
  if(!ludoState||ludoState.winner||ludoState.dice===null||ludoMoving)return;
