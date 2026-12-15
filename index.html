@@ -607,7 +607,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 }
 </style><style id="ludo-dice-sidebar-layout">
 /* Ludo's 3D die belongs in the dedicated right-hand game panel, above Restart. */
-#gameModal .game-window-body:has(#ludoBoard){grid-template-columns:minmax(0,1fr) 170px!important;gap:10px!important}
+#gameModal .game-window-body:has(#ludoBoard){grid-template-columns:minmax(0,1fr) 222px!important;gap:10px!important}
 #gameModal #gameContent:has(#ludoBoard){display:block!important;width:100%!important;height:min(80vh,820px)!important;min-height:0!important;padding:8px!important;overflow:hidden!important}
 #gameModal .ludo-board-stage{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important}
 #gameModal #ludoBoard{display:block!important;width:min(100%,min(78vh,760px))!important;height:auto!important;max-width:760px!important;max-height:78vh!important;object-fit:contain!important;margin:auto!important}
@@ -640,26 +640,26 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 /* Keep the die beside the board, aligned to its bottom edge without covering it. */
 #gameModal .game-window-body:has(#ludoBoard){grid-template-columns:minmax(0,1fr) 170px!important;gap:10px!important}
 #gameModal #gameContent:has(#ludoBoard){display:block!important;width:100%!important;height:auto!important;min-height:0!important;padding:8px!important;overflow:visible!important}
-#gameModal .ludo-board-stage{display:grid!important;grid-template-columns:minmax(0,1fr) 138px!important;grid-auto-flow:row!important;align-items:end!important;justify-content:stretch!important;gap:0!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important}
+#gameModal .ludo-board-stage{display:grid!important;grid-template-columns:minmax(0,1fr) 190px!important;grid-auto-flow:row!important;align-items:end!important;justify-content:stretch!important;gap:0!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important}
 #gameModal #ludoBoard{display:block!important;order:0!important;width:min(100%,600px,calc(100vh - 165px))!important;height:auto!important;max-width:600px!important;max-height:calc(100vh - 165px)!important;object-fit:contain!important;margin:0!important;justify-self:center!important;align-self:end!important}
 #gameModal #ludoDicePanel{display:flex!important;order:1!important;position:relative!important;align-self:center!important;justify-self:stretch!important;transform:translateX(-8px)!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:190px!important;box-sizing:border-box!important;margin:0!important;padding:14px 8px!important;border:1px solid #c9c3b5!important;border-radius:5px!important;background:#e8e4d9!important;color:#26392f!important;box-shadow:0 4px 12px rgba(0,0,0,.13)!important;text-align:center!important}
 #gameModal #ludoDicePanel .ludo-overline{font:700 8px "IBM Plex Mono",monospace!important;color:#596257!important;letter-spacing:.1em!important}
-#gameModal #ludoDicePanel .ludo-dice-scene{display:grid!important;place-items:center!important;width:100px!important;height:100px!important;transform:none!important;margin:0!important;overflow:visible!important}
+#gameModal #ludoDicePanel .ludo-dice-scene{display:grid!important;place-items:center!important;width:170px!important;height:150px!important;transform:none!important;margin:0!important;overflow:visible!important}
 #gameModal #ludoDicePanel .ludo-die-cube{width:74px!important;height:74px!important}
 #gameModal #ludoDicePanel #ludoDice{display:block!important;min-height:16px!important;font:800 11px "IBM Plex Mono",monospace!important;color:#26392f!important;letter-spacing:.06em!important}
 #gameModal #ludoDicePanel #ludoRoll{display:block!important;width:100%!important;min-height:38px!important;margin:0!important;padding:8px 4px!important;border:1px solid #866c35!important;border-radius:4px!important;background:#e3c36f!important;color:#202a21!important;font:800 9px "IBM Plex Mono",monospace!important;letter-spacing:.08em!important}
 @media(max-width:760px){
- #gameModal .ludo-board-stage{grid-template-columns:minmax(0,1fr) 112px!important;gap:0!important}
+ #gameModal .ludo-board-stage{grid-template-columns:minmax(0,1fr) 150px!important;gap:0!important}
  #gameModal #ludoBoard{width:100%!important;max-width:none!important;max-height:calc(100vh - 230px)!important}
  #gameModal #ludoDicePanel{min-height:0!important;gap:7px!important;padding:8px 5px!important}
- #gameModal #ludoDicePanel .ludo-dice-scene{width:76px!important;height:76px!important}
+ #gameModal #ludoDicePanel .ludo-dice-scene{width:130px!important;height:112px!important}
  #gameModal #ludoDicePanel .ludo-die-cube{width:62px!important;height:62px!important}
  #gameModal #ludoDicePanel #ludoRoll{font-size:7px!important;padding:7px 2px!important}
 }
 @media(max-width:420px){
- #gameModal .ludo-board-stage{grid-template-columns:minmax(0,1fr) 96px!important}
+ #gameModal .ludo-board-stage{grid-template-columns:minmax(0,1fr) 120px!important}
  #gameModal #ludoDicePanel{padding:6px 3px!important}
- #gameModal #ludoDicePanel .ludo-dice-scene{width:66px!important;height:66px!important}
+ #gameModal #ludoDicePanel .ludo-dice-scene{width:104px!important;height:96px!important}
 }
 </style>
 <style id="cupshuffle-single-screen-layout">
@@ -1624,7 +1624,7 @@ function ludoAnimateDie(value,onDone){
  const crossDirection=Math.random()<.5?-1:1;
  const yawDirection=Math.random()<.5?-1:1;
  const targetX=Math.abs(startX)>maxTravel*.55?-Math.sign(startX)*maxTravel:direction*maxTravel;
- const fullTurns={roll:360*direction,pitch:360*crossDirection,yaw:360*yawDirection};
+ const fullTurns={roll:1080*direction,pitch:720*crossDirection,yaw:360*yawDirection};
  const travel={
   roll:fullTurns.roll+target.roll-start.roll,
   pitch:fullTurns.pitch+target.pitch-start.pitch,
@@ -1667,8 +1667,8 @@ function ludoAnimateDie(value,onDone){
   const easedSpin=1-Math.pow(1-spinProgress,1.35);
   const landingProgress=Math.max(0,(progress-.8)/.2);
   const wobble=progress>.8?Math.sin(landingProgress*Math.PI*4)*(1-landingProgress)*13:0;
-  const bounce=Math.pow(Math.abs(Math.sin(easedSpin*Math.PI*2)),1.15)*13*(1-spinProgress*.32);
-  const arc=Math.sin(easedSpin*Math.PI)*4;
+  const bounce=Math.pow(Math.abs(Math.sin(easedSpin*Math.PI*3)),1.35)*19*(1-spinProgress*.38);
+  const arc=Math.sin(easedSpin*Math.PI)*8;
   const x=startX+(targetX-startX)*easedSpin;
   const y=-(bounce+arc)*(1-landingProgress*.88)-Math.abs(wobble)*.22;
   if(model){
