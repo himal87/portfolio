@@ -365,6 +365,7 @@ body{
  }
  async function startRound(token){
   if(!isCurrent(token)||busy)return;
+  try{if(window.parent!==window&&typeof window.parent.resetGameResult==='function')window.parent.resetGameResult();}catch(error){}
   if(nextRoundTimer){clearTimeout(nextRoundTimer);nextRoundTimer=null;}
   busy=true;phase='watch';clearCups();round++;
   document.getElementById('round').textContent=String(round).padStart(2,'0');
@@ -435,7 +436,7 @@ body{
   nextRoundTimer=setTimeout(()=>{
    nextRoundTimer=null;
    if(isCurrent(token))startRound(token);
-  },1700);
+  },2500);
  }
  function finishSelection(){
   phase='done';
@@ -443,6 +444,11 @@ body{
   const correct=selectedCups.size===1&&ballsAt.has(chosenIndex);
   ballsAt.forEach(index=>{cups[index].classList.add('correct','lifted');cups[index].querySelector('.ball').classList.add('show')});
   cups.forEach((cup,index)=>{cup.classList.add('lifted');if(selectedCups.has(index)&&!ballsAt.has(index))cup.classList.add('wrong')});
+  try{
+   if(window.parent!==window&&typeof window.parent.showGameResult==='function'){
+    window.parent.showGameResult(correct?'win':'lose');
+   }
+  }catch(error){}
   if(correct){wins++;message('Correct! You found a ball.','The next round will begin automatically.');}
   else{losses++;message('Not quite. The correct cup positions are highlighted.','The next round will begin automatically.');}
   updateStats();updateControls();queueNextRound();
