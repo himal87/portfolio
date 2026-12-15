@@ -142,6 +142,25 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .advertise-trigger span{color:#11120f}
 @media(max-width:650px){.advertise-trigger{font-size:10px;font-weight:900;color:#11120f}}
 
+
+/* Final high-specificity override: force the advertising label to black and heavy. */
+#advertiseBtn.advertise-trigger{
+ color:#080808 !important;
+ font-family:"Arial Black",Arial,sans-serif !important;
+ font-size:12px !important;
+ font-weight:900 !important;
+ -webkit-text-fill-color:#080808 !important;
+ text-shadow:none !important;
+}
+#advertiseBtn.advertise-trigger span{
+ color:#080808 !important;
+ -webkit-text-fill-color:#080808 !important;
+ font-weight:900 !important;
+}
+@media(max-width:650px){
+ #advertiseBtn.advertise-trigger{font-size:10px !important;font-weight:900 !important}
+}
+
 </style>
 </head>
 <body>
