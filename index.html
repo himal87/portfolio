@@ -374,8 +374,9 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .friend-multiplayer-head{margin-bottom:15px}
 .friend-multiplayer-head h2{font-size:clamp(22px,3vw,29px);letter-spacing:-.055em;line-height:1;margin:0;font-weight:600}
 .friend-multiplayer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-.friend-multiplayer-grid .game-card{cursor:default}
-.friend-multiplayer-grid .game-card:hover{transform:none;border-color:var(--line)}
+.friend-multiplayer-grid .game-card{cursor:pointer}
+.friend-multiplayer-grid .game-card:hover{transform:translateY(-2px);border-color:var(--red);box-shadow:0 9px 22px rgba(25,34,27,.12)}
+.friend-multiplayer-grid .game-card:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .friend-multiplayer-grid .art-play{display:none}
 .friend-multiplayer-grid .game-type{font-size:8px}
 .friend-multiplayer-grid .launch{font-size:8px}
@@ -685,6 +686,7 @@ const modal=$('#gameModal'),content=$('#gameContent'),message=$('#gameMessage');
 let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null,chessDifficulty=null,gameDifficulty=null;
 let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0;
 let ludoPartyMode=false,ludoPartyIsHost=false,ludoPartyStarted=false,ludoPartyCode='',ludoPartySeat=0,ludoPartyPeer=null,ludoPartyGuestConn=null,ludoPartyConnections=new Map(),ludoPartyDifficulty='medium';
+let preferredRoomGame='';
 try{plays=Number(localStorage.getItem('himalArcadePlays')||0)}catch(e){}
 $('#playsStat').textContent=plays;
 $('#year').textContent=new Date().getFullYear();
@@ -711,6 +713,25 @@ function renderDifficultyPicker(id){
  Array.from(content.querySelectorAll('[data-level]')).forEach(option=>option.addEventListener('click',()=>{gameDifficulty=option.dataset.level;openGame(id,true)}));
  cleanupGame=function(){};
 }
+function renderMultiplayerModePicker(id){
+ const title=gameInfo[id].title;
+ content.removeAttribute('style');
+ content.innerHTML='<div class="chess-mode-select multiplayer-mode-select"><div class="chess-mode-kicker">ONLINE GAMES / '+title.toUpperCase()+'</div><h3>Choose how to play</h3><p>Play against computer opponents or invite a friend using a private four-digit room code.</p><div class="chess-mode-options"><button class="chess-mode-option" id="multiplayerPlayBots" type="button"><span class="mode-icon" aria-hidden="true">CPU</span><span class="mode-option-copy"><strong>PLAY WITH BOTS</strong><span>Start a game against computer opponents.</span></span></button><button class="chess-mode-option" id="multiplayerPlayFriend" type="button"><span class="mode-icon" aria-hidden="true">2P</span><span class="mode-option-copy"><strong>PLAY WITH FRIEND</strong><span>Generate a four-digit room code or enter your friend's code.</span></span></button></div></div>';
+ $('#gameModal .game-help h3').textContent='CHOOSE HOW TO PLAY';
+ setStatus('CHOOSE HOW TO PLAY');setHelp(['PLAY WITH BOTS','PLAY WITH FRIEND'],'Choose Bots for a solo game against computer opponents, or Friend to open the private room controls.');
+ $('#restartGame').hidden=true;$('#changeOnlineGame').hidden=true;$('#endOnlineRoom').hidden=true;
+ $('#multiplayerPlayBots').addEventListener('click',()=>{
+  gameDifficulty=null;
+  if(id==='chess'){chessModeChoice='bot';chessDifficulty=null}
+  if(id==='ludo')ludoMode='bots';
+  openGame(id,true);
+ });
+ $('#multiplayerPlayFriend').addEventListener('click',()=>{
+  if(id==='ludo')ludoOpenFriendsSection();
+  else openFriendRoomSection(id);
+ });
+ cleanupGame=function(){ludoTimers.forEach(clearTimeout);ludoTimers=[]};
+}
 function openGame(id,keepChessMode){
  if(!gameInfo[id])return;
  if(id==='chess'&&!keepChessMode){chessModeChoice=null;chessDifficulty=null;}
@@ -730,7 +751,9 @@ function openGame(id,keepChessMode){
  $('#restartGame').hidden=false;
  $('#changeOnlineGame').hidden=!(roomIsConnected()&&onlineGame);
  $('#endOnlineRoom').hidden=!(roomPeer||roomConn||ludoMode==='friends');
- modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';markPlay();
+ modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ if(!onlineRoomGame&&!keepChessMode&&['tic','chess','ludo'].includes(id)){renderMultiplayerModePicker(id);return;}
+ markPlay();
  const renderers={snake:renderSnake,chess:renderChess,tic:renderTic,ludo:renderLudo,breakout:renderBreakout,mines:renderMines,word:renderWord,space:renderSpace,'2048':render2048,memory:renderMemory,reaction:renderReaction,simon:renderSimon};
  if(!onlineRoomGame&&id!=='chess'&&!gameDifficulty){renderDifficultyPicker(id);return;}
  if(onlineRoomGame||id!=='chess')markPlay();
@@ -777,7 +800,7 @@ function startOnlineGame(game,playerIndex,spectator,playerCount,ludoPlayers,ludo
  else{if(typeof window.Chess!=='function'){say('Chess engine did not load. Check your connection.');return}onlineChess=new Chess();onlineChessColor=roomPlayerIndex===0?'w':roomPlayerIndex===1?'b':'';openGame('chess',true)}
 }
 function leaveOnlineRoom(){
- ludoCancelMoveAnimation();const wasLudoRoom=ludoPartyMode&&onlineGame==='ludo';
+ ludoCancelMoveAnimation();const wasLudoRoom=ludoPartyMode&&onlineGame==='ludo';preferredRoomGame='';
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
  destroyRoom();
  if(wasLudoRoom)resetLudoPartySection();
@@ -1147,6 +1170,26 @@ function ludoStartLocal(mode){
  setHelp(['YOU ARE RED','3 BOT OPPONENTS',gameDifficulty.toUpperCase()],
   'You control the Red tokens. Three computer opponents control Green, Yellow and Blue. Roll a six to leave the yard, capture opponents and bring all four tokens home.');
  ludoShowBoard();ludoScheduleCpu();
+}
+function openFriendRoomSection(game){
+ preferredRoomGame=game;
+ if(ludoPartyMode){if(ludoPartyPeer||ludoPartyGuestConn)leaveLudoParty(true);else resetLudoPartySection();}
+ const section=$('#friendPlay');
+ section.classList.remove('section-nav-hidden');
+ const title=gameInfo[game]?.title||'Multiplayer game';
+ section.querySelector('.section-kicker').textContent=title.toUpperCase()+' / PRIVATE MULTIPLAYER';
+ section.querySelector('.section-head h2').textContent='Play '+title+' with a friend';
+ section.querySelector('.section-note').textContent='2 players · One match';
+ $('#friendPlay .friend-multiplayer').hidden=true;
+ $('#createRoomBtn').disabled=false;$('#joinRoomBtn').disabled=false;
+ if(!(roomPeer&&roomRole==='host'&&roomPeer.open&&roomCode))$('#roomCodeWrap').hidden=true;
+ $('#hostRoomStatus').textContent='Create a private '+title+' room. Your four-digit code will appear here.';
+ $('#joinRoomStatus').textContent='Enter your friend’s four-digit '+title+' room code.';
+ $('#friendGameStatus').textContent='Selected game: '+title+'. Generate a room code and share it, or enter your friend’s code. Once the host accepts the player, '+title+' will start automatically.';
+ $('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
+ modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';
+ section.scrollIntoView({behavior:'smooth',block:'start'});
+ try{history.replaceState(history.state,'',location.pathname+location.search+'#friendPlay')}catch(e){}
 }
 function ludoOpenFriendsSection(){
  ludoCancelMoveAnimation();ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;ludoPartyMode=true;
@@ -1785,7 +1828,7 @@ function acceptRoomRequest(){
  setupRoomGameEvents(conn,'host');
  try{conn.send({type:'room-response',status:'accepted',playerCount:roomMemberCount()})}catch(err){roomConnections=roomConnections.filter(item=>item!==conn);roomStatus('host','Could not accept: '+err.message,'bad');clearPendingConnection(conn);return}
  pendingRoomConn=null;hideRoomRequest();showNextRoomRequest();roomStatus('host',roomMemberCount()+' members connected. The selected game decides who gets a playing seat.','good');
- if(roomConnections.filter(item=>item&&item.open).length===1)beginOnlineMatch('X',0);else if(onlineGame)assignLateRoomMember(conn);updateRoomLobbyStatus()
+ if(roomConnections.filter(item=>item&&item.open).length===1){beginOnlineMatch('X',0);if(preferredRoomGame&&ONLINE_GAME_RULES[preferredRoomGame]){const selectedGame=preferredRoomGame;preferredRoomGame='';launchRoomGame(selectedGame)}}else if(onlineGame)assignLateRoomMember(conn);updateRoomLobbyStatus()
 }
 function rejectRoomRequest(){
  const conn=pendingRoomConn;if(!conn)return;
@@ -2284,6 +2327,8 @@ function createGameListCard(id, target, mode){
  }else{
   card.classList.add('friend-multiplayer-card');
   card.dataset.friendGame=id;
+  card.setAttribute('role','button');card.setAttribute('tabindex','0');
+  card.setAttribute('aria-label','Choose how to play '+(card.dataset.name||id)+' with bots or a friend');
   const badge=card.querySelector('.art-badge');
   if(badge)badge.textContent='ONLINE / TWO PLAYERS';
   const type=card.querySelector('.game-type');
@@ -2300,7 +2345,7 @@ function createGameListCard(id, target, mode){
   const difficulty=card.querySelector('.difficulty');
   if(difficulty)difficulty.textContent='TWO PLAYERS';
   const launch=card.querySelector('.launch');
-  if(launch)launch.textContent='AVAILABLE ONLINE';
+  if(launch)launch.textContent='CHOOSE HOW TO PLAY ↗';
  }
  target.appendChild(card);
 }
@@ -2308,6 +2353,15 @@ const popularGrid=$('#popularGameGrid');
 ['snake','chess','ludo','tic'].forEach(id=>createGameListCard(id,popularGrid,'popular'));
 const friendMultiplayerGrid=$('#friendMultiplayerGames');
 ['tic','chess','ludo'].forEach(id=>createGameListCard(id,friendMultiplayerGrid,'friend'));
+friendMultiplayerGrid.addEventListener('click',event=>{
+ const card=event.target.closest('[data-friend-game]');
+ if(card)openGame(card.dataset.friendGame);
+});
+friendMultiplayerGrid.addEventListener('keydown',event=>{
+ if(event.key!=='Enter'&&event.key!==' ')return;
+ const card=event.target.closest('[data-friend-game]');
+ if(card){event.preventDefault();openGame(card.dataset.friendGame)}
+});
 popularGrid.addEventListener('click',e=>{
  const card=e.target.closest('[data-popular-game]');
  if(card)openGame(card.dataset.popularGame);
@@ -2331,7 +2385,7 @@ $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
  if(target==='games'){$('#gameLibrary').scrollIntoView({behavior:'smooth',block:'start'});applyFilter('All','')}
  else if(target==='home'){window.scrollTo({top:0,behavior:'smooth'});applyFilter('All','')}
  else if(target==='about')$('#about').scrollIntoView({behavior:'smooth',block:'start'});
- else if(target==='friend')$('#friendPlay').scrollIntoView({behavior:'smooth',block:'start'});
+ else if(target==='friend'){preferredRoomGame='';resetLudoPartySection();$('#friendPlay').scrollIntoView({behavior:'smooth',block:'start'});}
  else if(target==='popular')$('#popular').scrollIntoView({behavior:'smooth',block:'start'});
  else if(target==='community')$('#community').scrollIntoView({behavior:'smooth',block:'start'});
  $$('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link===b));
