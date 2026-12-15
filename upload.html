@@ -107,8 +107,12 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 'use strict';
 const $=s=>document.querySelector(s);
 const cfg=window.ONLINE_GAMES_SUPABASE||{};
-const configured=!!(window.supabase&&cfg.url&&cfg.publishableKey&&!cfg.url.includes('YOUR_')&&!cfg.publishableKey.includes('YOUR_'));
-const client=configured?window.supabase.createClient(cfg.url,cfg.publishableKey):null;
+let configured=!!(window.supabase&&cfg.url&&cfg.publishableKey&&!cfg.url.includes('YOUR_')&&!cfg.publishableKey.includes('YOUR_'));
+let client=null;
+if(configured){
+ try{client=window.supabase.createClient(cfg.url,cfg.publishableKey);}
+ catch(error){configured=false;console.error('Supabase could not initialize on the upload page.',error);}
+}
 let mode='signin',currentUser=null,googleProviderEnabled=false;
 const authNotice=$('#authNotice'),authStatus=$('#authStatus'),uploadStatus=$('#uploadStatus');
 function message(el,text,type){el.textContent=text;el.className=(el.id==='authNotice'?'notice':'status-line')+(text?' show':'')+(type?' '+type:'')}
@@ -120,7 +124,7 @@ function showMode(){
  $('#modeToggle').textContent=mode==='signin'?'Create an account':'Sign in instead';
  $('#submitAuth').textContent=mode==='signin'?'SIGN IN':'CREATE ACCOUNT';
  $('#confirmWrap').hidden=mode==='signin';
- $('#forgotRow').hidden=mode!=='signin'||method!=='email';
+ $('#forgotRow').hidden=mode!=='signin';
  $('#passwordInput').autocomplete=mode==='signin'?'current-password':'new-password';
  $('#confirmPassword').required=mode==='signup';
 }
