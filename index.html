@@ -2810,4 +2810,71 @@ window.addEventListener('pagehide',function(){if(ludoPartyPeer){try{if(ludoParty
 document.addEventListener('click',e=>{if(window.innerWidth<=760&&$('#sidebar').classList.contains('open')&&!e.target.closest('#sidebar')&&!e.target.closest('#menuToggle'))$('#sidebar').classList.remove('open')});
 })();
 </script>
+<script id="restore-featured-game-grids">
+/* Independent recovery for the two curated game grids. This runs even if an
+   unrelated optional feature fails inside the main application script. */
+(function(){
+ 'use strict';
+ function buildGrid(targetId,gameIds,kind){
+  const target=document.getElementById(targetId);
+  const sourceGrid=document.getElementById('gameGrid');
+  if(!target||!sourceGrid)return;
+  const cards=gameIds.map(function(id){
+   const source=sourceGrid.querySelector('.game-card[data-id="'+id+'"]');
+   if(!source)return null;
+   const card=source.cloneNode(true);
+   card.style.removeProperty('display');
+   if(kind==='popular'){
+    card.classList.add('popular-game-card');
+    card.dataset.popularGame=id;
+    const names={snake:'Snake',chess:'Chess',ludo:'Ludo',tic:'Tic Tac Toe'};
+    const title=card.querySelector('.game-title');
+    if(title)title.textContent=names[id]||title.textContent;
+    const badge=card.querySelector('.art-badge');
+    if(badge)badge.textContent='POPULAR / PLAYER PICK';
+    const launch=card.querySelector('.launch');
+    if(launch)launch.textContent='PLAY NOW ↗';
+   }else{
+    card.classList.add('friend-multiplayer-card');
+    card.dataset.friendGame=id;
+    card.setAttribute('role','button');
+    card.setAttribute('tabindex','0');
+    card.setAttribute('aria-label','Choose how to play '+(card.dataset.name||id)+' with bots or a friend');
+    const badge=card.querySelector('.art-badge');
+    if(badge)badge.textContent=id==='ludo'?'ONLINE / 2–4 PLAYERS':'ONLINE / TWO PLAYERS';
+    const type=card.querySelector('.game-type');
+    if(type)type.textContent='ONLINE MULTIPLAYER';
+    const difficulty=card.querySelector('.difficulty');
+    if(difficulty)difficulty.textContent=id==='ludo'?'2–4 PLAYERS':'TWO PLAYERS';
+    const launch=card.querySelector('.launch');
+    if(launch)launch.textContent='CHOOSE HOW TO PLAY ↗';
+   }
+   return card;
+  }).filter(Boolean);
+  target.replaceChildren.apply(target,cards);
+  if(target.dataset.launchRecoveryBound==='true')return;
+  target.dataset.launchRecoveryBound='true';
+  target.addEventListener('click',function(event){
+   const card=event.target.closest(kind==='popular'?'[data-popular-game]':'[data-friend-game]');
+   if(!card||!target.contains(card))return;
+   const id=kind==='popular'?card.dataset.popularGame:card.dataset.friendGame;
+   if(typeof window.openGame==='function')window.openGame(id);
+   else card.dispatchEvent(new CustomEvent('game-card-launch',{bubbles:true,detail:{id:id}}));
+  });
+  if(kind==='friend')target.addEventListener('keydown',function(event){
+   if(event.key!=='Enter'&&event.key!==' ')return;
+   const card=event.target.closest('[data-friend-game]');
+   if(!card||!target.contains(card))return;
+   event.preventDefault();
+   card.click();
+  });
+ }
+ function restore(){
+  buildGrid('popularGameGrid',['snake','chess','ludo','tic'],'popular');
+  buildGrid('friendMultiplayerGames',['tic','chess','ludo'],'friend');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore,{once:true});
+ else restore();
+})();
+</script>
 </body></html>
