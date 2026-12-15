@@ -133,10 +133,15 @@ function showMethod(){
  document.querySelectorAll('[data-method]').forEach(b=>b.classList.toggle('active',b.dataset.method===method));
 }
 function showOtp(){
- $('#otpWrap').hidden=false;$('#identityInput').readOnly=true;$('#passwordInput').closest('.field').hidden=true;$('#confirmWrap').hidden=true;$('#forgotRow').hidden=true;$('#submitAuth').textContent='VERIFY PHONE';$('#authHeading').textContent='Verify your number';$('#authCopy').textContent='Enter the 6-digit code sent to '+pendingPhone+'.';
+ $('#otpWrap').hidden=false;$('#otpInput').required=true;
+ $('#identityInput').readOnly=true;
+ $('#passwordInput').required=false;$('#passwordInput').closest('.field').hidden=true;
+ $('#confirmPassword').required=false;$('#confirmWrap').hidden=true;$('#forgotRow').hidden=true;
+ $('#submitAuth').textContent='VERIFY PHONE';$('#authHeading').textContent='Verify your number';$('#authCopy').textContent='Enter the 6-digit code sent to '+pendingPhone+'.';
 }
 function restoreAuthForm(){
- $('#otpWrap').hidden=true;$('#identityInput').readOnly=false;$('#passwordInput').closest('.field').hidden=false;showMode();
+ $('#otpWrap').hidden=true;$('#otpInput').required=false;$('#identityInput').readOnly=false;
+ $('#passwordInput').required=true;$('#passwordInput').closest('.field').hidden=false;showMode();
 }
 function showAuth(){
  $('#authLayout').style.display='grid';$('#authPanel').style.display='block';$('#libraryPanel').style.display='none';
