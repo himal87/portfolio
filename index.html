@@ -1684,7 +1684,7 @@ function render2048(){
  }
  function canMove(){for(let y=0;y<4;y++)for(let x=0;x<4;x++){if(!board[y][x])return true;if(x<3&&board[y][x]===board[y][x+1])return true;if(y<3&&board[y][x]===board[y+1][x])return true}return false}
  function key(e){const m={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};if(m[e.key]){e.preventDefault();move(...m[e.key])}}
- document.addEventListener('keydown',key);$('[data-dir]',controls).forEach(b=>b.addEventListener('click',()=>{const m={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};move(...m[b.dataset.dir])}));
+ document.addEventListener('keydown',key);$$('[data-dir]',controls).forEach(b=>b.addEventListener('click',()=>{const m={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};move(...m[b.dataset.dir])}));
  spawn();spawn();draw();cleanupGame=function(){document.removeEventListener('keydown',key)};
 }
 function renderMemory(){
@@ -2569,7 +2569,7 @@ function applyFilter(filter,query){
  more.hidden=!showMoreControl;
  more.innerHTML=shouldLimit?'MORE GAMES <span class="more-count">('+remaining+' REMAINING)</span><span aria-hidden="true">↓</span>':'SHOW FEWER <span aria-hidden="true">↑</span>';
  more.setAttribute('aria-expanded',String(!shouldLimit));
- $('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+ $$('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
 }
 function escapeCommunityText(value){
  return String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
