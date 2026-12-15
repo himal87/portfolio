@@ -2707,23 +2707,31 @@ function createGameListCard(id, target, mode){
  }
  target.appendChild(card);
 }
+/* Build the Popular and Play with a friend collections independently.
+   Missing optional elements must not interrupt the rest of the game library. */
 const popularGrid=$('#popularGameGrid');
-['snake','chess','ludo','tic'].forEach(id=>createGameListCard(id,popularGrid,'popular'));
 const friendMultiplayerGrid=$('#friendMultiplayerGames');
-['tic','chess','ludo'].forEach(id=>createGameListCard(id,friendMultiplayerGrid,'friend'));
-friendMultiplayerGrid.addEventListener('click',event=>{
- const card=event.target.closest('[data-friend-game]');
- if(card)openGame(card.dataset.friendGame);
-});
-friendMultiplayerGrid.addEventListener('keydown',event=>{
- if(event.key!=='Enter'&&event.key!==' ')return;
- const card=event.target.closest('[data-friend-game]');
- if(card){event.preventDefault();openGame(card.dataset.friendGame)}
-});
-popularGrid.addEventListener('click',e=>{
- const card=e.target.closest('[data-popular-game]');
- if(card)openGame(card.dataset.popularGame);
-});
+if(popularGrid){
+ popularGrid.replaceChildren();
+ ['snake','chess','ludo','tic'].forEach(id=>createGameListCard(id,popularGrid,'popular'));
+ popularGrid.addEventListener('click',event=>{
+  const card=event.target.closest('[data-popular-game]');
+  if(card&&popularGrid.contains(card))openGame(card.dataset.popularGame);
+ });
+}
+if(friendMultiplayerGrid){
+ friendMultiplayerGrid.replaceChildren();
+ ['tic','chess','ludo'].forEach(id=>createGameListCard(id,friendMultiplayerGrid,'friend'));
+ friendMultiplayerGrid.addEventListener('click',event=>{
+  const card=event.target.closest('[data-friend-game]');
+  if(card&&friendMultiplayerGrid.contains(card))openGame(card.dataset.friendGame);
+ });
+ friendMultiplayerGrid.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'&&event.key!==' ')return;
+  const card=event.target.closest('[data-friend-game]');
+  if(card&&friendMultiplayerGrid.contains(card)){event.preventDefault();openGame(card.dataset.friendGame)}
+ });
+}
 $$('[data-launch]').forEach(c=>c.addEventListener('click',()=>openGame(c.dataset.launch)));
 $('#exploreBtn').addEventListener('click',()=>$('#gameLibrary').scrollIntoView({behavior:'smooth'}));
 $('#randomNav').addEventListener('click',event=>{event.preventDefault();
