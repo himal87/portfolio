@@ -70,7 +70,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 (function(){
 'use strict';
 const $ = function(s,root){return (root||document).querySelector(s)};
-const $ = function(s,root){return Array.from((root||document).querySelectorAll(s))};
+const $$ = function(s,root){return Array.from((root||document).querySelectorAll(s))};
 const gameInfo={
  snake:{title:'Neon Snake',icon:'NS',sub:'ARCADE / CLASSIC',help:'Guide the snake to the glowing food. Each bite makes you longer. Do not hit the walls or your own tail.',keys:['ARROWS','W A S D'],score:'SCORE'},
  breakout:{title:'Block Breaker',icon:'BB',sub:'ARCADE / ACTION',help:'Move the paddle to bounce the ball into the bricks. Clear the wall before you run out of lives. Move with the arrow keys or your mouse.',keys:['← →','MOUSE'],score:'SCORE'},
