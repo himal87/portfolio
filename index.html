@@ -231,11 +231,6 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .contact-facebook .contact-icon{background:linear-gradient(145deg,#3994ff,#0866ff)}
 .contact-instagram .contact-icon{background:linear-gradient(135deg,#7355d9 0%,#d83b8d 48%,#ff9e42 100%)}
 .contact-email .contact-icon{background:linear-gradient(135deg,#4263eb 0%,#845ef7 48%,#e64980 100%)}
-.contact-card.contact-email{width:100%;font:inherit;text-align:left;cursor:pointer}
-.contact-message-field{display:flex;flex-direction:column;gap:7px;margin-top:13px;font:9px 'IBM Plex Mono',monospace;letter-spacing:.075em;color:#666a60}
-.contact-message-field input,.contact-message-field textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #cbc5b8;background:var(--white);padding:12px 11px;color:var(--ink);font:12px Archivo,Arial,sans-serif;letter-spacing:0;outline-offset:2px}
-.contact-message-field textarea{min-height:130px;resize:vertical;line-height:1.55}
-.contact-message-field input:focus,.contact-message-field textarea:focus{border-color:var(--green);outline:2px solid rgba(82,108,88,.16)}
 .contact-github .contact-icon{background:linear-gradient(145deg,#3b4148,#111418)}
 .contact-youtube .contact-icon{background:#fff;border:1px solid rgba(255,0,51,.14)}
 .contact-card.is-pending{cursor:default}
@@ -968,11 +963,6 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
   <div class="contact-block" id="contact">
    <div class="contact-heading"><div><div class="section-kicker">STAY CONNECTED</div><h3>Contact Us</h3></div><p>Questions, feedback, or ideas? Reach out through any of these channels.</p></div>
    <div class="contact-grid">
-    <button class="contact-card contact-email" id="openContactMessage" type="button" aria-label="Send an email message to the site owner">
-     <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 13.5A3.5 3.5 0 0 1 10.5 10h27a3.5 3.5 0 0 1 3.5 3.5v21a3.5 3.5 0 0 1-3.5 3.5h-27A3.5 3.5 0 0 1 7 34.5Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m9 14 15 12 15-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-     <span class="contact-name">Email</span><span class="contact-arrow" aria-hidden="true">↗</span>
-    </button>
-
     <a class="contact-card contact-whatsapp" href="https://wa.me/HIMALKOIRALA?s=t" target="_blank" rel="noopener noreferrer" aria-label="Open WhatsApp chat">
      <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="currentColor" d="M24 4.5A18.9 18.9 0 0 0 7.7 33l-2.1 7.7 7.9-2.1A18.9 18.9 0 1 0 24 4.5Zm0 34.2c-3 0-5.9-.8-8.4-2.4l-.6-.3-4.7 1.2 1.3-4.6-.4-.7A15.5 15.5 0 1 1 24 38.7Zm8.5-11.6c-.5-.2-2.7-1.3-3.1-1.4-.4-.2-.7-.2-.9.2-.3.4-1.1 1.4-1.3 1.7-.2.3-.5.3-.9.1-.4-.2-1.9-.7-3.6-2.2-1.3-1.2-2.2-2.6-2.4-3-.2-.4 0-.6.2-.8l.7-.8c.2-.2.3-.4.4-.7.1-.2 0-.5 0-.7-.1-.2-.9-2.2-1.2-3-.3-.8-.6-.7-.9-.7h-.8c-.3 0-.7.1-1.1.5-.4.4-1.5 1.5-1.5 3.6s1.5 4.1 1.7 4.4c.2.3 3 4.6 7.2 6.4 1 .4 1.8.7 2.4.8 1 .3 1.9.3 2.6.2.8-.1 2.7-1.1 3.1-2.1.4-1 .4-1.9.3-2.1-.1-.2-.4-.3-.8-.5Z"/></svg></span>
      <span class="contact-name">WhatsApp</span><span class="contact-arrow" aria-hidden="true">↗</span>
@@ -984,6 +974,10 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
     <a class="contact-card contact-instagram" href="https://www.instagram.com/himal.kl/" target="_blank" rel="noopener noreferrer" aria-label="Open Instagram profile">
      <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="9" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="24" cy="24" r="7.5" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="34" cy="14.5" r="2.3" fill="currentColor"/></svg></span>
      <span class="contact-name">Instagram</span><span class="contact-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="contact-card contact-email" href="mailto:himalkoirala87@gmail.com" aria-label="Email the site owner">
+     <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 13.5A3.5 3.5 0 0 1 10.5 10h27a3.5 3.5 0 0 1 3.5 3.5v21a3.5 3.5 0 0 1-3.5 3.5h-27A3.5 3.5 0 0 1 7 34.5Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m9 14 15 12 15-12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+     <span class="contact-name">Email</span><span class="contact-arrow" aria-hidden="true">↗</span>
     </a>
     <a class="contact-card contact-github" href="https://github.com/himal87" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
      <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.62 1.21 3.26.92.1-.72.39-1.21.71-1.49-2.48-.28-5.08-1.24-5.08-5.52 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.06 1.14a10.7 10.7 0 0 1 5.57 0c2.13-1.44 3.07-1.14 3.07-1.14.61 1.54.23 2.68.11 2.96.72.78 1.15 1.77 1.15 2.99 0 4.29-2.61 5.23-5.1 5.51.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg></span>
@@ -1027,23 +1021,8 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
     <label class="advertise-field">EMAIL ADDRESS<input type="email" name="email" autocomplete="email" maxlength="160" placeholder="you@example.com" required></label>
    </div>
    <label class="advertise-consent"><input type="checkbox" id="advertiseConsent" name="consent" value="I agree to email delivery of this advertising enquiry." required><span>I agree that these details may be stored by Himal Arcade and emailed to Himal Koirala about my advertising enquiry.</span></label>
-   <p class="advertise-privacy">Your enquiry is stored in the Himal Arcade database hosted by <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase</a>. An email notification is sent to the site owner through <a href="https://resend.com/" target="_blank" rel="noopener noreferrer">Resend</a>. The destination email address is kept private and is not displayed on this website. If email delivery is unavailable, the saved enquiry remains available to the site owner for follow-up.</p>
+   <p class="advertise-privacy">Your enquiry is stored in the Himal Arcade database hosted by <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase</a>. An email notification is also attempted through <a href="https://formsubmit.co/" target="_blank" rel="noopener noreferrer">FormSubmit</a>. If email delivery is unavailable, the saved enquiry remains available to the site owner for follow-up. <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit privacy information</a>.</p>
    <div class="advertise-form-bottom"><p id="advertiseStatus" class="advertise-status" aria-live="polite"></p><button class="advertise-submit" id="advertiseSubmit" type="submit">SEND ENQUIRY <span aria-hidden="true">↗</span></button></div>
-  </form>
- </section>
-</div>
-
-<div class="advertise-backdrop" id="contactMessageModal" aria-hidden="true">
- <section class="advertise-card" role="dialog" aria-modal="true" aria-labelledby="contactMessageTitle">
-  <div class="advertise-card-head"><div><div class="tiny-label">HIMAL ARCADE / CONTACT</div><h2 id="contactMessageTitle">Send a message.</h2></div><button class="advertise-close" id="closeContactMessage" type="button" aria-label="Close contact form">×</button></div>
-  <p class="advertise-intro">Write your message here. It will be delivered by email without displaying the site owner's private email address.</p>
-  <form id="contactMessageForm" novalidate>
-   <div class="advertise-honey" aria-hidden="true"><label>Leave this field empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-   <label class="contact-message-field">YOUR NAME<input type="text" name="name" autocomplete="name" maxlength="100" placeholder="Your name" required></label>
-   <label class="contact-message-field">YOUR EMAIL<input type="email" name="email" autocomplete="email" maxlength="160" placeholder="you@example.com" required></label>
-   <label class="contact-message-field">SUBJECT<input type="text" name="subject" maxlength="140" placeholder="What is this about?" required></label>
-   <label class="contact-message-field">MESSAGE<textarea name="message" maxlength="5000" placeholder="Write your message…" required></textarea></label>
-   <div class="advertise-form-bottom"><p id="contactMessageStatus" class="advertise-status" role="status" aria-live="polite"></p><button class="advertise-submit" id="contactMessageSubmit" type="submit">SEND MESSAGE <span aria-hidden="true">↗</span></button></div>
   </form>
  </section>
 </div>
@@ -3192,47 +3171,7 @@ advertiseForm.addEventListener('submit',async e=>{
   advertiseSubmit.innerHTML='SEND ENQUIRY <span aria-hidden="true">↗</span>';
  }
 });
-const contactMessageModal=$('#contactMessageModal'),contactMessageForm=$('#contactMessageForm'),contactMessageStatus=$('#contactMessageStatus'),contactMessageSubmit=$('#contactMessageSubmit');
-function openContactMessage(){contactMessageModal.classList.add('open');contactMessageModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>contactMessageForm.elements.name.focus(),30)}
-function closeContactMessage(){contactMessageModal.classList.remove('open');contactMessageModal.setAttribute('aria-hidden','true');document.body.style.overflow='';$('#openContactMessage').focus()}
-$('#openContactMessage').addEventListener('click',openContactMessage);
-$('#closeContactMessage').addEventListener('click',closeContactMessage);
-contactMessageModal.addEventListener('click',e=>{if(e.target===contactMessageModal)closeContactMessage()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&contactMessageModal.classList.contains('open'))closeContactMessage()});
-const CONTACT_MESSAGE_ENDPOINT='https://rqxpbhnwgvkvggnlvdxx.supabase.co/functions/v1/contact-message';
-contactMessageForm.addEventListener('submit',async e=>{
- e.preventDefault();
- if(!contactMessageForm.reportValidity())return;
- contactMessageStatus.textContent='Sending your message securely…';
- contactMessageSubmit.disabled=true;
- contactMessageSubmit.textContent='SENDING…';
- try{
-  const payload={
-   name:contactMessageForm.elements.name.value.trim(),
-   email:contactMessageForm.elements.email.value.trim(),
-   subject:contactMessageForm.elements.subject.value.trim(),
-   message:contactMessageForm.elements.message.value.trim(),
-   website:contactMessageForm.elements.website.value
-  };
-  const response=await fetch(CONTACT_MESSAGE_ENDPOINT,{
-   method:'POST',
-   headers:{'Content-Type':'application/json','apikey':ADVERTISING_PUBLIC_KEY},
-   body:JSON.stringify(payload),
-   signal:AbortSignal.timeout(18000)
-  });
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok||result.ok!==true)throw new Error(result.message||'Your message could not be sent. Please try again.');
-  contactMessageForm.reset();
-  contactMessageStatus.textContent=result.message||'Your message has been sent.';
- }catch(error){
-  contactMessageStatus.textContent=error.name==='TimeoutError'
-   ?'The server took too long to respond. Please check before sending again.'
-   :(error.message||'Unable to send right now. Please try again.');
- }finally{
-  contactMessageSubmit.disabled=false;
-  contactMessageSubmit.innerHTML='SEND MESSAGE <span aria-hidden="true">↗</span>';
- }
-});
+$$('[data-contact-placeholder]').forEach(link=>link.addEventListener('click',event=>event.preventDefault()));
 
 $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 $('#createRoomBtn').addEventListener('click',makeRoom);$('#acceptRoomRequest').addEventListener('click',acceptRoomRequest);$('#rejectRoomRequest').addEventListener('click',rejectRoomRequest);$('#joinRoomBtn').addEventListener('click',joinRoom);$('#joinRoomInput').addEventListener('input',e=>{e.target.value=e.target.value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4)});$('#joinRoomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('#copyRoomCode').addEventListener('click',async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);roomStatus('host','Room code copied. Share it with your friends.','good')}catch(e){roomStatus('host','Your code is '+roomCode+'. Select and copy it.','good')}});
