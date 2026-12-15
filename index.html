@@ -634,7 +634,7 @@ const gameInfo={
 };
 const modal=$('#gameModal'),content=$('#gameContent'),message=$('#gameMessage');
 let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null,chessDifficulty=null,gameDifficulty=null;
-let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null;
+let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0;
 let ludoPartyMode=false,ludoPartyIsHost=false,ludoPartyStarted=false,ludoPartyCode='',ludoPartySeat=0,ludoPartyPeer=null,ludoPartyGuestConn=null,ludoPartyConnections=new Map(),ludoPartyDifficulty='medium';
 try{plays=Number(localStorage.getItem('himalArcadePlays')||0)}catch(e){}
 $('#playsStat').textContent=plays;
@@ -651,6 +651,7 @@ function setStats(score,label,lower){
 function setStatus(s){$('#hudStatus').textContent=s}
 function say(s){message.textContent=s||''}
 let autoRestartTimer=null;
+function ludoCancelMoveAnimation(){ludoMoveSequence++;if(ludoMoveTimer){clearTimeout(ludoMoveTimer);ludoMoveTimer=null;}ludoMoving=false;if(ludoState)ludoState.moving=false;}
 function cancelAutoRestart(){if(autoRestartTimer){clearTimeout(autoRestartTimer);autoRestartTimer=null}}
 function scheduleAutoRestart(note){cancelAutoRestart();const gameAtEnd=activeGame;if(!gameAtEnd||!modal.classList.contains('open'))return;say((note?note+' ':'')+'Restarting automatically in 3 seconds. Use Restart to start immediately.');autoRestartTimer=setTimeout(()=>{autoRestartTimer=null;if(activeGame===gameAtEnd&&modal.classList.contains('open'))restart()},3000)}
 function setHelp(keys,txt){$('#gameInstructions').textContent=txt||gameInfo[activeGame].help;$('#gameKeys').innerHTML=(keys||gameInfo[activeGame].keys).map(k=>'<span class="key">'+k+'</span>').join('')}
@@ -727,7 +728,7 @@ function startOnlineGame(game,playerIndex,spectator,playerCount,ludoPlayers,ludo
  else{if(typeof window.Chess!=='function'){say('Chess engine did not load. Check your connection.');return}onlineChess=new Chess();onlineChessColor=roomPlayerIndex===0?'w':roomPlayerIndex===1?'b':'';openGame('chess',true)}
 }
 function leaveOnlineRoom(){
- const wasLudoRoom=ludoPartyMode&&onlineGame==='ludo';
+ ludoCancelMoveAnimation();const wasLudoRoom=ludoPartyMode&&onlineGame==='ludo';
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
  destroyRoom();
  if(wasLudoRoom)resetLudoPartySection();
@@ -742,7 +743,7 @@ function closeGame(){
  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';activeGame=null;
 }
 function restart(){
- cancelAutoRestart();
+ cancelAutoRestart();if(activeGame==='ludo')ludoCancelMoveAnimation();
  if(ludoMode==='friends'&&ludoState){
   if(ludoPartyIsHost){ludoState=createLudoState(['red','green','yellow','blue'],1);ludoState.controllers=['red','green','yellow','blue'].map((_,seat)=>seat===0||ludoPartyConnections.has(seat)?'human':'bot');ludoBroadcastState();ludoRenderBoard();say('New Ludo match. Red starts.');ludoScheduleCpu();}
   else if(ludoPartyGuestConn&&ludoPartyGuestConn.open)ludoPartyGuestConn.send({type:'ludo-party-rematch',seat:ludoHumanSeat});
@@ -779,10 +780,10 @@ const ludoColors={
 const ludoStart={red:0,green:13,yellow:26,blue:39};
 const ludoSafe=[0,8,13,21,26,34,39,47];
 const ludoBases={
- green:[[2,2],[4,2],[2,4],[4,4]],
- yellow:[[10,2],[12,2],[10,4],[12,4]],
- red:[[2,10],[4,10],[2,12],[4,12]],
- blue:[[10,10],[12,10],[10,12],[12,12]]
+ red:[[2,2],[4,2],[2,4],[4,4]],
+ blue:[[10,2],[12,2],[10,4],[12,4]],
+ green:[[2,10],[4,10],[2,12],[4,12]],
+ yellow:[[10,10],[12,10],[10,12],[12,12]]
 };
 const ludoHomes={
  red:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
@@ -792,7 +793,7 @@ const ludoHomes={
 };
 function createLudoState(players,humanCount){
  const humans=Number.isInteger(humanCount)?Math.max(1,Math.min(players.length,humanCount)):players.length;
- return {players:players.slice(),controllers:players.map((_,i)=>i<humans?'human':'bot'),tokens:players.map(()=>[-1,-1,-1,-1]),turn:0,dice:null,winner:null,turns:0};
+ return {players:players.slice(),controllers:players.map((_,i)=>i<humans?'human':'bot'),tokens:players.map(()=>[-1,-1,-1,-1]),turn:0,dice:null,winner:null,turns:0,moving:false};
 }
 function ludoCellCenter(cell){return {x:cell[0]*40+20,y:cell[1]*40+20}}
 function ludoProgressCell(color,progress){
@@ -806,7 +807,7 @@ function ludoLegalTokens(){
  return arr.map((p,i)=>({p,i})).filter(x=>x.p===-1?ludoState.dice===6:(x.p<58&&x.p+ludoState.dice<=58)).map(x=>x.i);
 }
 function ludoCanAct(){
- if(!ludoState||ludoState.winner||ludoRolling)return false;
+ if(!ludoState||ludoState.winner||ludoRolling||ludoMoving||ludoState.moving)return false;
  if(ludoMode==='online')return roomIsConnected()&&!roomSpectator&&roomPlayerIndex>=0&&ludoState.turn===roomPlayerIndex&&ludoState.controllers?.[roomPlayerIndex]==='human';
  if(ludoMode==='bots')return ludoState.turn===0;
  if(ludoMode==='friends')return ludoState.turn===ludoHumanSeat&&ludoState.controllers?.[ludoHumanSeat]==='human';
@@ -818,7 +819,7 @@ function ludoBroadcastState(){
  else if(ludoMode==='online'&&roomRole==='host'&&roomIsConnected())sendRoomMessage({type:'ludo-state',state:snapshot});
 }
 function ludoResetOnlineMatch(){
- if(!ludoState)return;
+ if(!ludoState)return;ludoCancelMoveAnimation();
  const controllers=Array.isArray(ludoState.controllers)?ludoState.controllers.slice(0,4):ONLINE_LUDO_COLORS.map((_,seat)=>seat<roomPlayerCount?'human':'bot');
  while(controllers.length<4)controllers.push('bot');
  const players=ONLINE_LUDO_COLORS.slice();
@@ -839,7 +840,7 @@ function ludoApplyRemoteState(state,seat){
  if(!state||!Array.isArray(state.players)||!Array.isArray(state.tokens))return;
  if(ludoMode==='online'&&(state.players.length<2||state.players.length>4||state.tokens.length!==state.players.length))return;
  if(ludoMode==='friends'&&state.players.length!==4)return;
- const previous=ludoState?ludoState.dice:null;ludoState=state;if(Number.isInteger(seat))ludoHumanSeat=seat;
+ const previous=ludoState?ludoState.dice:null;ludoState=state;ludoMoving=!!state.moving;if(Number.isInteger(seat))ludoHumanSeat=seat;
  if(activeGame==='ludo'){if(state.dice!==null&&state.dice!==previous)ludoAnimateDie(state.dice);ludoRenderBoard()}
 }
 function ludoAdvanceTurn(){
@@ -870,43 +871,64 @@ function ludoAnimateDie(value,onDone){
  ludoDieTimer=setTimeout(finish,980);
 }
 function ludoPerformRoll(){
- if(!ludoState||ludoState.winner||ludoState.dice!==null||ludoRolling)return;
+ if(!ludoState||ludoState.winner||ludoState.dice!==null||ludoRolling||ludoMoving)return;
  const value=1+Math.floor(Math.random()*6),actingTurn=ludoState.turn;
  ludoState.dice=value;ludoBroadcastState();ludoRenderBoard();
  ludoAnimateDie(value,()=>{
   if(!ludoState||ludoState.winner||ludoState.turn!==actingTurn||ludoState.dice!==value)return;
   const legal=ludoLegalTokens();
   if(!legal.length){
-   ludoState.dice=null;if(value!==6)ludoAdvanceTurn();ludoBroadcastState();ludoRenderBoard();
-   say(value===6?'Six! No token can move, so roll again.':'No legal move. The turn passes.');ludoScheduleCpu();return;
+   ludoState.dice=null;
+   if(value!==6)ludoAdvanceTurn();
+   ludoBroadcastState();ludoRenderBoard();
+   say(value===6?'Six! No token can move yet, so this player rolls again.':'No legal move: no token can leave the yard without a six. Turn passes.');
+   ludoScheduleCpu();return;
   }
-  say(value===6?'Six! Move a token out or advance six spaces.':'Rolled '+value+'. Select one of the highlighted tokens.');ludoScheduleCpu();
+  say(value===6?'Six! The player must move a token or bring one out.':'Rolled '+value+'. A legal token must move.');
+  ludoScheduleCpu();
  });
 }
 function ludoPerformMove(tokenIndex){
- if(!ludoState||ludoState.winner||ludoState.dice===null)return;
+ if(!ludoState||ludoState.winner||ludoState.dice===null||ludoMoving)return;
  const legal=ludoLegalTokens();
  if(!legal.includes(tokenIndex))return;
  const player=ludoState.turn,color=ludoState.players[player],die=ludoState.dice;
  const current=ludoState.tokens[player][tokenIndex];
- const next=current===-1?0:current+die;
- if(next>58)return;
- ludoState.tokens[player][tokenIndex]=next;
- let captured=0;
- if(next<52)captured=ludoCaptureOpponents(color,next);
- ludoState.turns++;
- const finished=ludoState.tokens[player].filter(p=>p===58).length;
- if(finished===4){
-  ludoState.winner=color;ludoState.dice=null;
-  saveBest('ludo',finished);
-  setStatus('WINNER');say(ludoColors[color].name+' wins. All four tokens reached home.');
- }else{
-  if(die!==6)ludoAdvanceTurn();else ludoState.dice=null;
-  if(next===58)say('Token reached home. '+(die===6?'You rolled a six. Roll again.':'Turn complete.'));
-  else if(captured)say('Captured '+captured+' opposing token'+(captured===1?'':'s')+'. '+(die===6?'Roll again.':'Turn complete.'));
-  else say(die===6?'Six! You get another roll.':'Token moved. Next player’s turn.');
- }
- ludoBroadcastState();ludoRenderBoard();ludoScheduleCpu();
+ const destination=current===-1?0:current+die;
+ if(destination>58)return;
+ ludoCancelMoveAnimation();
+ ludoMoving=true;ludoState.moving=true;
+ const moveId=++ludoMoveSequence;
+ const steps=current===-1?[0]:Array.from({length:die},(_,step)=>current+step+1);
+ let stepIndex=0;
+ const finishMove=()=>{
+  if(moveId!==ludoMoveSequence||!ludoState)return;
+  ludoState.tokens[player][tokenIndex]=destination;
+  const captured=destination<52?ludoCaptureOpponents(color,destination):0;
+  ludoState.turns++;
+  const finished=ludoState.tokens[player].filter(position=>position===58).length;
+  ludoMoving=false;ludoState.moving=false;ludoMoveTimer=null;
+  if(finished===4){
+   ludoState.winner=color;ludoState.dice=null;
+   saveBest('ludo',finished);
+   setStatus('WINNER');say(ludoColors[color].name+' wins. All four tokens reached home.');
+  }else{
+   if(die!==6)ludoAdvanceTurn();else ludoState.dice=null;
+   if(destination===58)say('Token reached home. '+(die===6?'Six — roll again.':'Turn complete.'));
+   else if(captured)say('Captured '+captured+' opposing token'+(captured===1?'':'s')+'. '+(die===6?'Roll again.':'Turn complete.'));
+   else say(die===6?'Six! Move complete. Roll again.':'Token moved '+die+' spaces. Next player’s turn.');
+  }
+  ludoBroadcastState();ludoRenderBoard();ludoScheduleCpu();
+ };
+ const animateStep=()=>{
+  if(moveId!==ludoMoveSequence||!ludoState)return;
+  if(stepIndex>=steps.length){finishMove();return;}
+  ludoState.tokens[player][tokenIndex]=steps[stepIndex++];
+  ludoDrawBoard();ludoBroadcastState();
+  ludoMoveTimer=setTimeout(animateStep,135);
+ };
+ ludoTimers.forEach(clearTimeout);ludoTimers=[];
+ animateStep();
 }
 function ludoRequestRoll(){
  if(!ludoState||ludoState.winner||ludoState.dice!==null||!ludoCanAct())return;
@@ -939,13 +961,29 @@ function ludoCpuChoose(){
  return options.sort((a,b)=>score(b)-score(a))[0];
 }
 function ludoScheduleCpu(){
- const runsBots=ludoMode==='bots'||(ludoMode==='friends'&&ludoPartyIsHost)||(ludoMode==='online'&&roomRole==='host');
- if(!runsBots||!ludoState||ludoState.winner||ludoState.controllers?.[ludoState.turn]!=='bot'||ludoRolling)return;
- if(ludoTimers.length)ludoTimers.forEach(clearTimeout);ludoTimers=[];
+ ludoTimers.forEach(clearTimeout);ludoTimers=[];
+ const canRunBots=()=>ludoMode==='bots'||(ludoMode==='friends'&&ludoPartyIsHost)||(ludoMode==='online'&&roomRole==='host');
+ if(!canRunBots()||!ludoState||ludoState.winner||ludoState.moving||ludoMoving||ludoRolling||ludoState.controllers?.[ludoState.turn]!=='bot')return;
+ const scheduledTurn=ludoState.turn;
+ const delay=ludoState.dice===null?900:700;
  const timer=setTimeout(()=>{
-  if(!ludoState||ludoState.winner||!runsBots||ludoState.controllers?.[ludoState.turn]!=='bot'||ludoRolling)return;
-  if(ludoState.dice===null)ludoPerformRoll();else{const token=ludoCpuChoose();if(token>=0)ludoPerformMove(token);}
- },ludoState.dice===null?1050:1100);ludoTimers.push(timer);
+  ludoTimers=ludoTimers.filter(item=>item!==timer);
+  if(!canRunBots()||!ludoState||ludoState.winner||ludoState.moving||ludoMoving||ludoRolling)return;
+  if(ludoState.turn!==scheduledTurn||ludoState.controllers?.[ludoState.turn]!=='bot'){ludoScheduleCpu();return;}
+  if(ludoState.dice===null){ludoPerformRoll();return;}
+  const legal=ludoLegalTokens();
+  if(!legal.length){
+   const rolled=ludoState.dice;ludoState.dice=null;
+   if(rolled!==6)ludoAdvanceTurn();
+   ludoBroadcastState();ludoRenderBoard();
+   say(rolled===6?'Bot rolled a six but has no legal token, so it rolls again.':'Bot has no legal move. The turn passes.');
+   ludoScheduleCpu();return;
+  }
+  const chosen=ludoCpuChoose();
+  const token=legal.includes(chosen)?chosen:legal[0];
+  ludoPerformMove(token);
+ },delay);
+ ludoTimers.push(timer);
 }
 function ludoDrawStar(ctx,x,y,r,color){
  ctx.save();ctx.translate(x,y);ctx.fillStyle=color;ctx.beginPath();
@@ -959,7 +997,7 @@ function ludoDrawBoard(){
  const backdrop=ctx.createLinearGradient(0,0,600,600);backdrop.addColorStop(0,'#172b22');backdrop.addColorStop(1,'#0d1a14');ctx.fillStyle=backdrop;ctx.fillRect(0,0,600,600);
  ctx.save();ctx.shadowColor='rgba(0,0,0,.34)';ctx.shadowBlur=17;ctx.shadowOffsetY=7;ctx.fillStyle='#f4f0e5';ctx.beginPath();ctx.roundRect(8,8,584,584,17);ctx.fill();ctx.restore();
  // Four raised home quadrants.
- const zones=[{c:'green',x:0,y:0},{c:'yellow',x:9,y:0},{c:'red',x:0,y:9},{c:'blue',x:9,y:9}];
+ const zones=[{c:'red',x:0,y:0},{c:'blue',x:9,y:0},{c:'green',x:0,y:9},{c:'yellow',x:9,y:9}];
  zones.forEach(z=>{
   const meta=ludoColors[z.c],x=z.x*40,y=z.y*40;
   const zone=ctx.createLinearGradient(x,y,x+240,y+240);zone.addColorStop(0,meta.fill);zone.addColorStop(.55,meta.fill);zone.addColorStop(1,meta.dark);
@@ -969,6 +1007,7 @@ function ludoDrawBoard(){
   ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.strokeRect(x+23,y+23,194,194);
   ctx.fillStyle='#fbfaf6';ctx.fillRect(x+48,y+48,144,144);
   ctx.strokeStyle='rgba(32,39,32,.2)';ctx.lineWidth=2;ctx.strokeRect(x+48,y+48,144,144);
+  ludoBases[z.c].forEach(cell=>{const cx=cell[0]*40+20,cy=cell[1]*40+20;ctx.beginPath();ctx.arc(cx,cy,15,0,Math.PI*2);ctx.fillStyle=meta.light;ctx.fill();ctx.strokeStyle=meta.dark;ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.8)';ctx.fill();});
   ctx.fillStyle=meta.dark;ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(meta.name,x+120,y+17);
  });
  // Raised outer track with highlighted safe spaces.
@@ -1006,10 +1045,10 @@ function ludoDrawBoard(){
   const grad=ctx.createLinearGradient(points[0][0],points[0][1],300,300);grad.addColorStop(0,ludoColors[color].light);grad.addColorStop(1,ludoColors[color].fill);
   ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1;ctx.stroke();
  };
- wedge([[240,240],[360,240],[300,300]],'green');
- wedge([[360,240],[360,360],[300,300]],'yellow');
- wedge([[360,360],[240,360],[300,300]],'blue');
- wedge([[240,360],[240,240],[300,300]],'red');
+ wedge([[240,240],[360,240],[300,300]],'red');
+ wedge([[360,240],[360,360],[300,300]],'blue');
+ wedge([[360,360],[240,360],[300,300]],'yellow');
+ wedge([[240,360],[240,240],[300,300]],'green');
  ctx.fillStyle='#202720';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('HOME',300,302);
  // Glossy, raised tokens. Their hit coordinates remain aligned with the track.
  const occupied={};
@@ -1018,7 +1057,7 @@ function ludoDrawBoard(){
    let cell;
    if(progress===-1)cell=ludoBases[color][tokenIndex];
    else if(progress<58)cell=ludoProgressCell(color,progress);
-   else cell=[[6.5,6.5],[8.5,6.5],[8.5,8.5],[6.5,8.5]][Object.keys(ludoColors).indexOf(color)];
+   else cell=({red:[7.5,6.5],blue:[8.5,7.5],yellow:[7.5,8.5],green:[6.5,7.5]})[color];
    const center=progress===58?{x:cell[0]*40+20,y:cell[1]*40+20}:ludoCellCenter(cell);
    const baseKey=Math.round(center.x)+':'+Math.round(center.y),stack=occupied[baseKey]||0;occupied[baseKey]=stack+1;
    const angle=stack*Math.PI/2,offset=stack?9:0;
@@ -1070,15 +1109,17 @@ function ludoBoardClick(event){
  if(hits.length)ludoRequestMove(hits[0].t.token);
 }
 function ludoStartLocal(mode){
- ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=mode;ludoHumanSeat=0;ludoPartyIsHost=false;
+ ludoCancelMoveAnimation();ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=mode;ludoPartyMode=false;ludoHumanSeat=0;ludoPartyIsHost=false;
  ludoState=createLudoState(['red','green','yellow','blue'],1);
  setHelp(['YOU ARE RED','3 BOT OPPONENTS',gameDifficulty.toUpperCase()],
   'You control the Red tokens. Three computer opponents control Green, Yellow and Blue. Roll a six to leave the yard, capture opponents and bring all four tokens home.');
  ludoShowBoard();ludoScheduleCpu();
 }
 function ludoOpenFriendsSection(){
- ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;ludoPartyMode=true;
+ ludoCancelMoveAnimation();ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;ludoPartyMode=true;
  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';
+ const friendSection=$('#friendPlay');friendSection.classList.remove('section-nav-hidden');
+ $$('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
  $('#friendPlay .section-kicker').textContent='LUDO / PRIVATE MULTIPLAYER';
  $('#friendPlay .section-head h2').textContent='Play Ludo with friends';
  $('#friendPlay .section-note').textContent='2–4 people · Bots fill empty seats';
@@ -1862,7 +1903,7 @@ function resetLudoPartySection(){
  if($('#startLudoPartyBtn'))$('#startLudoPartyBtn').remove();
 }
 function leaveLudoParty(notify){
- if(notify!==false&&ludoPartyIsHost)ludoPartyConnections.forEach(conn=>{try{if(conn&&conn.open)conn.send({type:'ludo-party-ended'})}catch(e){}});
+ ludoCancelMoveAnimation();if(notify!==false&&ludoPartyIsHost)ludoPartyConnections.forEach(conn=>{try{if(conn&&conn.open)conn.send({type:'ludo-party-ended'})}catch(e){}});
  if(ludoPartyGuestConn){try{ludoPartyGuestConn.close()}catch(e){}}
  ludoPartyConnections.forEach(conn=>{try{conn.close()}catch(e){}});ludoPartyConnections.clear();
  if(ludoPartyPeer){try{ludoPartyPeer.destroy()}catch(e){}}
