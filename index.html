@@ -458,10 +458,20 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 @media(max-width:760px){.game-window-body{grid-template-columns:minmax(0,1fr)!important;padding:10px!important;gap:10px!important}.game-content{min-height:360px!important}.game-help{display:flex!important}.game-reviews{max-height:none}}
 </style>
 <style>
-/* Ludo result: print the rolled value directly on the front face and keep it visible. */
-.ludo-die-number{position:absolute;left:0;top:0;width:74px;height:74px;display:grid;place-items:center;transform:translateZ(39px);font:900 29px/1 system-ui,sans-serif;color:#17241a;text-shadow:0 1px 0 rgba(255,255,255,.95),0 2px 2px rgba(0,0,0,.18);pointer-events:none;backface-visibility:hidden;z-index:5}
-.ludo-die-cube.rolling .ludo-die-number{opacity:0}
-.ludo-die-cube:not(.rolling) .ludo-die-number{opacity:1}
+/* Ludo dice: straight-on final face, conventional pip layouts, and a dimensional body. */
+.ludo-die-cube.show-1,.ludo-die-cube.show-2,.ludo-die-cube.show-3,.ludo-die-cube.show-4,.ludo-die-cube.show-5,.ludo-die-cube.show-6{transform:rotateX(0deg) rotateY(0deg) rotateZ(0deg)}
+.ludo-die-cube:not(.rolling) .ludo-die-face:not(.ludo-front) i{opacity:0!important}
+.ludo-die-cube:not(.rolling) .ludo-front i{opacity:0!important}
+.ludo-die-cube:not(.rolling).show-1 .ludo-front i:nth-child(5),
+.ludo-die-cube:not(.rolling).show-2 .ludo-front i:nth-child(1),.ludo-die-cube:not(.rolling).show-2 .ludo-front i:nth-child(9),
+.ludo-die-cube:not(.rolling).show-3 .ludo-front i:nth-child(1),.ludo-die-cube:not(.rolling).show-3 .ludo-front i:nth-child(5),.ludo-die-cube:not(.rolling).show-3 .ludo-front i:nth-child(9),
+.ludo-die-cube:not(.rolling).show-4 .ludo-front i:nth-child(1),.ludo-die-cube:not(.rolling).show-4 .ludo-front i:nth-child(3),.ludo-die-cube:not(.rolling).show-4 .ludo-front i:nth-child(7),.ludo-die-cube:not(.rolling).show-4 .ludo-front i:nth-child(9),
+.ludo-die-cube:not(.rolling).show-5 .ludo-front i:nth-child(1),.ludo-die-cube:not(.rolling).show-5 .ludo-front i:nth-child(3),.ludo-die-cube:not(.rolling).show-5 .ludo-front i:nth-child(5),.ludo-die-cube:not(.rolling).show-5 .ludo-front i:nth-child(7),.ludo-die-cube:not(.rolling).show-5 .ludo-front i:nth-child(9),
+.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(1),.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(4),.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(7),.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(3),.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(6),.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(9){opacity:1!important}
+.ludo-die-number{display:none!important}
+.ludo-die-face{border-radius:13px;background:linear-gradient(145deg,#fff 0%,#f8f8f2 30%,#e3e6dd 72%,#c5cbbf 100%);border:2px solid #aeb8aa;box-shadow:inset 3px 3px 8px rgba(255,255,255,.98),inset -5px -6px 10px rgba(22,34,25,.28),0 3px 0 rgba(20,29,22,.55)}
+.ludo-front{box-shadow:inset 4px 4px 9px rgba(255,255,255,.98),inset -6px -7px 11px rgba(22,34,25,.22),0 3px 0 rgba(20,29,22,.55)}
+.ludo-die-face i{width:13px;height:13px;background:radial-gradient(circle at 30% 25%,#667b67 0%,#263b2b 42%,#09130c 82%);box-shadow:inset 0 2px 2px rgba(255,255,255,.3),0 2px 3px rgba(0,0,0,.5)}
 </style>
 </head>
 <body>
