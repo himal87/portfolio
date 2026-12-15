@@ -68,6 +68,9 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .advertise-intro{font-size:11px;line-height:1.7;color:#6d7167;margin:14px 0 20px;max-width:430px}
 .advertise-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .advertise-field{display:flex;flex-direction:column;gap:7px;font:9px 'IBM Plex Mono',monospace;letter-spacing:.075em;color:#666a60}
+.advertise-field-label{display:block}
+.advertise-required-mark{color:#d65336;font-size:14px;font-weight:800;line-height:0;margin-left:3px}
+.advertise-field-optional{color:#858477;font-size:8px;font-weight:400;letter-spacing:.04em;margin-left:5px}
 .advertise-field input{width:100%;min-width:0;border:1px solid #cbc5b8;background:var(--white);padding:12px 11px;color:var(--ink);font:12px Archivo,Arial,sans-serif;letter-spacing:0;outline-offset:2px}
 .advertise-field input::placeholder{color:#a4a194}
 .advertise-field input:focus{border-color:var(--green);outline:2px solid rgba(82,108,88,.16)}
@@ -1015,10 +1018,10 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
    <input type="hidden" name="_url" value="https://himalkoirala.com.np/">
    <div class="advertise-honey" aria-hidden="true"><label>Leave this field empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
    <div class="advertise-fields">
-    <label class="advertise-field">FULL NAME<input type="text" name="name" autocomplete="name" maxlength="100" placeholder="Your name" required></label>
-    <label class="advertise-field">COUNTRY<input type="text" name="country" autocomplete="country-name" maxlength="80" placeholder="Your country" required></label>
-    <label class="advertise-field">MOBILE NUMBER<input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="32" placeholder="+977 ..." required></label>
-    <label class="advertise-field">EMAIL ADDRESS<input type="email" name="email" autocomplete="email" maxlength="160" placeholder="you@example.com" required></label>
+    <label class="advertise-field"><span class="advertise-field-label">FULL NAME <span class="advertise-required-mark" aria-hidden="true">*</span></span><input type="text" name="name" autocomplete="name" maxlength="100" placeholder="Your name" required></label>
+    <label class="advertise-field"><span class="advertise-field-label">COUNTRY <span class="advertise-required-mark" aria-hidden="true">*</span></span><input type="text" name="country" autocomplete="country-name" maxlength="80" placeholder="Your country" required></label>
+    <label class="advertise-field"><span class="advertise-field-label">MOBILE NUMBER <span class="advertise-field-optional">(OPTIONAL)</span></span><input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="32" placeholder="+977 ..."></label>
+    <label class="advertise-field"><span class="advertise-field-label">EMAIL ADDRESS <span class="advertise-required-mark" aria-hidden="true">*</span></span><input type="email" name="email" autocomplete="email" maxlength="160" placeholder="you@example.com" required title="Enter an email address in the format name@example.com."></label>
    </div>
    <label class="advertise-consent"><input type="checkbox" id="advertiseConsent" name="consent" value="I agree to email delivery of this advertising enquiry." required><span>I agree that these details may be stored by Himal Arcade and emailed to Himal Koirala about my advertising enquiry.</span></label>
    <p class="advertise-privacy">Your inquiry is stored in the email archive database.</p>
@@ -3137,10 +3140,28 @@ advertiseModal.addEventListener('click',e=>{if(e.target===advertiseModal)closeAd
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&advertiseModal.classList.contains('open'))closeAdvertiseModal()});
 const ADVERTISING_ENDPOINT='https://rqxpbhnwgvkvggnlvdxx.supabase.co/functions/v1/advertising-enquiry';
 const ADVERTISING_PUBLIC_KEY='sb_publishable_0M018VCXE2eRmK8fHDIKiQ_wgva9TTi';
+function isValidAdvertisingEmail(value){
+ const email=value.trim();
+ if(email.length<6||email.length>160||/\s/.test(email))return false;
+ const at=email.lastIndexOf('@');
+ if(at<1||at>64||email.indexOf('@')!==at)return false;
+ const local=email.slice(0,at),domain=email.slice(at+1);
+ if(local.startsWith('.')||local.endsWith('.')||local.includes('..')||!/^[A-Z0-9.!#$%&'*+/=?^_\x60{|}~-]+$/i.test(local))return false;
+ if(domain.length>253)return false;
+ const labels=domain.split('.');
+ return labels.length>=2&&labels[labels.length-1].length>=2&&labels.every(label=>label.length<=63&&/^[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?$/i.test(label));
+}
+const advertiseEmailInput=advertiseForm.elements.namedItem('email');
+advertiseEmailInput.addEventListener('input',()=>advertiseEmailInput.setCustomValidity(''));
 advertiseForm.addEventListener('submit',async e=>{
  e.preventDefault();
  if(!advertiseForm.reportValidity())return;
- advertiseStatus.textContent='Saving your enquiry securely…';
+ if(!isValidAdvertisingEmail(advertiseEmailInput.value)){
+  advertiseEmailInput.setCustomValidity('Enter a valid email address, such as name@example.com.');
+  advertiseEmailInput.reportValidity();
+  return;
+ }
+ advertiseStatus.textContent='Checking email availability and saving your enquiry…';
  advertiseSubmit.disabled=true;
  advertiseSubmit.textContent='SENDING…';
  try{
@@ -3162,10 +3183,16 @@ advertiseForm.addEventListener('submit',async e=>{
   if(!response.ok||result.ok!==true)throw new Error(result.message||'The enquiry could not be saved. Please try again.');
   advertiseForm.reset();
   advertiseStatus.textContent=result.message||'Your enquiry has been recorded.';
+  if(result.emailSent===true)alert(result.emailVerification==='skipped_no_credits'
+   ?'The free email-verification credits are exhausted. Your enquiry was sent without email verification.'
+   :'Email address checked successfully. Your advertising enquiry has been sent.');
+  else alert(result.message||'Your enquiry was saved, but email notification was not confirmed.');
  }catch(error){
-  advertiseStatus.textContent=error.name==='TimeoutError'
+  const message=error.name==='TimeoutError'
    ?'The server took too long to respond. Your enquiry may have been saved; check your inbox before submitting again.'
    :(error.message||'Unable to submit right now. Please try again.');
+  advertiseStatus.textContent=message;
+  alert(message);
  }finally{
   advertiseSubmit.disabled=false;
   advertiseSubmit.innerHTML='SEND ENQUIRY <span aria-hidden="true">↗</span>';
