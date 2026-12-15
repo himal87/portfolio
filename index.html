@@ -1616,14 +1616,14 @@ function ludoAnimateDie(value,onDone){
  const token=++ludoDieAnimationToken;
  const start={...ludoDieOrientation};
  const target=LUDO_DIE_FACE_ORIENTATIONS[value]||LUDO_DIE_FACE_ORIENTATIONS[1];
- const direction=ludoDiePositionX>0? -1:ludoDiePositionX<0?1:(Math.random()<.5?-1:1);
- const crossDirection=Math.random()<.5?-1:1;
- const yawDirection=Math.random()<.5?-1:1;
  const stageWidth=scene?.clientWidth||204;
  const motionWidth=motion?.offsetWidth||84;
  const maxTravel=Math.max(18,Math.min(66,(stageWidth-motionWidth)/2-5));
- const startX=ludoDiePositionX;
- const targetX=Math.max(-maxTravel,Math.min(maxTravel,startX+direction*maxTravel));
+ const startX=Math.max(-maxTravel,Math.min(maxTravel,ludoDiePositionX));
+ const direction=Math.abs(startX)>maxTravel*.55?-Math.sign(startX):(Math.random()<.5?-1:1);
+ const crossDirection=Math.random()<.5?-1:1;
+ const yawDirection=Math.random()<.5?-1:1;
+ const targetX=Math.abs(startX)>maxTravel*.55?-Math.sign(startX)*maxTravel:direction*maxTravel;
  const fullTurns={roll:360*direction,pitch:360*crossDirection,yaw:360*yawDirection};
  const travel={
   roll:fullTurns.roll+target.roll-start.roll,
