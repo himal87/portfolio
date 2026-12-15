@@ -52,13 +52,45 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 @media(max-width:850px) and (min-width:651px){.site-nav{gap:12px}.site-nav .nav-link,.site-nav .nav-link[data-nav]{font-size:12px}.header-count{font-size:10px;padding-left:9px}}
 @media(max-width:650px){.site-nav .nav-link,.site-nav .nav-link[data-nav]{font-size:14px;font-weight:800}.header-count{font-size:10px}}
 @media(max-width:420px){.header-count{font-size:9px;font-weight:800;letter-spacing:0;padding-left:7px}}
+
+/* Advertising enquiry */
+.advertise-trigger{border:1px solid #b9b4a7;background:transparent;color:var(--ink);padding:9px 11px;font:9px 'IBM Plex Mono',monospace;font-weight:600;letter-spacing:.045em;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.advertise-trigger:hover{background:var(--dark);border-color:var(--dark);color:var(--paper)}
+.advertise-backdrop{position:fixed;inset:0;z-index:140;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(21,29,24,.72)}
+.advertise-backdrop.open{display:flex}
+.advertise-card{width:min(540px,100%);max-height:min(92vh,760px);overflow:auto;background:var(--paper);border:1px solid #9a9b8d;padding:27px;box-shadow:0 24px 70px rgba(0,0,0,.32)}
+.advertise-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.advertise-card-head .tiny-label{color:var(--red);font-size:9px}
+.advertise-card h2{font-size:clamp(25px,4vw,34px);line-height:1;letter-spacing:-.06em;margin:12px 0 0;max-width:420px}
+.advertise-close{width:32px;height:32px;flex:0 0 32px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:23px;line-height:1}
+.advertise-close:hover{background:#e5ded2}
+.advertise-intro{font-size:11px;line-height:1.7;color:#6d7167;margin:14px 0 20px;max-width:430px}
+.advertise-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.advertise-field{display:flex;flex-direction:column;gap:7px;font:9px 'IBM Plex Mono',monospace;letter-spacing:.075em;color:#666a60}
+.advertise-field input{width:100%;min-width:0;border:1px solid #cbc5b8;background:var(--white);padding:12px 11px;color:var(--ink);font:12px Archivo,Arial,sans-serif;letter-spacing:0;outline-offset:2px}
+.advertise-field input::placeholder{color:#a4a194}
+.advertise-field input:focus{border-color:var(--green);outline:2px solid rgba(82,108,88,.16)}
+.advertise-consent{display:flex;align-items:flex-start;gap:9px;margin:18px 0 10px;color:#5f655b;font-size:10px;line-height:1.55}
+.advertise-consent input{width:15px;height:15px;flex:0 0 15px;margin:1px 0 0;accent-color:var(--green)}
+.advertise-privacy{font-size:9px;line-height:1.65;color:#858477;margin:0}
+.advertise-privacy a{color:#536f59;text-decoration:underline;text-underline-offset:2px}
+.advertise-privacy strong{color:#53594f}
+.advertise-form-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:19px}
+.advertise-status{font:9px 'IBM Plex Mono',monospace;line-height:1.55;color:#526c58;margin:0;max-width:285px}
+.advertise-submit{border:0;background:var(--red);color:white;padding:13px 16px;font:9px 'IBM Plex Mono',monospace;font-weight:600;letter-spacing:.06em;white-space:nowrap}
+.advertise-submit:hover{background:#a93c29}
+.advertise-submit:disabled{opacity:.55;cursor:wait}
+.advertise-honey{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:650px){.header-right{gap:7px}.advertise-trigger{padding:8px 8px;font-size:8px}.header-count{padding-left:9px}.advertise-card{padding:21px}}
+@media(max-width:420px){.advertise-trigger{font-size:7px;padding:7px 6px;letter-spacing:0}.header-right{gap:5px}.header-count{font-size:8px;padding-left:6px}.advertise-form-bottom{align-items:stretch;flex-direction:column}.advertise-submit{width:100%}}
+@media(max-width:390px){.advertise-trigger{font-size:0;padding:8px}.advertise-trigger span{font-size:13px}.advertise-trigger:before{content:'AD';font-size:8px}}
 </style>
 </head>
 <body>
 <header class="site-header"><div class="header-inner">
  <a class="brand" href="#home"><span class="brand-mark">H</span><span>ONLINE <em>GAMES</em></span></a>
  <nav class="site-nav" id="sidebar" aria-label="Main navigation"><button class="nav-link active" data-nav="home">Home</button><button class="nav-link" data-nav="games">All games</button><button class="nav-link" data-nav="friend">Play a friend</button><button class="nav-link" data-filter-nav="Arcade">Arcade</button><button class="nav-link" data-filter-nav="Puzzle">Puzzles</button><button class="nav-link" data-nav="about">About</button><button class="nav-link" id="randomNav">Pick for me ↗</button></nav>
- <div class="header-right"><span class="header-count"><strong id="headerGameCount">11</strong> GAMES / FREE TO PLAY</span><button class="menu-toggle" id="menuToggle" aria-label="Open menu">MENU</button></div>
+ <div class="header-right"><span class="header-count"><strong id="headerGameCount">11</strong> GAMES / FREE TO PLAY</span><button class="advertise-trigger" id="advertiseBtn" type="button">ADVERTISE HERE <span aria-hidden="true">↗</span></button><button class="menu-toggle" id="menuToggle" aria-label="Open menu">MENU</button></div>
 </div></header>
 <main><div class="page" id="home">
  <section class="hero"><div class="hero-copy"><div class="eyebrow">A small corner of the internet</div><h1>Small games.<br><span>Good breaks.</span></h1><p>A collection of <strong id="heroGameCount">11</strong> simple games for the moments between everything else. No sign-up, no downloads. Just choose one and play.</p><div class="hero-actions"><button class="primary-btn" id="exploreBtn">BROWSE THE GAMES <span>↘</span></button><a href="upload.html" class="text-btn">Upload your game <span aria-hidden="true">↗</span></a></div></div>
@@ -100,6 +132,28 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
   <p>A player has entered your room code and is waiting for your approval. Accept to open the multiplayer game lobby on both screens, or reject to keep the room available.</p>
   <div class="request-code" id="roomRequestCode">----</div>
   <div class="request-actions"><button class="request-reject" id="rejectRoomRequest">REJECT</button><button class="request-accept" id="acceptRoomRequest">ACCEPT & PLAY</button></div>
+ </section>
+</div>
+
+<div class="advertise-backdrop" id="advertiseModal" aria-hidden="true">
+ <section class="advertise-card" role="dialog" aria-modal="true" aria-labelledby="advertiseTitle">
+  <div class="advertise-card-head"><div><div class="tiny-label">HIMAL ARCADE / PARTNERSHIPS</div><h2 id="advertiseTitle">Put your business in the spotlight.</h2></div><button class="advertise-close" id="closeAdvertise" type="button" aria-label="Close advertising form">×</button></div>
+  <p class="advertise-intro">Share your contact details to enquire about advertising on this website. We will get in touch with you.</p>
+  <form id="advertiseForm" novalidate>
+   <input type="hidden" name="_subject" value="New advertising enquiry — Himal Arcade">
+   <input type="hidden" name="_template" value="table">
+   <input type="hidden" name="_url" value="https://himalkoirala.com.np/">
+   <div class="advertise-honey" aria-hidden="true"><label>Leave this field empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+   <div class="advertise-fields">
+    <label class="advertise-field">FULL NAME<input type="text" name="name" autocomplete="name" maxlength="100" placeholder="Your name" required></label>
+    <label class="advertise-field">COUNTRY<input type="text" name="country" autocomplete="country-name" maxlength="80" placeholder="Your country" required></label>
+    <label class="advertise-field">MOBILE NUMBER<input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="32" placeholder="+977 ..." required></label>
+    <label class="advertise-field">EMAIL ADDRESS<input type="email" name="email" autocomplete="email" maxlength="160" placeholder="you@example.com" required></label>
+   </div>
+   <label class="advertise-consent"><input type="checkbox" id="advertiseConsent" required><span>I agree that these details may be sent to Himal Koirala by email about my advertising enquiry.</span></label>
+   <p class="advertise-privacy">Your details are submitted through <a href="https://formsubmit.co/" target="_blank" rel="noopener noreferrer">FormSubmit</a>, a third-party form delivery service, and forwarded to <strong>himalkoirala87@gmail.com</strong>. FormSubmit states that it retains submissions for 30 days. <a href="https://formsubmit.io/privacy/" target="_blank" rel="noopener noreferrer">Privacy information</a>.</p>
+   <div class="advertise-form-bottom"><p id="advertiseStatus" class="advertise-status" aria-live="polite"></p><button class="advertise-submit" id="advertiseSubmit" type="submit">SEND ENQUIRY <span aria-hidden="true">↗</span></button></div>
+  </form>
  </section>
 </div>
 
@@ -1027,6 +1081,26 @@ $('#exploreBtn').addEventListener('click',()=>$('#gameLibrary').scrollIntoView({
 $('#randomNav').addEventListener('click',()=>{const choices=Object.keys(gameInfo);openGame(choices[Math.floor(Math.random()*choices.length)])});
 $$('[data-filter-nav]').forEach(b=>b.addEventListener('click',()=>{applyFilter(b.dataset.filterNav,'');$('#gameLibrary').scrollIntoView({behavior:'smooth'});$('#sidebar').classList.remove('open')}));
 $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav==='games'){$('#gameLibrary').scrollIntoView({behavior:'smooth'});applyFilter('All','')}else if(b.dataset.nav==='home'){window.scrollTo({top:0,behavior:'smooth'});applyFilter('All','')}else if(b.dataset.nav==='about'){$('#about').scrollIntoView({behavior:'smooth'})}else if(b.dataset.nav==='friend'){$('#friendPlay').scrollIntoView({behavior:'smooth'})}$('#sidebar').classList.remove('open')}));
+
+const advertiseModal=$('#advertiseModal'),advertiseForm=$('#advertiseForm'),advertiseStatus=$('#advertiseStatus'),advertiseSubmit=$('#advertiseSubmit');
+function openAdvertiseModal(){advertiseModal.classList.add('open');advertiseModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>advertiseForm.querySelector('[name="name"]').focus(),30)}
+function closeAdvertiseModal(){advertiseModal.classList.remove('open');advertiseModal.setAttribute('aria-hidden','true');document.body.style.overflow='';$('#advertiseBtn').focus()}
+$('#advertiseBtn').addEventListener('click',openAdvertiseModal);
+$('#closeAdvertise').addEventListener('click',closeAdvertiseModal);
+advertiseModal.addEventListener('click',e=>{if(e.target===advertiseModal)closeAdvertiseModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&advertiseModal.classList.contains('open'))closeAdvertiseModal()});
+advertiseForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!advertiseForm.reportValidity())return;
+ advertiseStatus.textContent='Sending your enquiry…';advertiseSubmit.disabled=true;advertiseSubmit.textContent='SENDING…';
+ try{
+  const response=await fetch('https://formsubmit.co/ajax/himalkoirala87@gmail.com',{method:'POST',body:new FormData(advertiseForm),headers:{'Accept':'application/json'}});
+  const result=await response.json();
+  if(!response.ok||result.success===false)throw new Error(result.message||'The form service could not accept this enquiry.');
+  advertiseForm.reset();advertiseStatus.textContent='Your enquiry has been submitted. Thank you.';
+ }catch(error){advertiseStatus.textContent='Unable to send right now. Please try again later.'}
+ finally{advertiseSubmit.disabled=false;advertiseSubmit.innerHTML='SEND ENQUIRY <span aria-hidden="true">↗</span>'}
+});
 $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 $('#createRoomBtn').addEventListener('click',makeRoom);$('#acceptRoomRequest').addEventListener('click',acceptRoomRequest);$('#rejectRoomRequest').addEventListener('click',rejectRoomRequest);$('#joinRoomBtn').addEventListener('click',joinRoom);$('#joinRoomInput').addEventListener('input',e=>{e.target.value=e.target.value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4)});$('#joinRoomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('#copyRoomCode').addEventListener('click',async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);roomStatus('host','Room code copied. Send it to your friend.','good')}catch(e){roomStatus('host','Your code is '+roomCode+'. Select and copy it.','good')}});
 window.addEventListener('popstate',function(){if(roomPeer||roomConn)leaveOnlineRoom()});
