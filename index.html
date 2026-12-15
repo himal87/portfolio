@@ -1944,7 +1944,14 @@ popularGrid.addEventListener('click',e=>{
 });
 $$('[data-launch]').forEach(c=>c.addEventListener('click',()=>openGame(c.dataset.launch)));
 $('#exploreBtn').addEventListener('click',()=>$('#gameLibrary').scrollIntoView({behavior:'smooth'}));
-$('#randomNav').addEventListener('click',()=>{\n $('#friendPlay').classList.add('section-nav-hidden');$('#popular').classList.add('section-nav-hidden');\n $$('.site-nav .nav-link').forEach(link=>link.classList.remove('active'));\n const choices=Object.keys(gameInfo);openGame(choices[Math.floor(Math.random()*choices.length)]);$('#sidebar').classList.remove('open');\n});
+$('#randomNav').addEventListener('click',()=>{
+ $('#friendPlay').classList.add('section-nav-hidden');
+ $('#popular').classList.add('section-nav-hidden');
+ $$('.site-nav .nav-link').forEach(link=>link.classList.remove('active'));
+ const choices=Object.keys(gameInfo);
+ openGame(choices[Math.floor(Math.random()*choices.length)]);
+ $('#sidebar').classList.remove('open');
+});
 $$('[data-filter-nav]').forEach(b=>b.addEventListener('click',()=>{applyFilter(b.dataset.filterNav,'');$('#gameLibrary').scrollIntoView({behavior:'smooth'});$('#sidebar').classList.remove('open')}));
 $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
  const target=b.dataset.nav;
