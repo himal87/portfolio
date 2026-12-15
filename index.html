@@ -115,7 +115,7 @@ const gameInfo={
  chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'}
 };
 const modal=$('#gameModal'),content=$('#gameContent'),message=$('#gameMessage');
-let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null;
+let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null,chessDifficulty=null;
 try{plays=Number(localStorage.getItem('himalArcadePlays')||0)}catch(e){}
 $('#playsStat').textContent=plays;
 $('#year').textContent=new Date().getFullYear();
@@ -137,7 +137,7 @@ function setHelp(keys,txt){$('#gameInstructions').textContent=txt||gameInfo[acti
 function markPlay(){plays++;try{localStorage.setItem('himalArcadePlays',String(plays))}catch(e){}$('#playsStat').textContent=plays}
 function openGame(id,keepChessMode){
  if(!gameInfo[id])return;
- if(id==='chess'&&!keepChessMode)chessModeChoice=null;
+ if(id==='chess'&&!keepChessMode){chessModeChoice=null;chessDifficulty=null;}
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
  activeGame=id;const info=gameInfo[id];
  content.removeAttribute('style');
@@ -361,16 +361,26 @@ function renderMemory(){
 }
 function renderTic(){
  if(roomConn&&roomConn.open&&onlineGame==='tic'){renderOnlineTic();return}
- content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px"><div class="tic-grid" id="ticGrid"></div><div style="font-size:10px;color:#91a1b6">YOU ARE <b style="color:#5de1e6">X</b> · COMPUTER IS <b style="color:#ff6da8">O</b></div></div>';
+ let difficulty=null;
+ content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px"><div style="width:min(360px,100%);padding:20px;background:#101b2b;border:1px solid #34465b;color:#eef2f5;text-align:center"><div style="font:10px IBM Plex Mono;color:#9cabc0;letter-spacing:.12em">CHOOSE CPU DIFFICULTY</div><h3 style="margin:10px 0;color:#fff">How strong should the computer play?</h3><select id="ticDifficulty" style="width:100%;padding:12px;background:#1c2b3d;color:#fff;border:1px solid #52647a"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select><button id="ticStart" class="primary-btn" style="margin-top:12px;width:100%">START GAME</button></div></div>';
+ setStatus('SELECT LEVEL');setHelp(['VS COMPUTER','SELECT DIFFICULTY'],'Choose Easy, Medium or Hard before starting. Hard uses optimal play; Easy makes less strategic moves.');
+ $('#ticStart').addEventListener('click',()=>{difficulty=$('#ticDifficulty').value;startTicGame()});
+ setStats(0,'WINS');cleanupGame=function(){};
+ function startTicGame(){
+ content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px"><div class="tic-grid" id="ticGrid"></div><div style="font-size:10px;color:#91a1b6">YOU ARE <b style="color:#5de1e6">X</b> · COMPUTER IS <b style="color:#ff6da8">O</b> · '+difficulty.toUpperCase()+'</div></div>';
  let cells=Array(9).fill(''),done=false,wins=0,turnTimer=null;
  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
  function winner(b){for(const l of lines)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]];return b.every(Boolean)?'T':''}
  function draw(){const g=$('#ticGrid');g.innerHTML=cells.map((v,i)=>'<button class="tic-cell '+(v==='O'?'o':'')+'" data-cell="'+i+'" '+(v||done?'disabled':'')+'>'+v+'</button>').join('')}
  function minimax(b,depth,isMax){const w=winner(b);if(w==='O')return 10-depth;if(w==='X')return depth;if(w==='T')return 0;let best=isMax?-Infinity:Infinity;for(let i=0;i<9;i++)if(!b[i]){b[i]=isMax?'O':'X';const val=minimax(b,depth+1,!isMax);b[i]='';best=isMax?Math.max(best,val):Math.min(best,val)}return best}
  function conclude(){const w=winner(cells);if(!w)return false;done=true;if(w==='X'){wins++;setStatus('YOU WIN');say('You beat the computer. Nice move.');saveBest('tic',wins)}else if(w==='O'){setStatus('CPU WINS');say('The computer got this one. Try a different strategy.')}else{setStatus('DRAW');say('A draw. Neither side wins this round.')}draw();scheduleAutoRestart(w==='X'?'You won.':w==='O'?'The computer won.':'Draw game.');return true}
- function cpu(){if(done)return;let best=-Infinity,choice=-1;for(let i=0;i<9;i++)if(!cells[i]){cells[i]='O';const v=minimax(cells,0,false);cells[i]='';if(v>best){best=v;choice=i}}if(choice>=0)cells[choice]='O';conclude();draw()}
+ function cpu(){if(done)return;const choices=[];let best=-Infinity,choice=-1;for(let i=0;i<9;i++)if(!cells[i]){cells[i]='O';const v=minimax(cells,0,false);cells[i]='';if(v>best){best=v;choice=i}if(v===best)choices.push(i)}
+  if(difficulty==='easy'){const available=cells.map((v,i)=>v?'':i).filter(v=>v!=='');choice=available[Math.floor(Math.random()*available.length)]}
+  else if(difficulty==='medium'&&Math.random()<0.28&&choices.length){choice=choices[Math.floor(Math.random()*choices.length)]}
+  if(choice>=0)cells[choice]='O';conclude();draw()}
  $('#ticGrid').addEventListener('click',e=>{const b=e.target.closest('[data-cell]');if(!b||done)return;const i=Number(b.dataset.cell);if(cells[i])return;cells[i]='X';draw();if(!conclude()){turnTimer=setTimeout(cpu,320)}});
  draw();setStats(0,'WINS');cleanupGame=function(){clearTimeout(turnTimer)};
+ }
 }
 function renderMines(){
  const rows=9,cols=9,total=10;let cells=[],over=false,revealed=0,flags=0;
@@ -423,10 +433,17 @@ function renderChess(){
   cleanupGame=function(){};
   return;
  }
+ if(chessModeChoice==='bot'&&!chessDifficulty){
+  content.innerHTML='<div class="chess-mode-select"><div class="chess-mode-kicker">HIMAL ARCADE / CHESS</div><h3>Select bot strength</h3><p>Choose the computer difficulty before the match starts.</p><div class="chess-mode-options"><button class="chess-mode-option" data-level="easy"><strong>EASY</strong><span>Quick, less strategic responses.</span></button><button class="chess-mode-option" data-level="medium"><strong>MEDIUM</strong><span>Looks ahead and balances attacks and defence.</span></button><button class="chess-mode-option" data-level="hard"><strong>HARD</strong><span>Deeper search and stronger positional play.</span></button></div><button id="chessBackMode" class="restart-btn" style="margin-top:12px">BACK TO GAME MODE</button></div>';
+  setStatus('SELECT LEVEL');setHelp(['BOT OPPONENT','EASY / MEDIUM / HARD'],'Choose a difficulty before the chessboard opens.');
+  $('[data-level]',content).forEach(b=>b.addEventListener('click',()=>{chessDifficulty=b.dataset.level;renderChess()}));
+  $('#chessBackMode').addEventListener('click',()=>{chessModeChoice=null;chessDifficulty=null;renderChess()});
+  cleanupGame=function(){};return;
+ }
  const mode=chessModeChoice,game=new Chess();let selected=null,legalTargets=[],pendingPromotion=null,botThinking=false,botTimer=null;
  const botColor='b';
  const glyphs={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'}};
- setHelp(mode==='bot'?['YOU: WHITE','BOT: BLACK','UNDO PAIR']:['WHITE / BLACK','SAME DEVICE','UNDO MOVE'],mode==='bot'?'You play White. The bot plays Black after each of your moves. Undo removes the last pair of moves.':'Two players share this board. White moves first, then Black. Undo takes back one move.');
+ setHelp(mode==='bot'?['YOU: WHITE','BOT: BLACK',chessDifficulty.toUpperCase(),'UNDO PAIR']:['WHITE / BLACK','SAME DEVICE','UNDO MOVE'],mode==='bot'?'You play White. The bot plays Black after each of your moves. Undo removes the last pair of moves.':'Two players share this board. White moves first, then Black. Undo takes back one move.');
  content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"><div id="chessStatus" style="font:11px IBM Plex Mono;color:#e3e8d9;text-align:center">White to move</div><div class="chess-board" id="chessBoard" role="grid" aria-label="Chess board"></div><div class="promotion-choices" id="promotionChoices" hidden><span style="width:100%;font:9px IBM Plex Mono;color:#e3e8d9;text-align:center">PROMOTE PAWN TO</span><button data-promo="q">QUEEN</button><button data-promo="r">ROOK</button><button data-promo="b">BISHOP</button><button data-promo="n">KNIGHT</button></div><div class="chess-controls"><button id="chessUndo">UNDO MOVE</button><button id="chessNew">NEW GAME</button><button id="chessMode">CHANGE MODE</button></div><div class="chess-moves" id="chessMoves">Moves will appear here.</div></div>';
  const boardEl=$('#chessBoard'),statusEl=$('#chessStatus'),promoEl=$('#promotionChoices'),movesEl=$('#chessMoves');
  function statusText(){
@@ -490,7 +507,7 @@ function renderChess(){
   const candidates=game.moves({verbose:true});let best=-Infinity,bestMoves=[],alpha=-Infinity;
   for(const m of candidates){
    game.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
-   const score=searchBot(game,2,alpha,Infinity,1);
+   const depth=chessDifficulty==='easy'?0:chessDifficulty==='medium'?1:3;const score=depth===0?evaluateBot(game):searchBot(game,depth,alpha,Infinity,1);
    game.undo();
    if(score>best){best=score;bestMoves=[m];}
    else if(score===best)bestMoves.push(m);
@@ -528,7 +545,7 @@ function renderChess(){
   selected=null;pendingPromotion=null;promoEl.hidden=true;cancelAutoRestart();draw();
  });
  $('#chessNew').addEventListener('click',()=>{game.reset();selected=null;pendingPromotion=null;botThinking=false;clearTimeout(botTimer);botTimer=null;promoEl.hidden=true;cancelAutoRestart();draw()});
- $('#chessMode').addEventListener('click',()=>{clearTimeout(botTimer);botTimer=null;botThinking=false;cancelAutoRestart();chessModeChoice=null;renderChess()});
+ $('#chessMode').addEventListener('click',()=>{clearTimeout(botTimer);botTimer=null;botThinking=false;cancelAutoRestart();chessModeChoice=null;chessDifficulty=null;renderChess()});
  draw();if(mode==='bot'&&game.turn()==='b')scheduleBotMove();setStats(0,'MOVES');
  cleanupGame=function(){clearTimeout(botTimer)};
 }
