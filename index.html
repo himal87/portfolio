@@ -663,7 +663,8 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 }
 </style>
 <style id="cupshuffle-single-screen-layout">
-/* Three-Cup Shuffle: keep this embedded game inside the visible game window. */
+/* Keep the Cup Shuffle setup and play screen inside the area below its title bar. */
+#gameModal:has(#gameContent .cupshuffle-setup) .game-window,
 #gameModal:has(#gameContent iframe[title="Three-Cup Shuffle game"]) .game-window{
  height:calc(100dvh - 24px)!important;
  max-height:calc(100dvh - 24px)!important;
@@ -671,9 +672,11 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  display:flex!important;
  flex-direction:column!important;
 }
+#gameModal:has(#gameContent .cupshuffle-setup) .game-window-head,
 #gameModal:has(#gameContent iframe[title="Three-Cup Shuffle game"]) .game-window-head{
  flex:0 0 auto!important;
 }
+#gameModal:has(#gameContent .cupshuffle-setup) .game-window-body,
 #gameModal:has(#gameContent iframe[title="Three-Cup Shuffle game"]) .game-window-body{
  display:grid!important;
  grid-template-columns:minmax(0,1fr)!important;
@@ -683,6 +686,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  overflow:hidden!important;
  padding:clamp(4px,1vh,10px)!important;
 }
+#gameModal:has(#gameContent .cupshuffle-setup) .play-area,
 #gameModal:has(#gameContent iframe[title="Three-Cup Shuffle game"]) .play-area{
  display:flex!important;
  flex-direction:column!important;
@@ -690,9 +694,24 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  height:100%!important;
  min-height:0!important;
 }
+#gameModal:has(#gameContent .cupshuffle-setup) .game-hud,
+#gameModal:has(#gameContent .cupshuffle-setup) .game-help,
 #gameModal:has(#gameContent iframe[title="Three-Cup Shuffle game"]) .game-hud,
 #gameModal:has(#gameContent iframe[title="Three-Cup Shuffle game"]) .game-help{
  display:none!important;
+}
+#gameModal:has(#gameContent .cupshuffle-setup) .game-content{
+ display:flex!important;
+ flex:1 1 auto!important;
+ align-items:center!important;
+ justify-content:center!important;
+ width:100%!important;
+ height:100%!important;
+ min-height:0!important;
+ max-height:none!important;
+ padding:clamp(8px,2vh,20px)!important;
+ overflow:hidden!important;
+ border:0!important;
 }
 #gameModal:has(#gameContent iframe[title="Three-Cup Shuffle game"]) .game-content{
  display:block!important;
@@ -712,16 +731,114 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  min-height:0!important;
  border:0!important;
 }
-@media(max-width:760px){
- #gameModal:has(#gameContent iframe[title="Three-Cup Shuffle game"]){padding:6px!important}
- #gameModal:has(#gameContent iframe[title="Three-Cup Shuffle game"]) .game-window{
-  width:100%!important;
-  height:calc(100dvh - 12px)!important;
-  max-height:calc(100dvh - 12px)!important;
- }
- #gameModal:has(#gameContent iframe[title="Three-Cup Shuffle game"]) .game-window-body{
-  padding:3px!important;
- }
+.cupshuffle-setup{
+ width:min(100%,560px);
+ max-height:100%;
+ margin:auto;
+ padding:clamp(12px,2.5vh,26px);
+ display:flex;
+ flex-direction:column;
+ align-items:stretch;
+ justify-content:center;
+ gap:clamp(10px,2vh,18px);
+ overflow:auto;
+ color:#f4f1e8;
+ background:linear-gradient(145deg,#1b3025,#0c1512);
+ border:1px solid #536b59;
+ border-radius:14px;
+ box-shadow:0 16px 40px #0007;
+ text-align:center;
+}
+.cupshuffle-setup-kicker{
+ color:#e8c879;
+ font:800 9px "IBM Plex Mono",monospace;
+ letter-spacing:.16em;
+}
+.cupshuffle-setup h3{
+ margin:0;
+ color:#f4f1e8;
+ font:700 clamp(21px,3.4vh,30px) Georgia,serif;
+}
+.cupshuffle-setup-group{
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+ text-align:left;
+}
+.cupshuffle-setup-group h4{
+ margin:0;
+ color:#b9c8bb;
+ font:800 9px "IBM Plex Mono",monospace;
+ letter-spacing:.13em;
+}
+.cupshuffle-setup-options{
+ display:grid;
+ gap:8px;
+}
+.cupshuffle-ball-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cupshuffle-level-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cupshuffle-choice{
+ min-width:0;
+ min-height:clamp(58px,9vh,78px);
+ padding:9px 7px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ border:1px solid #526b58;
+ border-radius:8px;
+ background:#20352a;
+ color:#e6eee7;
+ cursor:pointer;
+ transition:background .15s,border-color .15s,transform .15s;
+}
+.cupshuffle-choice:hover{border-color:#e8c879;transform:translateY(-1px)}
+.cupshuffle-choice.is-selected{
+ background:linear-gradient(180deg,#ead28e,#c49a4b);
+ border-color:#e8c879;
+ color:#1b241b;
+ box-shadow:0 3px 0 #826735;
+}
+.cupshuffle-choice strong{
+ font:800 11px "IBM Plex Mono",monospace;
+ letter-spacing:.06em;
+}
+.cupshuffle-choice small{
+ color:#bfcbbf;
+ font:9px "IBM Plex Mono",monospace;
+ line-height:1.35;
+}
+.cupshuffle-choice.is-selected small{color:#354130}
+.cupshuffle-choice:focus-visible,.cupshuffle-start:focus-visible{
+ outline:2px solid #fff1bd;
+ outline-offset:3px;
+}
+.cupshuffle-start{
+ min-height:42px;
+ padding:10px 18px;
+ border:1px solid #e8c879;
+ border-radius:8px;
+ background:linear-gradient(180deg,#ead28e,#c49a4b);
+ color:#1b241b;
+ font:900 11px "IBM Plex Mono",monospace;
+ letter-spacing:.1em;
+ cursor:pointer;
+ box-shadow:0 4px 0 #826735;
+}
+.cupshuffle-start:hover{filter:brightness(1.08);transform:translateY(-1px)}
+@media(max-width:560px){
+ .cupshuffle-setup{padding:12px;gap:12px;border-radius:10px}
+ .cupshuffle-choice{min-height:62px;padding:8px 5px}
+ .cupshuffle-choice strong{font-size:10px}
+ .cupshuffle-choice small{font-size:8px}
+}
+@media(max-height:520px){
+ .cupshuffle-setup{gap:7px;padding:8px 12px}
+ .cupshuffle-setup h3{font-size:20px}
+ .cupshuffle-choice{min-height:48px;padding:5px}
+ .cupshuffle-choice small{display:none}
+ .cupshuffle-start{min-height:34px;padding:7px}
 }
 </style>
 </head>
@@ -951,7 +1068,7 @@ const gameInfo={
  '2048':{title:'2048',icon:'24',sub:'PUZZLE / NUMBER',help:'Slide all tiles in one direction. Matching numbers merge into one larger tile. Keep merging until you reach 2048.',keys:['ARROWS','W A S D'],score:'SCORE'},
  memory:{title:'Memory Match',icon:'MM',sub:'PUZZLE / MEMORY',help:'Turn over two cards at a time. Find every matching pair using as few moves as possible.',keys:['MOUSE / TAP'],score:'MOVES'},
  tic:{title:'Tic Tac Toe',icon:'XO',sub:'STRATEGY / VS CPU',help:'You are X. The computer is O. Take turns placing marks and make a line of three to win.',keys:['MOUSE / TAP'],score:'WINS'},
- cupshuffle:{title:'Three-Cup Shuffle',icon:'3C',sub:'ARCADE / MEMORY',help:'Choose one ball or two balls, watch the cups shuffle, then select one cup. In two-ball mode, finding either ball wins the round.',keys:['1 OR 2 BALLS','FOLLOW THE CUPS','SELECT ONE CUP'],score:'WINS'},
+ cupshuffle:{title:'Three-Cup Shuffle',icon:'3C',sub:'ARCADE / MEMORY',help:'Choose one or two balls and a shuffle level before starting. Follow the cups and select one cup; finding either ball wins.',keys:['1 OR 2 BALLS','LOW / MEDIUM / HIGH','SELECT ONE CUP'],score:'WINS'},
  mines:{title:'Minefield',icon:'MF',sub:'STRATEGY / LOGIC',help:'Reveal every safe square without hitting a mine. Numbers show how many mines touch that square. Right-click or long-press a square to flag it.',keys:['CLICK','RIGHT-CLICK FLAG'],score:'SAFE CELLS'},
  reaction:{title:'Reaction Rush',icon:'RR',sub:'REFLEX / SPEED TEST',help:'Press START, wait for the panel to turn green, then click as fast as possible. Five rounds make your average.',keys:['MOUSE / TAP'],score:'BEST TIME'},
  word:{title:'Word Scramble',icon:'WS',sub:'PUZZLE / WORD GAME',help:'Unscramble the letters using the clue. Solve five words before the 60-second timer reaches zero.',keys:['TYPE','ENTER TO SUBMIT'],score:'POINTS'},
@@ -1654,9 +1771,55 @@ function renderSnake(){
  draw();cleanupGame=function(){clearInterval(timer);document.removeEventListener('keydown',key)};
 }
 function renderCupShuffle(){
- content.style.cssText='width:100%;height:100%;min-height:0;border:0;background:transparent;padding:0;display:block;overflow:hidden;';
- content.innerHTML='<iframe title="Three-Cup Shuffle game" src="./three-cup-shuffle.html" loading="eager" style="display:block;width:100%;height:100%;min-height:0;border:0;border-radius:12px;background:#0c1512"></iframe>';
- setStatus('PLAYING');setHelp(['1 OR 2 BALLS','FOLLOW THE CUPS','SELECT ONE CUP'],'Choose the number of balls before starting. In two-ball mode, identifying either ball is enough to win.');
+ content.style.cssText='width:100%;height:100%;min-height:0;border:0;background:#101a18;padding:0;display:flex;align-items:stretch;justify-content:stretch;overflow:hidden;';
+ content.innerHTML=`
+  <section class="cupshuffle-setup" aria-labelledby="cupshuffleSetupTitle">
+   <div class="cupshuffle-setup-kicker">ARCADE / MEMORY CHALLENGE</div>
+   <h3 id="cupshuffleSetupTitle">Set up your game</h3>
+   <div class="cupshuffle-setup-group" role="group" aria-label="Number of balls">
+    <h4>NUMBER OF BALLS</h4>
+    <div class="cupshuffle-setup-options cupshuffle-ball-options">
+     <button class="cupshuffle-choice is-selected" type="button" data-cupshuffle-balls="1" aria-pressed="true"><strong>1 BALL</strong><small>Track one hidden ball</small></button>
+     <button class="cupshuffle-choice" type="button" data-cupshuffle-balls="2" aria-pressed="false"><strong>2 BALLS</strong><small>Track either hidden ball</small></button>
+    </div>
+   </div>
+   <div class="cupshuffle-setup-group" role="group" aria-label="Shuffle speed">
+    <h4>SHUFFLE LEVEL</h4>
+    <div class="cupshuffle-setup-options cupshuffle-level-options">
+     <button class="cupshuffle-choice" type="button" data-cupshuffle-level="low" aria-pressed="false"><strong>LOW</strong><small>Slow and steady</small></button>
+     <button class="cupshuffle-choice is-selected" type="button" data-cupshuffle-level="medium" aria-pressed="true"><strong>MEDIUM</strong><small>Balanced speed</small></button>
+     <button class="cupshuffle-choice" type="button" data-cupshuffle-level="high" aria-pressed="false"><strong>HIGH</strong><small>Fast and challenging</small></button>
+    </div>
+   </div>
+   <button class="cupshuffle-start" id="cupshuffleStart" type="button">START GAME</button>
+  </section>`;
+ setStatus('SET UP GAME');
+ setHelp(['CHOOSE BALL COUNT','CHOOSE SHUFFLE LEVEL'],'Select your settings, then start the game.');
+ $('#restartGame').hidden=true;
+ $('#changeGameDifficulty').hidden=true;
+ let selectedBalls=1,selectedLevel='medium';
+ const choose=(selector,value,attribute)=>{
+  content.querySelectorAll(selector).forEach(button=>{
+   const active=button.getAttribute(attribute)===String(value);
+   button.classList.toggle('is-selected',active);
+   button.setAttribute('aria-pressed',String(active));
+  });
+ };
+ content.querySelectorAll('[data-cupshuffle-balls]').forEach(button=>button.addEventListener('click',()=>{
+  selectedBalls=Number(button.dataset.cupshuffleBalls);
+  choose('[data-cupshuffle-balls]',selectedBalls,'data-cupshuffle-balls');
+ }));
+ content.querySelectorAll('[data-cupshuffle-level]').forEach(button=>button.addEventListener('click',()=>{
+  selectedLevel=button.dataset.cupshuffleLevel;
+  choose('[data-cupshuffle-level]',selectedLevel,'data-cupshuffle-level');
+ }));
+ $('#cupshuffleStart').addEventListener('click',()=>{
+  const ballLabel=selectedBalls===1?'1 BALL':'2 BALLS';
+  $('#modalSub').textContent='ARCADE / MEMORY / '+ballLabel+' / '+selectedLevel.toUpperCase();
+  setStatus('PLAYING');
+  content.style.cssText='width:100%;height:100%;min-height:0;border:0;background:#0c1512;padding:0;display:block;overflow:hidden;';
+  content.innerHTML='<iframe title="Three-Cup Shuffle game" src="./three-cup-shuffle.html?balls='+selectedBalls+'&level='+selectedLevel+'&autostart=1" loading="eager" style="display:block;width:100%;height:100%;min-height:0;border:0;border-radius:12px;background:#0c1512"></iframe>';
+ });
  cleanupGame=function(){const frame=content.querySelector('iframe');if(frame)frame.src='about:blank';content.removeAttribute('style')};
 }
 function renderBreakout(){
