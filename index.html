@@ -510,6 +510,32 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  #restartGame,#changeGameDifficulty,#snakeControls,#changeOnlineGame,#endOnlineRoom,.game-reviews{grid-column:1/-1}
  .game-reviews{max-height:none}
 }
+
+/* Compact score header so the playfield keeps its usable height. */
+.game-window-head{padding:8px 12px!important;min-height:48px}
+.game-window-title{gap:8px}
+.game-window-title .mini-icon{width:28px;height:26px;font-size:9px}
+.game-window-title h2{font-size:12px}
+.game-window-title p{font-size:7px;margin-top:2px}
+.game-window-head .close-game,.game-window-head #toggleGameFullscreen{width:28px;height:28px}
+.game-window-body{padding:8px!important;gap:8px!important}
+.game-hud{gap:5px;margin:0 0 6px!important;min-height:0}
+.hud-box{padding:5px 8px!important;min-height:48px;display:flex;flex-direction:column;justify-content:center}
+.hud-label{font-size:7px;line-height:1.15;letter-spacing:.06em}
+.hud-value{font-size:13px;line-height:1.15;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-difficulty{font:6px "IBM Plex Mono",monospace;color:#7c7e73;letter-spacing:.035em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-content{min-height:min(80vh,820px)!important}
+@media(max-width:760px){
+ .game-window-head{padding:7px 9px!important;min-height:42px}
+ .game-window-title .mini-icon{width:25px;height:24px}
+ .game-window-title h2{font-size:11px}
+ .game-window-body{padding:6px!important}
+ .game-hud{gap:4px;margin-bottom:5px!important}
+ .hud-box{padding:4px 5px!important;min-height:43px}
+ .hud-label{font-size:6px}
+ .hud-value{font-size:11px}
+ .hud-difficulty{font-size:5px}
+}
 </style></head>
 <body>
 <header class="site-header"><div class="header-inner">
@@ -633,7 +659,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 
 <div class="game-modal" id="gameModal" aria-hidden="true"><div class="game-window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
  <div class="game-window-head"><div class="game-window-title"><div class="mini-icon" id="modalIcon">NS</div><div><h2 id="modalTitle">Game title</h2><p id="modalSub">ONLINE GAMES / NOW PLAYING</p></div></div><div class="game-window-actions"><button class="fullscreen-game" id="toggleGameFullscreen" type="button" aria-label="Enter full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="close-game" id="closeGame" aria-label="Close game">×</button></div></div>
- <div class="game-window-body"><section class="play-area"><div class="game-hud"><div class="hud-box"><div class="hud-label" id="hudLabel">SCORE</div><div class="hud-value" id="hudScore">0</div></div><div class="hud-box"><div class="hud-label" id="bestLabel">PERSONAL BEST</div><div class="hud-value" id="hudBest">0</div></div><div class="hud-box"><div class="hud-label">STATUS</div><div class="hud-value" id="hudStatus">READY</div></div></div><div class="game-content" id="gameContent"></div></section>
+ <div class="game-window-body"><section class="play-area"><div class="game-hud"><div class="hud-box"><div class="hud-label" id="hudLabel">SCORE</div><div class="hud-value" id="hudScore">0</div></div><div class="hud-box"><div class="hud-label" id="bestLabel">PERSONAL BEST</div><div class="hud-value" id="hudBest">0</div></div><div class="hud-box hud-status-box"><div class="hud-label">STATUS</div><div class="hud-value" id="hudStatus">READY</div><div class="hud-difficulty" id="hudDifficulty">LEVEL: NOT SELECTED</div></div></div><div class="game-content" id="gameContent"></div></section>
  <aside class="game-help"><h3 hidden>GAME CONTROLS</h3><p id="gameInstructions" hidden>Instructions will appear here.</p><div class="key-list" id="gameKeys" hidden></div><div class="game-message" id="gameMessage" aria-live="polite" hidden></div><button class="restart-btn" id="restartGame">↻ RESTART GAME</button><button class="restart-btn" id="changeGameDifficulty" hidden>CHANGE LEVEL</button><div class="snake-controls" id="snakeControls" hidden><div class="snake-controls-label">ON-SCREEN CONTROLS</div><div class="dpad"><span class="empty"></span><button type="button" data-dir="up" aria-label="Move up">▲</button><span class="empty"></span><button type="button" data-dir="left" aria-label="Move left">◀</button><button type="button" data-dir="down" aria-label="Move down">▼</button><button type="button" data-dir="right" aria-label="Move right">▶</button></div></div><button class="restart-btn" id="changeOnlineGame" hidden>↶ CHANGE GAME</button><button class="restart-btn" id="endOnlineRoom" hidden>END ROOM</button></aside></div>
 </div></div>
 <div class="game-modal" id="communityGameModal" role="dialog" aria-modal="true" aria-label="Community game" aria-hidden="true">
@@ -797,6 +823,7 @@ function setStats(score,label,lower){
  $('#hudBest').textContent=lower?(best?best+' ms':'—'):String(best);
 }
 function setStatus(s){$('#hudStatus').textContent=s}
+function syncHudDifficulty(id){const el=$('#hudDifficulty');if(!el)return;const level=id==='chess'?chessDifficulty:gameDifficulty;el.textContent='LEVEL: '+(level?String(level).toUpperCase():'NOT SELECTED')}
 function say(s){message.textContent=s||''}
 function syncGameFullscreenButton(){
  const button=$('#toggleGameFullscreen');if(!button)return;
@@ -833,7 +860,7 @@ function setHelp(keys,txt){$('#gameInstructions').textContent=txt||gameInfo[acti
 function markPlay(){plays++;try{localStorage.setItem('himalArcadePlays',String(plays))}catch(e){}$('#playsStat').textContent=plays}
 function renderDifficultyPicker(id){
  content.innerHTML='<div class="chess-mode-select difficulty-select"><div class="chess-mode-kicker">ONLINE GAMES / '+gameInfo[id].title.toUpperCase()+'</div><h3>Select difficulty</h3><p>Choose your level before the game begins.</p><div class="difficulty-options"><button class="difficulty-option" data-level="easy" aria-label="Easy difficulty"><span class="difficulty-copy"><strong>EASY</strong></span><span class="difficulty-bars"><i></i></span></button><button class="difficulty-option" data-level="medium" aria-label="Medium difficulty"><span class="difficulty-copy"><strong>MEDIUM</strong></span><span class="difficulty-bars"><i></i><i></i></span></button><button class="difficulty-option" data-level="hard" aria-label="Hard difficulty"><span class="difficulty-copy"><strong>HARD</strong></span><span class="difficulty-bars"><i></i><i></i><i></i></span></button></div></div>';
- setStatus('SELECT DIFFICULTY');setHelp(['EASY','MEDIUM','HARD'],'Choose a level to begin. You can change it at any time from the game screen.');
+ syncHudDifficulty(id);setStatus('SELECT LEVEL');setHelp(['EASY','MEDIUM','HARD'],'Choose a level to begin. You can change it at any time from the game screen.');
  Array.from(content.querySelectorAll('[data-level]')).forEach(option=>option.addEventListener('click',()=>{gameDifficulty=option.dataset.level;if(id==='ludo'){ludoStartLocal('bots');return;}openGame(id,true)}));
  cleanupGame=function(){};
 }
@@ -871,7 +898,7 @@ function openGame(id,keepChessMode){
  content.removeAttribute('style');
  const onlineRoomGame=roomIsConnected()&&onlineGame===id;
  $('#modalIcon').textContent=info.icon;$('#modalTitle').textContent=info.title;$('#modalSub').textContent=onlineRoomGame?'ONLINE GAMES / MULTIPLAYER ONLINE':'ONLINE GAMES / '+info.sub+(id!=='chess'&&gameDifficulty?' / '+gameDifficulty.toUpperCase():'');
- $('#hudLabel').textContent=info.score;$('#hudScore').textContent='0';$('#hudBest').textContent=String(bestFor(id));$('#bestLabel').textContent='PERSONAL BEST';setStatus('PLAYING');say('');
+ $('#hudLabel').textContent=info.score;$('#hudScore').textContent='0';$('#hudBest').textContent=String(bestFor(id));$('#bestLabel').textContent='PERSONAL BEST';syncHudDifficulty(id);setStatus('PLAYING');say('');
  $('#gameModal .game-help h3').textContent=onlineRoomGame?'ROOM CONTROLS':'HOW TO PLAY';
  if(onlineRoomGame&&id==='tic')setHelp(['ONLINE MATCH','YOU ARE '+onlineSymbol],'Take turns placing X and O. Your move is sent to the other player automatically. Use Change Game to return to the multiplayer cards.');
  else if(onlineRoomGame&&id==='chess')setHelp(['ONLINE CHESS',onlineChessColor==='w'?'YOU ARE WHITE':'YOU ARE BLACK'],'Play legal chess moves against your friend. The board updates on both screens. Use Change Game to return to the multiplayer cards.');
