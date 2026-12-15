@@ -19,6 +19,8 @@ create index if not exists user_games_user_created_idx
   on public.user_games (user_id, created_at desc);
 
 alter table public.user_games enable row level security;
+revoke all on table public.user_games from anon;
+grant select, insert, delete on table public.user_games to authenticated;
 
 drop policy if exists "Users can read their own games" on public.user_games;
 create policy "Users can read their own games"
