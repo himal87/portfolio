@@ -147,7 +147,7 @@ body{
   flex:1 1 0;
   min-height:0;
   display:grid;
-  grid-template-rows:max-content max-content minmax(0,1fr) max-content max-content max-content max-content max-content;
+  grid-template-rows:max-content max-content minmax(0,1fr) max-content max-content max-content;
   align-content:stretch;
   gap:clamp(2px,.45vh,6px);
   padding:clamp(5px,1vh,12px) clamp(10px,2.5vw,24px);
@@ -315,11 +315,9 @@ body{
 <ellipse class="rim-inner" cx="70" cy="130" rx="47" ry="6.5"/>
 </svg></div><div class="cup-label">RIGHT</div></div>
 </section>
-<div class="mode-picker" role="group" aria-label="Choose number of balls"><span class="mode-title">BALL MODE</span><button class="mode-btn active" id="oneBall" type="button" aria-pressed="true">1 BALL</button><button class="mode-btn" id="twoBalls" type="button" aria-pressed="false">2 BALLS</button></div>
 <div class="controls"><button class="btn" id="start">START SESSION</button><button class="btn secondary" id="reveal" disabled>REVEAL BALL</button><button class="btn secondary" id="reset">RESET SCORE</button></div>
-<div class="settings"><label for="difficulty">SHUFFLE SPEED</label><select id="difficulty"><option value="easy">Easy · Slow</option><option value="normal" selected>Normal</option><option value="hard">Hard · Fast</option></select></div>
 <div class="stats"><div class="stat"><span>WINS</span><strong id="wins">0</strong></div><div class="stat"><span>LOSSES</span><strong id="losses">0</strong></div><div class="stat"><span>ACCURACY</span><strong id="accuracy">—</strong></div></div>
-<div class="foot">Choose 1 BALL or 2 BALLS before starting. In either mode, identify just one cup containing a ball to win. The same button becomes STOP SESSION while continuous play is running.</div>
+<div class="foot">Find a ball beneath a cup. One correct cup is enough to win.</div>
 </main></div>
 <script>
 (()=>{
@@ -328,10 +326,10 @@ body{
  const start=document.getElementById('start');
  const reveal=document.getElementById('reveal');
  const reset=document.getElementById('reset');
- const difficulty=document.getElementById('difficulty');
- const oneBall=document.getElementById('oneBall');
- const twoBalls=document.getElementById('twoBalls');
- let ballsAt=new Set([1]),selectedCups=new Set(),ballCount=1,round=0,wins=0,losses=0,phase='ready',busy=false;
+ const launchParams=new URLSearchParams(window.location.search);
+ const ballCount=launchParams.get('balls')==='2'?2:1;
+ const difficultyLevel=({low:'easy',medium:'normal',high:'hard'})[launchParams.get('level')]||'normal';
+ let ballsAt=new Set([1]),selectedCups=new Set(),round=0,wins=0,losses=0,phase='ready',busy=false;
  let sessionActive=false,runToken=0,nextRoundTimer=null;
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const isCurrent=token=>sessionActive&&token===runToken;
@@ -356,9 +354,7 @@ body{
   start.textContent=sessionActive?'STOP SESSION':'START SESSION';
   start.classList.toggle('secondary',sessionActive);
   reveal.disabled=!sessionActive||phase!=='pick';
-  oneBall.disabled=twoBalls.disabled=sessionActive;
-  oneBall.classList.toggle('active',ballCount===1);twoBalls.classList.toggle('active',ballCount===2);
-  oneBall.setAttribute('aria-pressed',String(ballCount===1));twoBalls.setAttribute('aria-pressed',String(ballCount===2));
+
  }
  async function startSession(){
   if(sessionActive)return;
@@ -389,7 +385,7 @@ body{
    easy:{count:5,duration:560,gap:180},
    normal:{count:9,duration:410,gap:120},
    hard:{count:14,duration:290,gap:75}
-  }[difficulty.value];
+  }[difficultyLevel];
   message('Follow the ball!','The CPU is shuffling the cups.');
   for(let i=0;i<settings.count;i++){
    if(!isCurrent(token))return;
@@ -484,22 +480,11 @@ body{
    if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(cups.indexOf(c));}
   });
  });
- // Ball-mode controls must update the actual game state, not just their appearance.
- function setBallMode(count){
-  if(sessionActive)return;
-  ballCount=count;
-  selectedCups.clear();
-  clearCups();
-  phase='ready';
-  updateControls();
-  message(count===1?'One-ball mode selected.':'Two-ball mode selected.','Find the location of just one ball to win the round.');
- }
- oneBall.addEventListener('click',()=>setBallMode(1));
- twoBalls.addEventListener('click',()=>setBallMode(2));
  start.addEventListener('click',()=>{if(sessionActive)stopSession();else startSession();});
  reveal.addEventListener('click',revealBall);
  reset.addEventListener('click',()=>{wins=0;losses=0;updateStats();message(sessionActive?'Score reset. Keep playing.':'Ready? Start a session.','Rounds run continuously once started.');});
  updateControls();
+ if(launchParams.get('autostart')==='1')startSession();
 })();
 </script>
 </body></html>
