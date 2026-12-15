@@ -218,7 +218,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .contact-heading .section-kicker{margin:0 0 7px}
 .contact-heading h3{font-size:24px;letter-spacing:-.055em;line-height:1;margin:0}
 .contact-heading p{font-size:10px;line-height:1.6;color:#74766d;margin:0;max-width:320px;text-align:right}
-.contact-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.contact-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
 .contact-card{min-width:0;min-height:114px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(56,67,56,.12);background:rgba(255,255,255,.7);box-shadow:0 3px 10px rgba(36,45,37,.045);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;position:relative;overflow:hidden}
 .contact-card:hover{transform:translateY(-4px);box-shadow:0 10px 22px rgba(36,45,37,.12);border-color:rgba(56,67,56,.28)}
 .contact-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;color:white;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 12px rgba(0,0,0,.13);transition:transform .2s ease}
@@ -231,6 +231,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .contact-instagram .contact-icon{background:linear-gradient(135deg,#7355d9 0%,#d83b8d 48%,#ff9e42 100%)}
 .contact-email .contact-icon{background:linear-gradient(135deg,#4263eb 0%,#845ef7 48%,#e64980 100%)}
 .contact-github .contact-icon{background:linear-gradient(145deg,#3b4148,#111418)}
+.contact-youtube .contact-icon{background:#fff;border:1px solid rgba(255,0,51,.14)}
 .contact-card.is-pending{cursor:default}
 .contact-card.is-pending:hover{transform:none;box-shadow:0 3px 10px rgba(36,45,37,.045)}
 .contact-card.is-pending:hover .contact-icon{transform:none}
@@ -307,6 +308,10 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
     <a class="contact-card contact-github" href="https://github.com/himal87" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
      <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.55.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.62 1.21 3.26.92.1-.72.39-1.21.71-1.49-2.48-.28-5.08-1.24-5.08-5.52 0-1.22.44-2.21 1.15-2.99-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.06 1.14a10.7 10.7 0 0 1 5.57 0c2.13-1.44 3.07-1.14 3.07-1.14.61 1.54.23 2.68.11 2.96.72.78 1.15 1.77 1.15 2.99 0 4.29-2.61 5.23-5.1 5.51.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg></span>
      <span class="contact-name">GitHub</span><span class="contact-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="contact-card contact-youtube is-pending" href="#contact" data-contact-placeholder aria-disabled="true" title="YouTube link will be added">
+     <span class="contact-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="3.5" y="11" width="41" height="26" rx="8" fill="#FF0033"/><path d="M20 17.5v13l11-6.5Z" fill="#fff"/></svg></span>
+     <span class="contact-name">YouTube</span><span class="contact-arrow" aria-hidden="true">↗</span>
     </a>
    </div>
   </div>
