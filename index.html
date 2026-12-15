@@ -634,7 +634,34 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  #gameModal #snakeControls.ludo-side-actions .ludo-local-controls{flex-direction:row!important}
  #gameModal #snakeControls.ludo-side-actions .small-control{flex:1!important}
 }
-</style></head>
+</style>
+<style id="ludo-dice-board-adjacent">
+/* Keep the die beside the board, aligned to its bottom edge without covering it. */
+#gameModal .game-window-body:has(#ludoBoard){grid-template-columns:minmax(0,1fr) 170px!important;gap:10px!important}
+#gameModal #gameContent:has(#ludoBoard){display:block!important;width:100%!important;height:auto!important;min-height:0!important;padding:8px!important;overflow:visible!important}
+#gameModal .ludo-board-stage{display:grid!important;grid-template-columns:minmax(0,1fr) 138px!important;align-items:end!important;justify-content:stretch!important;gap:0!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important}
+#gameModal #ludoBoard{display:block!important;width:min(100%,600px,calc(100vh - 165px))!important;height:auto!important;max-width:600px!important;max-height:calc(100vh - 165px)!important;object-fit:contain!important;margin:0!important;justify-self:end!important;align-self:end!important}
+#gameModal #ludoDicePanel{display:flex!important;position:relative!important;align-self:end!important;justify-self:stretch!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:190px!important;box-sizing:border-box!important;margin:0!important;padding:14px 8px!important;border:1px solid #c9c3b5!important;border-radius:5px!important;background:#e8e4d9!important;color:#26392f!important;box-shadow:0 4px 12px rgba(0,0,0,.13)!important;text-align:center!important}
+#gameModal #ludoDicePanel .ludo-overline{font:700 8px "IBM Plex Mono",monospace!important;color:#596257!important;letter-spacing:.1em!important}
+#gameModal #ludoDicePanel .ludo-dice-scene{display:grid!important;place-items:center!important;width:100px!important;height:100px!important;transform:none!important;margin:0!important;overflow:visible!important}
+#gameModal #ludoDicePanel .ludo-die-cube{width:74px!important;height:74px!important}
+#gameModal #ludoDicePanel #ludoDice{display:block!important;min-height:16px!important;font:800 11px "IBM Plex Mono",monospace!important;color:#26392f!important;letter-spacing:.06em!important}
+#gameModal #ludoDicePanel #ludoRoll{display:block!important;width:100%!important;min-height:38px!important;margin:0!important;padding:8px 4px!important;border:1px solid #866c35!important;border-radius:4px!important;background:#e3c36f!important;color:#202a21!important;font:800 9px "IBM Plex Mono",monospace!important;letter-spacing:.08em!important}
+@media(max-width:760px){
+ #gameModal .ludo-board-stage{grid-template-columns:minmax(0,1fr) 112px!important;gap:0!important}
+ #gameModal #ludoBoard{width:100%!important;max-width:none!important;max-height:calc(100vh - 230px)!important}
+ #gameModal #ludoDicePanel{min-height:0!important;gap:7px!important;padding:8px 5px!important}
+ #gameModal #ludoDicePanel .ludo-dice-scene{width:76px!important;height:76px!important}
+ #gameModal #ludoDicePanel .ludo-die-cube{width:62px!important;height:62px!important}
+ #gameModal #ludoDicePanel #ludoRoll{font-size:7px!important;padding:7px 2px!important}
+}
+@media(max-width:420px){
+ #gameModal .ludo-board-stage{grid-template-columns:minmax(0,1fr) 96px!important}
+ #gameModal #ludoDicePanel{padding:6px 3px!important}
+ #gameModal #ludoDicePanel .ludo-dice-scene{width:66px!important;height:66px!important}
+}
+</style>
+</head>
 <body>
 <header class="site-header"><div class="header-inner">
  <a class="brand" href="#home"><span class="brand-mark">H</span><span>ONLINE <em>GAMES</em></span></a>
@@ -1502,7 +1529,9 @@ function ludoShowBoard(){
  dicePanel.id='ludoDicePanel';dicePanel.className='ludo-dice-panel';
  dicePanel.setAttribute('aria-label','Ludo dice controls');
  dicePanel.innerHTML='<span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-1" aria-label="Three-dimensional die ready to roll"><span id="ludoDieNumber" class="ludo-die-number" aria-hidden="true">1</span><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button>';
- help.insertBefore(dicePanel,$('#restartGame'));
+ const boardStage=$('#gameContent .ludo-board-stage');
+ if(!boardStage)throw new Error('Ludo board stage not found');
+ boardStage.appendChild(dicePanel);
  const side=$('#snakeControls');
  side.hidden=false;side.className='snake-controls ludo-side-actions';
  side.innerHTML='<div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div>';
