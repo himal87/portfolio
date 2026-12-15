@@ -100,6 +100,25 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 @media(max-width:650px){.header-right{gap:8px}.advertise-trigger{min-height:39px;padding:0 10px;font-size:9px}.hero-actions{gap:12px}.upload-game-btn{min-height:46px;padding:0 13px}}
 @media(max-width:420px){.header-inner{gap:8px}.brand{font-size:10px;gap:6px}.brand-mark{width:26px;height:26px}.header-count{display:none}.header-right{gap:8px}.advertise-trigger{min-height:38px;padding:0 10px;font-size:9px;letter-spacing:.02em}.advertise-trigger:before{content:none}.advertise-trigger span{font-size:13px}.hero-actions{align-items:stretch;flex-direction:column}.hero-actions .primary-btn,.hero-actions .upload-game-btn{width:100%;justify-content:center;min-height:48px}}
 
+
+/* Blue advertising call-to-action, coordinated with the site's muted palette. */
+.advertise-trigger{
+ background:linear-gradient(135deg,#5f8799 0%,#426f84 55%,#31596f 100%);
+ border:1px solid #294d61;
+ border-radius:4px;
+ color:#fff;
+ box-shadow:0 3px 0 #24475a,0 5px 12px rgba(39,77,96,.18);
+ text-shadow:0 1px 1px rgba(0,0,0,.16);
+}
+.advertise-trigger span{color:#f5d98f}
+.advertise-trigger:hover{
+ background:linear-gradient(135deg,#4d788e 0%,#355f75 100%);
+ border-color:#294d61;
+ color:#fff;
+ box-shadow:0 5px 0 #24475a,0 8px 16px rgba(39,77,96,.22);
+}
+.advertise-trigger:focus-visible{outline:3px solid #a8c7d5;outline-offset:3px}
+
 </style>
 </head>
 <body>
