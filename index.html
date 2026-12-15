@@ -246,11 +246,12 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .game-reviews{width:100%;margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.15);color:var(--ink)}.game-reviews h3{font:700 10px 'IBM Plex Mono',monospace;margin-bottom:8px}.game-review-summary{font-size:10px;color:var(--muted);margin-bottom:10px}.game-review-item{background:#f5f2e9;border:1px solid #d6d0c1;padding:8px 10px;margin-top:6px}.game-review-stars{color:#b27b21;letter-spacing:.12em}.game-review-item p{font-size:10px;line-height:1.6;margin-top:3px}.game-review-item small{font:8px 'IBM Plex Mono',monospace;color:var(--muted)}.game-review-form{display:grid;grid-template-columns:110px 1fr;gap:7px;margin-top:10px}.game-review-form textarea{grid-column:1/-1;min-height:58px}.game-review-form button{grid-column:1/-1;justify-self:start;border:0;background:var(--ink);color:white;padding:10px 13px;font:700 8px 'IBM Plex Mono',monospace}.game-review-signin{border:1px solid #bdb8a9;background:transparent;padding:9px 12px;font:700 8px 'IBM Plex Mono',monospace}.community-modal-reviews{padding:15px 18px 20px;background:#f2efe6}@media(max-width:650px){.community-head{display:block}.community-compose-actions{margin-top:14px}.community-post{padding:14px}.community-comment-form{flex-direction:column}.community-comment-form button{padding:10px}.game-review-form{grid-template-columns:1fr}.game-review-form textarea,.game-review-form button{grid-column:1}.member-auth-card{padding:20px}}
 
 /* Dark mode */
-.theme-toggle{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:20px;line-height:1;transition:background .18s,border-color .18s,color .18s,transform .18s}
-.theme-toggle:hover{background:var(--ink);border-color:var(--ink);color:var(--paper);transform:rotate(-8deg)}
-.theme-toggle:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-@media(max-width:650px){.theme-toggle{width:31px;height:31px;flex-basis:31px;font-size:18px}.header-right{gap:7px}}
-@media(max-width:420px){.theme-toggle{width:29px;height:29px;flex-basis:29px}.header-right{gap:5px}}
+.header-inner>.theme-toggle{margin-left:14px;flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--ink);border-radius:50%;background:var(--ink);color:var(--paper);font-size:20px;line-height:1;cursor:pointer;transition:opacity .18s,transform .18s}
+.header-inner>.theme-toggle:hover{opacity:.84;transform:rotate(-8deg)}
+.header-inner>.theme-toggle:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+:root[data-theme="dark"] .header-inner>.theme-toggle{background:#f4f1e8;color:#17251f;border-color:#f4f1e8}
+@media(max-width:650px){.header-inner>.theme-toggle{margin-left:8px;flex-basis:31px;width:31px;height:31px;font-size:18px}.header-right{gap:7px}}
+@media(max-width:420px){.header-inner>.theme-toggle{margin-left:6px;flex-basis:29px;width:29px;height:29px}.header-right{gap:5px}}
 :root[data-theme="dark"]{
  color-scheme:dark;
  --paper:#151b18;
@@ -271,8 +272,8 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 :root[data-theme="dark"] .site-nav .nav-link.active{color:var(--red)}
 :root[data-theme="dark"] .header-count{color:#d0d6cb;border-color:var(--line)}
 :root[data-theme="dark"] .menu-toggle{color:var(--ink);border-color:var(--line)}
-:root[data-theme="dark"] .theme-toggle{color:var(--ink);border-color:#657568}
-:root[data-theme="dark"] .theme-toggle:hover{background:#d6decf;color:#18211b;border-color:#d6decf}
+:root[data-theme="dark"] .theme-toggle{background:#f4f1e8;color:#17251f;border-color:#f4f1e8}
+:root[data-theme="dark"] .theme-toggle:hover{opacity:.84}
 :root[data-theme="dark"] .hero-copy>p,
 :root[data-theme="dark"] .section-note,
 :root[data-theme="dark"] .game-desc,
@@ -352,7 +353,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 <header class="site-header"><div class="header-inner">
  <a class="brand" href="#home"><span class="brand-mark">H</span><span>ONLINE <em>GAMES</em></span></a>
  <nav class="site-nav" id="sidebar" aria-label="Main navigation"><button class="nav-link active" data-nav="home">Home</button><button class="nav-link" data-nav="games">All games</button><button class="nav-link" data-nav="friend">Play a friend</button><button class="nav-link" data-filter-nav="Arcade">Arcade</button><button class="nav-link" data-filter-nav="Puzzle">Puzzles</button><button class="nav-link" data-nav="about">About</button><button class="nav-link" data-nav="community">Community</button><button class="nav-link" id="randomNav">Pick for me ↗</button></nav>
- <div class="header-right"><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span aria-hidden="true">☾</span></button><div class="member-actions"><button class="member-auth-trigger" id="memberAuthBtn" type="button">SIGN IN</button></div><button class="advertise-trigger" id="advertiseBtn" type="button">ADVERTISE HERE <span aria-hidden="true">↗</span></button><button class="menu-toggle" id="menuToggle" aria-label="Open menu">MENU</button></div>
+ <div class="header-right"><div class="member-actions"><button class="member-auth-trigger" id="memberAuthBtn" type="button">SIGN IN</button></div><button class="advertise-trigger" id="advertiseBtn" type="button">ADVERTISE HERE <span aria-hidden="true">↗</span></button><button class="menu-toggle" id="menuToggle" aria-label="Open menu">MENU</button></div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span aria-hidden="true">☾</span></button>
 </div></header>
 <main><div class="page" id="home">
  <section class="hero"><div class="hero-copy"><div class="eyebrow">A small corner of the internet</div><h1>Small games.<br><span>Good breaks.</span></h1><p>A collection of <strong id="heroGameCount">11</strong> simple games for the moments between everything else. No sign-up, no downloads. Just choose one and play.</p><div class="hero-actions"><button class="primary-btn" id="exploreBtn">BROWSE THE GAMES <span>↘</span></button><a href="upload.html" class="upload-game-btn"><span class="upload-game-icon" aria-hidden="true">↑</span><span>UPLOAD YOUR GAME</span><span class="upload-game-arrow" aria-hidden="true">↗</span></a></div></div>
@@ -475,6 +476,37 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 <script src="supabase-config.js?v=20261215-community1"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+(function(){
+ 'use strict';
+ const root=document.documentElement;
+ const toggle=document.getElementById('themeToggle');
+ const themeMeta=document.querySelector('meta[name="theme-color"]');
+ if(!toggle)return;
+ function readSavedTheme(){
+  try{
+   const value=localStorage.getItem('himalArcadeTheme');
+   if(value==='dark'||value==='light')return value;
+  }catch(error){}
+  return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+ }
+ function applyTheme(theme){
+  const dark=theme==='dark';
+  root.setAttribute('data-theme',dark?'dark':'light');
+  toggle.innerHTML='<span aria-hidden="true">'+(dark?'☀':'☾')+'</span>';
+  toggle.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
+  toggle.setAttribute('title',dark?'Switch to light mode':'Switch to dark mode');
+  toggle.setAttribute('aria-pressed',dark?'true':'false');
+  if(themeMeta)themeMeta.setAttribute('content',dark?'#151b18':'#f2efe6');
+ }
+ applyTheme(readSavedTheme());
+ toggle.addEventListener('click',function(){
+  const next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+  applyTheme(next);
+  try{localStorage.setItem('himalArcadeTheme',next)}catch(error){}
+ });
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -1872,27 +1904,7 @@ advertiseForm.addEventListener('submit',async e=>{
  }
 });
 $('[data-contact-placeholder]').forEach(link=>link.addEventListener('click',event=>event.preventDefault()));
-const themeToggle=document.getElementById('themeToggle');
-const themeMeta=document.querySelector('meta[name="theme-color"]');
-let savedTheme=null;
-try{savedTheme=localStorage.getItem('himalArcadeTheme')}catch(e){}
-const initialTheme=savedTheme==='dark'||savedTheme==='light'
- ? savedTheme
- : (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
-function applySiteTheme(theme){
- document.documentElement.dataset.theme=theme;
- const dark=theme==='dark';
- themeToggle.innerHTML='<span aria-hidden="true">'+(dark?'☀':'☾')+'</span>';
- themeToggle.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
- themeToggle.setAttribute('title',dark?'Switch to light mode':'Switch to dark mode');
- if(themeMeta)themeMeta.setAttribute('content',dark?'#151b18':'#f2efe6');
-}
-applySiteTheme(initialTheme);
-themeToggle.addEventListener('click',()=>{
- const nextTheme=document.documentElement.dataset.theme==='dark'?'light':'dark';
- applySiteTheme(nextTheme);
- try{localStorage.setItem('himalArcadeTheme',nextTheme)}catch(e){}
-});
+
 $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 $('#createRoomBtn').addEventListener('click',makeRoom);$('#acceptRoomRequest').addEventListener('click',acceptRoomRequest);$('#rejectRoomRequest').addEventListener('click',rejectRoomRequest);$('#joinRoomBtn').addEventListener('click',joinRoom);$('#joinRoomInput').addEventListener('input',e=>{e.target.value=e.target.value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4)});$('#joinRoomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('#copyRoomCode').addEventListener('click',async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);roomStatus('host','Room code copied. Send it to your friend.','good')}catch(e){roomStatus('host','Your code is '+roomCode+'. Select and copy it.','good')}});
 window.addEventListener('popstate',function(){if(roomPeer||roomConn)leaveOnlineRoom()});
