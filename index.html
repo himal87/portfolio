@@ -460,25 +460,22 @@ function destroyRoom(){
 }
 function setupRoomGameEvents(conn,role){
  roomConn=conn;roomRole=role;
- if(role!=='host')conn.on('data',function(msg){
+ if(role==='guest')conn.on('data',function(msg){
   if(!msg||typeof msg!=='object')return;
   if(msg.type==='move')applyRemoteOnlineMove(msg);
   if(msg.type==='rematch')resetOnlineBoard(false);
-   if(msg.type==='game-select'&&roomRole==='host')startOnlineGame(msg.game,false);
-   if(msg.type==='chess-move')applyRemoteOnlineChessMove(msg);
-   if(msg.type==='chess-rematch'&&onlineChess){onlineChess.reset();if(activeGame==='chess')renderOnlineChess()}
-  if(msg.type==='game-select'&&role==='guest')startOnlineGame(msg.game,false);
+  if(msg.type==='game-select')startOnlineGame(msg.game,false);
   if(msg.type==='chess-move')applyRemoteOnlineChessMove(msg);
   if(msg.type==='chess-rematch'&&onlineChess){onlineChess.reset();if(activeGame==='chess')renderOnlineChess()}
  });
  conn.on('close',function(){
-  roomStatus(role==='host'?'host':'join','Friend disconnected. Create a new room to play again.','bad');
-  if(activeGame==='tic'){setStatus('DISCONNECTED');say('Your friend disconnected.')}
-  roomConn=null;
+  roomStatus(role==='host'?'host':'join','Friend disconnected. The room remains open for another player.','bad');
+  if(activeGame==='tic'||activeGame==='chess'){setStatus('DISCONNECTED');say('Your friend disconnected.')}
+  roomConn=null;onlineGame='';onlineChess=null;
  });
  conn.on('error',function(err){
   roomStatus(role==='host'?'host':'join','Game connection error: '+(err.message||'connection lost'),'bad');
-  if(activeGame==='tic'){setStatus('CONNECTION ERROR');say('The connection was interrupted.')}
+  if(activeGame==='tic'||activeGame==='chess'){setStatus('CONNECTION ERROR');say('The connection was interrupted.')}
  });
 }
 function handleIncomingRoomConnection(conn){
@@ -492,6 +489,8 @@ function handleIncomingRoomConnection(conn){
   if(conn===roomConn){
    if(msg.type==='move')applyRemoteOnlineMove(msg);
    if(msg.type==='rematch')resetOnlineBoard(false);
+   if(msg.type==='chess-move')applyRemoteOnlineChessMove(msg);
+   if(msg.type==='chess-rematch'&&onlineChess){onlineChess.reset();if(activeGame==='chess')renderOnlineChess()}
   }
  });
  conn.on('close',function(){
