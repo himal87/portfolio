@@ -377,60 +377,21 @@ function renderMemory(){
 }
 function renderTic(){
  if(roomConn&&roomConn.open&&onlineGame==='tic'){renderOnlineTic();return}
- if(!ticDifficulty){
-  content.innerHTML='<div class="chess-mode-select"><div class="chess-mode-kicker">HIMAL ARCADE / TIC TAC TOE</div><h3>Choose your difficulty</h3><p>Select the computer strength. The match starts as soon as you choose a level.</p><div class="difficulty-options"><button class="difficulty-option" data-tic-difficulty="easy"><span class="difficulty-symbol"><svg viewBox="0 0 64 48" aria-hidden="true"><circle cx="32" cy="22" r="14" fill="#d7c18c" stroke="#fff0c6" stroke-width="2"/><path d="M25 25Q32 31 39 25" stroke="#26382c" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="27" cy="18" r="2.5" fill="#26382c"/><circle cx="37" cy="18" r="2.5" fill="#26382c"/></svg></span><span class="difficulty-copy"><strong>EASY</strong><small>Random moves · Relaxed game</small></span><span class="difficulty-bars"><i></i></span></button><button class="difficulty-option" data-tic-difficulty="medium"><span class="difficulty-symbol"><svg viewBox="0 0 64 48" aria-hidden="true"><circle cx="32" cy="22" r="14" fill="#bdad7d" stroke="#fff0c6" stroke-width="2"/><path d="M25 25Q32 29 39 25" stroke="#24362b" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="27" cy="18" r="2.5" fill="#24362b"/><circle cx="37" cy="18" r="2.5" fill="#24362b"/><path d="M32 4V8M27 4H37" stroke="#e5c66e" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="difficulty-copy"><strong>MEDIUM</strong><small>Thinks ahead · Balanced play</small></span><span class="difficulty-bars"><i></i><i></i></span></button><button class="difficulty-option" data-tic-difficulty="hard"><span class="difficulty-symbol"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M15 34L18 12L28 22L32 7L37 22L47 12L50 34Z" fill="#e0c77f" stroke="#fff0c6" stroke-width="2" stroke-linejoin="round"/><path d="M20 39H44" stroke="#d2b96f" stroke-width="4" stroke-linecap="round"/><circle cx="18" cy="10" r="2.5" fill="#fff0c6"/><circle cx="32" cy="5" r="2.5" fill="#fff0c6"/><circle cx="47" cy="10" r="2.5" fill="#fff0c6"/></svg></span><span class="difficulty-copy"><strong>HARD</strong><small>Optimal play · Toughest rival</small></span><span class="difficulty-bars"><i></i><i></i><i></i></span></button></div></div>';
-  setStatus('SELECT DIFFICULTY');setHelp(['VS COMPUTER','EASY / MEDIUM / HARD'],'Choose a difficulty card. The game starts immediately after selection.');
-  setStats(0,'WINS');
-  Array.from(content.querySelectorAll('[data-tic-difficulty]')).forEach(option=>option.addEventListener('click',()=>{ticDifficulty=option.dataset.ticDifficulty;renderTic()}));
-  cleanupGame=function(){};
-  return;
+ let cells=Array(9).fill(''),done=false,turnTimer=null;
+ content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px"><div class="tic-grid" id="ticGrid"></div><div style="font-size:10px;color:#91a1b6">YOU ARE <b style="color:#5de1e6">X</b> · COMPUTER IS <b style="color:#ff6da8">O</b> · '+gameDifficulty.toUpperCase()+'</div></div>';
+ const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ function winner(b){for(const l of lines)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]];return b.every(Boolean)?'T':''}
+ function draw(){const g=$('#ticGrid');g.innerHTML=cells.map((v,i)=>'<button class="tic-cell '+(v==='O'?'o':'')+'" data-cell="'+i+'" '+(v||done?'disabled':'')+'>'+v+'</button>').join('')}
+ function minimax(b,depth,isMax){const w=winner(b);if(w==='O')return 10-depth;if(w==='X')return depth;if(w==='T')return 0;let best=isMax?-Infinity:Infinity;for(let i=0;i<9;i++)if(!b[i]){b[i]=isMax?'O':'X';const val=minimax(b,depth+1,!isMax);b[i]='';best=isMax?Math.max(best,val):Math.min(best,val)}return best}
+ function conclude(){const w=winner(cells);if(!w)return false;done=true;if(w==='X'){setStatus('YOU WIN');say('You beat the computer.')}else if(w==='O'){setStatus('CPU WINS');say('The computer won this round.')}else{setStatus('DRAW');say('The game ended in a draw.')}draw();scheduleAutoRestart(w==='X'?'You won.':w==='O'?'The computer won.':'Draw game.');return true}
+ function cpu(){if(done)return;const available=cells.map((v,i)=>v?null:i).filter(i=>i!==null);let choice=-1,best=-Infinity,bestMoves=[];
+  if(gameDifficulty==='easy')choice=available[Math.floor(Math.random()*available.length)];
+  else{for(const i of available){cells[i]='O';const score=minimax(cells,0,false);cells[i]='';if(score>best){best=score;bestMoves=[i]}else if(score===best)bestMoves.push(i)}
+   if(gameDifficulty==='medium'&&Math.random()<.30)choice=available[Math.floor(Math.random()*available.length)];else choice=bestMoves[Math.floor(Math.random()*bestMoves.length)]}
+  if(choice>=0)cells[choice]='O';if(!conclude())draw();
  }
- startTicGame();
- function startTicGame(){
-  content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px"><div class="tic-grid" id="ticGrid"></div><div style="font-size:10px;color:#91a1b6">YOU ARE <b style="color:#5de1e6">X</b> · COMPUTER IS <b style="color:#ff6da8">O</b> · '+ticDifficulty.toUpperCase()+'</div><button id="ticChangeLevel" class="restart-btn" style="margin-top:2px">CHANGE DIFFICULTY</button></div>';
-  let cells=Array(9).fill(''),done=false,wins=0,turnTimer=null;
-  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  function winner(b){for(const l of lines)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]];return b.every(Boolean)?'T':''}
-  function draw(){const g=$('#ticGrid');g.innerHTML=cells.map((v,i)=>'<button class="tic-cell '+(v==='O'?'o':'')+'" data-cell="'+i+'" '+(v||done?'disabled':'')+'>'+v+'</button>').join('')}
-  function minimax(b,depth,isMax){
-   const w=winner(b);if(w==='O')return 10-depth;if(w==='X')return depth;if(w==='T')return 0;
-   let best=isMax?-Infinity:Infinity;
-   for(let i=0;i<9;i++)if(!b[i]){b[i]=isMax?'O':'X';const score=minimax(b,depth+1,!isMax);b[i]='';best=isMax?Math.max(best,score):Math.min(best,score)}
-   return best;
-  }
-  function chooseComputerMove(){
-   const available=cells.map((v,i)=>v?null:i).filter(i=>i!==null);
-   if(!available.length)return -1;
-   if(ticDifficulty==='easy')return available[Math.floor(Math.random()*available.length)];
-   let best=-Infinity,bestMoves=[];
-   for(const i of available){
-    cells[i]='O';const score=minimax(cells,0,false);cells[i]='';
-    if(score>best){best=score;bestMoves=[i]}else if(score===best)bestMoves.push(i);
-   }
-   if(ticDifficulty==='medium'&&Math.random()<0.30)return available[Math.floor(Math.random()*available.length)];
-   return bestMoves[Math.floor(Math.random()*bestMoves.length)];
-  }
-  function conclude(){
-   const w=winner(cells);if(!w)return false;done=true;
-   if(w==='X'){wins++;setStatus('YOU WIN');say('You beat the computer.');saveBest('tic',wins)}
-   else if(w==='O'){setStatus('CPU WINS');say('The computer won this round.')}
-   else{setStatus('DRAW');say('The game ended in a draw.')}
-   draw();scheduleAutoRestart(w==='X'?'You won.':w==='O'?'The computer won.':'Draw game.');return true;
-  }
-  function computerTurn(){
-   if(done)return;
-   const choice=chooseComputerMove();if(choice>=0)cells[choice]='O';
-   if(!conclude())draw();
-  }
-  $('#ticGrid').addEventListener('click',e=>{
-   const b=e.target.closest('[data-cell]');if(!b||done)return;
-   const i=Number(b.dataset.cell);if(cells[i])return;
-   cells[i]='X';draw();
-   if(!conclude())turnTimer=setTimeout(computerTurn,320);
-  });
-  $('#ticChangeLevel').addEventListener('click',()=>{clearTimeout(turnTimer);ticDifficulty=null;cancelAutoRestart();renderTic()});
-  draw();setStats(0,'WINS');cleanupGame=function(){clearTimeout(turnTimer)};
- }
+ $('#ticGrid').addEventListener('click',e=>{const b=e.target.closest('[data-cell]');if(!b||done)return;const i=Number(b.dataset.cell);if(cells[i])return;cells[i]='X';draw();if(!conclude())turnTimer=setTimeout(cpu,320)});
+ draw();setStats(0,'WINS');cleanupGame=function(){clearTimeout(turnTimer)};
 }
 function renderMines(){
  const rows=9,cols=9,total=gameDifficulty==='easy'?6:gameDifficulty==='hard'?16:10;let cells=[],over=false,revealed=0,flags=0;
