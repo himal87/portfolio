@@ -427,6 +427,24 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 @keyframes ludoTurnPop{0%{opacity:0;transform:translate(-50%,-10px) scale(.94)}70%{opacity:1;transform:translate(-50%,3px) scale(1.025)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
 @media(max-width:560px){.ludo-turn-toast{top:102px;min-width:142px;padding:10px 14px}.ludo-turn-toast strong{font-size:12px}.ludo-turn-toast span{font-size:7px}}
 
+
+/* Fullscreen control beside the game modal close button */
+.game-window-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 auto}
+.fullscreen-game{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0;cursor:pointer}
+.fullscreen-game svg{width:17px;height:17px;display:block}
+.fullscreen-game:hover{background:var(--ink);color:var(--paper)}
+.fullscreen-game:focus-visible,.close-game:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.game-window:fullscreen{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;overflow:auto;background:var(--paper);box-shadow:none;animation:none}
+.game-window:fullscreen .game-window-head{position:sticky;top:0;flex:0 0 auto}
+.game-window:fullscreen .game-window-body{min-height:0;align-content:start;overflow:auto}
+.game-modal.fullscreen-fallback{padding:0;background:transparent;z-index:130}
+.game-modal.fullscreen-fallback .game-window{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;overflow:auto;box-shadow:none;animation:none}
+.game-modal.fullscreen-fallback .game-window-body{min-height:0;align-content:start}
+@media(max-width:650px){
+ .game-window:fullscreen .game-window-body,.game-modal.fullscreen-fallback .game-window-body{grid-template-columns:1fr;gap:10px;padding:10px}
+ .game-window:fullscreen .game-help,.game-modal.fullscreen-fallback .game-help{display:grid}
+}
+
 </style>
 </head>
 <body>
@@ -550,7 +568,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 </div>
 
 <div class="game-modal" id="gameModal" aria-hidden="true"><div class="game-window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
- <div class="game-window-head"><div class="game-window-title"><div class="mini-icon" id="modalIcon">NS</div><div><h2 id="modalTitle">Game title</h2><p id="modalSub">ONLINE GAMES / NOW PLAYING</p></div></div><button class="close-game" id="closeGame" aria-label="Close game">×</button></div>
+ <div class="game-window-head"><div class="game-window-title"><div class="mini-icon" id="modalIcon">NS</div><div><h2 id="modalTitle">Game title</h2><p id="modalSub">ONLINE GAMES / NOW PLAYING</p></div></div><div class="game-window-actions"><button class="fullscreen-game" id="toggleGameFullscreen" type="button" aria-label="Enter full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="close-game" id="closeGame" aria-label="Close game">×</button></div></div>
  <div class="game-window-body"><section class="play-area"><div class="game-hud"><div class="hud-box"><div class="hud-label" id="hudLabel">SCORE</div><div class="hud-value" id="hudScore">0</div></div><div class="hud-box"><div class="hud-label" id="bestLabel">PERSONAL BEST</div><div class="hud-value" id="hudBest">0</div></div><div class="hud-box"><div class="hud-label">STATUS</div><div class="hud-value" id="hudStatus">READY</div></div></div><div class="game-content" id="gameContent"></div></section>
  <aside class="game-help"><h3>HOW TO PLAY</h3><p id="gameInstructions">Instructions will appear here.</p><div class="key-list" id="gameKeys"></div><div class="game-message" id="gameMessage" aria-live="polite"></div><button class="restart-btn" id="restartGame">↻ RESTART GAME</button><button class="restart-btn" id="changeOnlineGame" hidden>↶ CHANGE GAME</button><button class="restart-btn" id="endOnlineRoom" hidden>END ROOM</button></aside></div>
 </div></div>
@@ -697,11 +715,11 @@ function renderRotatingFeaturedGames(){
  });
 }
 renderRotatingFeaturedGames();
-const modal=$('#gameModal'),content=$('#gameContent'),message=$('#gameMessage');
+const modal=$('#gameModal'),gameWindow=$('.game-window',modal),content=$('#gameContent'),message=$('#gameMessage');
 let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null,chessDifficulty=null,gameDifficulty=null;
 let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0,ludoLastNotifiedTurn=null,ludoTurnToastTimer=null;
 let ludoPartyMode=false,ludoPartyIsHost=false,ludoPartyStarted=false,ludoPartyCode='',ludoPartySeat=0,ludoPartyPeer=null,ludoPartyGuestConn=null,ludoPartyConnections=new Map(),ludoPartyDifficulty='medium';
-let preferredRoomGame='';
+let preferredRoomGame='',gameFullscreenFallback=false,gameFullscreenActive=false,gameFullscreenJustExited=false;
 try{plays=Number(localStorage.getItem('himalArcadePlays')||0)}catch(e){}
 $('#playsStat').textContent=plays;
 $('#year').textContent=new Date().getFullYear();
@@ -716,6 +734,33 @@ function setStats(score,label,lower){
 }
 function setStatus(s){$('#hudStatus').textContent=s}
 function say(s){message.textContent=s||''}
+function syncGameFullscreenButton(){
+ const button=$('#toggleGameFullscreen');if(!button)return;
+ const active=gameFullscreenFallback||document.fullscreenElement===gameWindow;
+ if(gameFullscreenActive&&!active){gameFullscreenJustExited=true;setTimeout(()=>{gameFullscreenJustExited=false},450);}
+ gameFullscreenActive=active;
+ button.setAttribute('aria-pressed',active?'true':'false');
+ button.setAttribute('aria-label',active?'Exit full screen':'Enter full screen');
+ button.title=active?'Exit full screen':'Full screen';
+ button.innerHTML=active
+  ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3M15 3v6h6M3 15h6v6M21 15h-6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  :'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+async function toggleGameFullscreen(){
+ if(gameFullscreenFallback){gameFullscreenFallback=false;modal.classList.remove('fullscreen-fallback');document.body.style.overflow='';syncGameFullscreenButton();return;}
+ if(document.fullscreenElement===gameWindow){try{await document.exitFullscreen()}catch(error){say('Could not exit full screen: '+error.message)}return;}
+ if(typeof gameWindow.requestFullscreen==='function'){
+  try{await gameWindow.requestFullscreen();return}
+  catch(error){gameFullscreenFallback=true;modal.classList.add('fullscreen-fallback');document.body.style.overflow='hidden';syncGameFullscreenButton();say('Using expanded game view because browser full screen was blocked.');return;}
+ }
+ gameFullscreenFallback=true;modal.classList.add('fullscreen-fallback');document.body.style.overflow='hidden';syncGameFullscreenButton();
+}
+function exitGameFullscreen(){
+ if(gameFullscreenFallback){gameFullscreenFallback=false;modal.classList.remove('fullscreen-fallback');}
+ if(document.fullscreenElement===gameWindow&&typeof document.exitFullscreen==='function')document.exitFullscreen().catch(()=>{});
+ syncGameFullscreenButton();
+}
+document.addEventListener('fullscreenchange',syncGameFullscreenButton);
 let autoRestartTimer=null;
 function ludoCancelMoveAnimation(){ludoMoveSequence++;if(ludoMoveTimer){clearTimeout(ludoMoveTimer);ludoMoveTimer=null;}ludoMoving=false;if(ludoState)ludoState.moving=false;}
 function cancelAutoRestart(){if(autoRestartTimer){clearTimeout(autoRestartTimer);autoRestartTimer=null}}
@@ -815,7 +860,7 @@ function startOnlineGame(game,playerIndex,spectator,playerCount,ludoPlayers,ludo
  else{if(typeof window.Chess!=='function'){say('Chess engine did not load. Check your connection.');return}onlineChess=new Chess();onlineChessColor=roomPlayerIndex===0?'w':roomPlayerIndex===1?'b':'';openGame('chess',true)}
 }
 function leaveOnlineRoom(){
- ludoCancelMoveAnimation();const wasLudoRoom=ludoPartyMode&&onlineGame==='ludo';preferredRoomGame='';
+ exitGameFullscreen();ludoCancelMoveAnimation();const wasLudoRoom=ludoPartyMode&&onlineGame==='ludo';preferredRoomGame='';
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
  destroyRoom();
  if(wasLudoRoom)resetLudoPartySection();
@@ -825,6 +870,7 @@ function leaveOnlineRoom(){
  if(location.hash==='#friendPlay')history.replaceState(history.state,'',location.pathname+location.search);
 }
 function closeGame(){
+ exitGameFullscreen();
  if(roomPeer||roomConn||roomIsConnected()){leaveOnlineRoom();return}
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';activeGame=null;
@@ -842,12 +888,14 @@ function restart(){
  if(activeGame==='ludo'&&ludoMode==='bots'&&ludoState){ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoState=createLudoState(['red','green','yellow','blue'],1);ludoRolling=false;ludoShowBoard();ludoScheduleCpu();say('New Ludo match. Red starts.');return}
  if(activeGame&&activeGame!=='room')openGame(activeGame,true);
 }
+$('#toggleGameFullscreen').addEventListener('click',toggleGameFullscreen);
+syncGameFullscreenButton();
 $('#closeGame').addEventListener('click',closeGame);
 $('#restartGame').addEventListener('click',restart);
 $('#changeOnlineGame').addEventListener('click',()=>returnToOnlineLobby(true));
 $('#endOnlineRoom').addEventListener('click',leaveOnlineRoom);
 modal.addEventListener('click',function(e){if(e.target===modal)closeGame()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#roomRequestModal').classList.contains('open'))rejectRoomRequest();else if(e.key==='Escape'&&modal.classList.contains('open'))closeGame()});
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(gameFullscreenJustExited){gameFullscreenJustExited=false;e.preventDefault();return;}if(gameFullscreenFallback||document.fullscreenElement===gameWindow){e.preventDefault();exitGameFullscreen();return;}if($('#roomRequestModal').classList.contains('open'))rejectRoomRequest();else if(modal.classList.contains('open'))closeGame()});
 function canvasMarkup(w,h){return '<canvas class="game-canvas" width="'+w+'" height="'+h+'" aria-label="Playable game canvas"></canvas>'}
 function canvasContext(){const c=$('canvas',content);return c?c.getContext('2d'):null}
 
@@ -1228,10 +1276,10 @@ function ludoStartLocal(mode){
  ludoShowBoard();ludoScheduleCpu();
 }
 function openFriendRoomSection(game){
- preferredRoomGame=game;
+ exitGameFullscreen();preferredRoomGame=game;
  if(ludoPartyMode){if(ludoPartyPeer||ludoPartyGuestConn)leaveLudoParty(true);else resetLudoPartySection();}
  const section=$('#friendPlay');
- section.classList.remove('section-nav-hidden');
+ section.classList.remove('section-nav-hidden');section.hidden=false;section.style.setProperty('display','block','important');section.style.visibility='visible';
  const title=gameInfo[game]?.title||'Multiplayer game';
  section.querySelector('.section-kicker').textContent=title.toUpperCase()+' / PRIVATE MULTIPLAYER';
  section.querySelector('.section-head h2').textContent='Play '+title+' with a friend';
@@ -1246,9 +1294,10 @@ function openFriendRoomSection(game){
  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';
  section.scrollIntoView({behavior:'smooth',block:'start'});
  try{history.replaceState(history.state,'',location.pathname+location.search+'#friendPlay')}catch(e){}
+ section.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function ludoOpenFriendsSection(){
- ludoCancelMoveAnimation();ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;ludoPartyMode=true;
+ exitGameFullscreen();ludoCancelMoveAnimation();ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;ludoPartyMode=true;
  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';
  const friendSection=$('#friendPlay');friendSection.classList.remove('section-nav-hidden');
  $$('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
@@ -1567,10 +1616,10 @@ function renderChess(){
   content.innerHTML='<div style="color:#f2efe6;text-align:center;padding:30px">Chess rules engine could not load. Check your internet connection and reopen Chess.</div>';setStatus('LOAD ERROR');return;
  }
  if(!chessModeChoice){
-  content.innerHTML='<div class="chess-mode-select"><div class="chess-mode-kicker">ONLINE GAMES / CHESS</div><h3>Choose your game mode</h3><p>Select how you want to play.</p><div class="chess-mode-options"><button class="chess-mode-option" id="chessVsBot"><span class="mode-option-copy"><strong>PLAY AGAINST BOT</strong><span>You play White. The computer plays Black.</span></span></button><button class="chess-mode-option" id="chessLocalTwo"><span class="mode-option-copy"><strong>TWO PLAYERS</strong><span>Two people take turns on this device.</span></span></button></div></div>';
+  content.innerHTML='<div class="chess-mode-select"><div class="chess-mode-kicker">ONLINE GAMES / CHESS</div><h3>Choose your game mode</h3><p>Select how you want to play.</p><div class="chess-mode-options"><button class="chess-mode-option" id="chessVsBot"><span class="mode-option-copy"><strong>PLAY AGAINST BOT</strong><span>You play White. The computer plays Black.</span></span></button><button class="chess-mode-option" id="chessLocalTwo"><span class="mode-option-copy"><strong>PLAY WITH FRIEND</strong><span>Generate a room code or join your friend in the multiplayer section.</span></span></button></div></div>';
   setStatus('CHOOSE MODE');say('Choose a mode to start Chess.');
   $('#chessVsBot').addEventListener('click',()=>{chessModeChoice='bot';renderChess()});
-  $('#chessLocalTwo').addEventListener('click',()=>{chessModeChoice='local';renderChess()});
+  $('#chessLocalTwo').addEventListener('click',()=>openFriendRoomSection('chess'));
   cleanupGame=function(){};return;
  }
  if(chessModeChoice==='bot'&&!chessDifficulty){
