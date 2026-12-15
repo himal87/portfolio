@@ -49,7 +49,7 @@ Add this redirect URL to the allow list:
 
 `https://himalkoirala.com.np/upload.html`
 
-Google provider setup guide: https://supabase.com/docs/guides/auth/social-login/auth-google
+Google provider setup guide: https://supabase.com/docs/guides/auth/social-sign-in/auth-google
 
 ## 5. Publish and test
 
