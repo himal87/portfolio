@@ -1891,22 +1891,8 @@ function renderSnake(){
  }
  function turn(d){if(!alive)return;if(d==='up'&&dir.y!==1)next={x:0,y:-1};if(d==='down'&&dir.y!==-1)next={x:0,y:1};if(d==='left'&&dir.x!==1)next={x:-1,y:0};if(d==='right'&&dir.x!==-1)next={x:1,y:0}}
  function key(e){const k=e.key.toLowerCase(),map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[k]&&activeGame==='snake'){e.preventDefault();turn(map[k])}}
- // Mouse steering: drag the pointer in the direction you want the snake to turn.
- let pointerX=null,pointerY=null,mouseTravelX=0,mouseTravelY=0;
- function mouseMove(e){
-  if(!alive||activeGame!=='snake')return;
-  if(pointerX!==null){
-   mouseTravelX+=e.clientX-pointerX;
-   mouseTravelY+=e.clientY-pointerY;
-   if(Math.max(Math.abs(mouseTravelX),Math.abs(mouseTravelY))>=16){
-    if(Math.abs(mouseTravelX)>=Math.abs(mouseTravelY))turn(mouseTravelX>0?'right':'left');
-    else turn(mouseTravelY>0?'down':'up');
-    mouseTravelX=0;mouseTravelY=0;
-   }
-  }
-  pointerX=e.clientX;pointerY=e.clientY;
- }
- // Clicking ahead of the head steers toward the clicked side of the board.
+ // Clicking the board steers toward the clicked side of the snake head.
+ // Pointer movement alone never changes the snake's direction.
  function mouseClick(e){
   if(!alive||activeGame!=='snake')return;
   e.preventDefault();
@@ -1916,16 +1902,12 @@ function renderSnake(){
   const dx=px-(snake[0].x+.5)*size,dy=py-(snake[0].y+.5)*size;
   if(Math.abs(dx)>=Math.abs(dy))turn(dx>0?'right':'left');
   else turn(dy>0?'down':'up');
-  pointerX=e.clientX;pointerY=e.clientY;mouseTravelX=0;mouseTravelY=0;
  }
- function mouseLeave(){pointerX=null;pointerY=null;mouseTravelX=0;mouseTravelY=0}
  document.addEventListener('keydown',key);
- canvas.addEventListener('pointermove',mouseMove);
- canvas.addEventListener('pointerdown',mouseClick);
- canvas.addEventListener('pointerleave',mouseLeave);
+ canvas.addEventListener('click',mouseClick);
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  const timer=setInterval(()=>{if(!alive)return;dir=next;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=cols||head.y>=rows||snake.some((p,i)=>i<snake.length-1&&p.x===head.x&&p.y===head.y)){alive=false;setStatus('GAME OVER');say('Final score: '+score+'. Restart to play again.');draw();clearInterval(timer);scheduleAutoRestart('Game over.');return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score+=10;setStats(score,'SCORE');saveBest('snake',score);placeFood()}else snake.pop();draw()},tickRate);
- draw();cleanupGame=function(){clearInterval(timer);document.removeEventListener('keydown',key);canvas.removeEventListener('pointermove',mouseMove);canvas.removeEventListener('pointerdown',mouseClick);canvas.removeEventListener('pointerleave',mouseLeave)};
+ draw();cleanupGame=function(){clearInterval(timer);document.removeEventListener('keydown',key);canvas.removeEventListener('click',mouseClick)};
 }
 function renderCupShuffle(){
  content.style.cssText='width:100%;height:100%;min-height:0;border:0;background:#101a18;padding:0;display:flex;align-items:stretch;justify-content:stretch;overflow:hidden;';
