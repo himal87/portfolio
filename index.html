@@ -1096,9 +1096,13 @@ advertiseForm.addEventListener('submit',async e=>{
  try{
   const response=await fetch('https://formsubmit.co/ajax/himalkoirala87@gmail.com',{method:'POST',body:new FormData(advertiseForm),headers:{'Accept':'application/json'}});
   const result=await response.json();
-  if(!response.ok||result.success===false)throw new Error(result.message||'The form service could not accept this enquiry.');
+  if(!response.ok||result.success===false||result.success==='false'){
+   const detail=String(result.message||'The form service could not accept this enquiry.');
+   if(/activat|confirm/i.test(detail)){advertiseStatus.textContent='One-time setup: check your Gmail inbox (and Spam) for FormSubmit, then click the Activate Form link. Your test enquiry will be delivered after activation.';return}
+   throw new Error(detail);
+  }
   advertiseForm.reset();advertiseStatus.textContent='Your enquiry has been submitted. Thank you.';
- }catch(error){advertiseStatus.textContent='Unable to send right now. Please try again later.'}
+ }catch(error){advertiseStatus.textContent=error.message||'Unable to send right now. Please try again later.'}
  finally{advertiseSubmit.disabled=false;advertiseSubmit.innerHTML='SEND ENQUIRY <span aria-hidden="true">↗</span>'}
 });
 $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
