@@ -774,9 +774,13 @@ function renderDifficultyPicker(id){
  cleanupGame=function(){};
 }
 function renderMultiplayerModePicker(id){
- const title=gameInfo[id].title;
+ const title=gameInfo[id].title,isLudo=id==='ludo';
+ const intro=isLudo?'Play solo against three CPU opponents, or invite up to three friends to a four-seat Ludo room. Bots fill any empty seats.':'Play against computer opponents or invite a friend using a private four-digit room code.';
+ const botDescription=isLudo?'You control Red. Three CPU opponents play the other colours.':'Start a game against computer opponents.';
+ const friendDescription=isLudo?'Create a room or enter a friend&#39;s code. Play with up to three friends; bots fill empty seats.':'Generate a four-digit room code or enter your friend&#39;s code.';
+ const friendIcon=isLudo?'ROOM':'2P';
  content.removeAttribute('style');
- content.innerHTML='<div class="chess-mode-select multiplayer-mode-select"><div class="chess-mode-kicker">ONLINE GAMES / '+title.toUpperCase()+'</div><h3>Choose how to play</h3><p>Play against computer opponents or invite a friend using a private four-digit room code.</p><div class="chess-mode-options"><button class="chess-mode-option" id="multiplayerPlayBots" type="button"><span class="mode-icon" aria-hidden="true">CPU</span><span class="mode-option-copy"><strong>PLAY WITH BOTS</strong><span>Start a game against computer opponents.</span></span></button><button class="chess-mode-option" id="multiplayerPlayFriend" type="button"><span class="mode-icon" aria-hidden="true">2P</span><span class="mode-option-copy"><strong>PLAY WITH FRIEND</strong><span>Generate a four-digit room code or enter your friend&#39;s code.</span></span></button></div></div>';
+ content.innerHTML='<div class="chess-mode-select multiplayer-mode-select"><div class="chess-mode-kicker">ONLINE GAMES / '+title.toUpperCase()+'</div><h3>Choose how to play</h3><p>'+intro+'</p><div class="chess-mode-options"><button class="chess-mode-option" id="multiplayerPlayBots" type="button"><span class="mode-icon" aria-hidden="true">CPU</span><span class="mode-option-copy"><strong>PLAY WITH BOTS</strong><span>'+botDescription+'</span></span></button><button class="chess-mode-option" id="multiplayerPlayFriend" type="button"><span class="mode-icon" aria-hidden="true">'+friendIcon+'</span><span class="mode-option-copy"><strong>PLAY WITH FRIEND</strong><span>'+friendDescription+'</span></span></button></div></div>';
  $('#gameModal .game-help h3').textContent='CHOOSE HOW TO PLAY';
  setStatus('CHOOSE HOW TO PLAY');setHelp(['PLAY WITH BOTS','PLAY WITH FRIEND'],'Choose Bots for a solo game against computer opponents, or Friend to open the private room controls.');
  $('#restartGame').hidden=true;$('#changeOnlineGame').hidden=true;$('#endOnlineRoom').hidden=true;
@@ -2436,7 +2440,7 @@ function createGameListCard(id, target, mode){
   card.setAttribute('role','button');card.setAttribute('tabindex','0');
   card.setAttribute('aria-label','Choose how to play '+(card.dataset.name||id)+' with bots or a friend');
   const badge=card.querySelector('.art-badge');
-  if(badge)badge.textContent='ONLINE / TWO PLAYERS';
+  if(badge)badge.textContent=id==='ludo'?'ONLINE / 2–4 PLAYERS':'ONLINE / TWO PLAYERS';
   const type=card.querySelector('.game-type');
   if(type)type.textContent='ONLINE MULTIPLAYER';
   const desc=card.querySelector('.game-desc');
@@ -2449,7 +2453,7 @@ function createGameListCard(id, target, mode){
    desc.textContent=descriptions[id]||desc.textContent;
   }
   const difficulty=card.querySelector('.difficulty');
-  if(difficulty)difficulty.textContent='TWO PLAYERS';
+  if(difficulty)difficulty.textContent=id==='ludo'?'2–4 PLAYERS':'TWO PLAYERS';
   const launch=card.querySelector('.launch');
   if(launch)launch.textContent='CHOOSE HOW TO PLAY ↗';
  }
