@@ -51,7 +51,6 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 <div class="field"><label for="passwordInput">Password</label><div class="password-wrap"><input id="passwordInput" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="8"><button class="show-pass" id="togglePassword" type="button">SHOW</button></div></div>
 <div class="field" id="confirmWrap" hidden><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter the password again" minlength="8"></div>
 <div class="helper-row" id="forgotRow"><button type="button" class="quiet-link" id="forgotBtn">Forgot password?</button></div>
-<div class="field" id="otpWrap" hidden><label for="otpInput">SMS verification code</label><input id="otpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div>
 <button class="primary" id="submitAuth" type="submit">SIGN IN</button>
 </form>
 <div class="or">OR</div>
@@ -63,7 +62,7 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 <aside class="panel">
 <div class="panel-kicker">HOW IT WORKS</div><h2>Your games, in one place.</h2><p class="panel-copy">A private space for the little games you make or collect.</p>
 <div class="steps">
-<div class="step"><span class="step-num">01</span><div><strong>Create your account</strong><p>Sign in with email, phone number, or your Google account.</p></div></div>
+<div class="step"><span class="step-num">01</span><div><strong>Create your account</strong><p>Sign in with your email address and password, or your Google account.</p></div></div>
 <div class="step"><span class="step-num">02</span><div><strong>Upload your game</strong><p>Add a title and choose a self-contained HTML game file.</p></div></div>
 <div class="step"><span class="step-num">03</span><div><strong>Open it whenever you like</strong><p>Your uploads stay in your account's private game library.</p></div></div>
 </div>
@@ -106,10 +105,9 @@ const $=s=>document.querySelector(s);
 const cfg=window.ONLINE_GAMES_SUPABASE||{};
 const configured=!!(window.supabase&&cfg.url&&cfg.publishableKey&&!cfg.url.includes('YOUR_')&&!cfg.publishableKey.includes('YOUR_'));
 const client=configured?window.supabase.createClient(cfg.url,cfg.publishableKey):null;
-let method='email',mode='signin',pendingPhone=null,currentUser=null,googleProviderEnabled=false;
+let mode='signin',currentUser=null,googleProviderEnabled=false;
 const authNotice=$('#authNotice'),authStatus=$('#authStatus'),uploadStatus=$('#uploadStatus');
 function message(el,text,type){el.textContent=text;el.className=(el.id==='authNotice'?'notice':'status-line')+(text?' show':'')+(type?' '+type:'')}
-function normalisePhone(value){return value.trim().replace(/[()\s-]/g,'')}
 function setBusy(button,busy,label){button.disabled=busy;button.dataset.label=button.dataset.label||button.textContent;button.textContent=busy?'PLEASE WAIT…':(label||button.dataset.label)}
 function showMode(){
  $('#authHeading').textContent=mode==='signin'?'Sign in to your space':'Create your account';
@@ -122,26 +120,7 @@ function showMode(){
  $('#passwordInput').autocomplete=mode==='signin'?'current-password':'new-password';
  $('#confirmPassword').required=mode==='signup';
 }
-function showMethod(){
- const phone=method==='phone';
- $('#identityLabel').textContent=phone?'Mobile number (include country code)':'Email address';
- $('#identityInput').type=phone?'tel':'email';
- $('#identityInput').inputMode=phone?'tel':'email';
- $('#identityInput').autocomplete=phone?'tel':'username';
- $('#identityInput').placeholder=phone?'+977 98XXXXXXXX':'you@example.com';
- $('#identityInput').value='';
- $('#forgotRow').hidden=mode!=='signin'||phone;
- document.querySelectorAll('[data-method]').forEach(b=>b.classList.toggle('active',b.dataset.method===method));
-}
-function showOtp(){
- $('#otpWrap').hidden=false;$('#otpInput').required=true;
- $('#identityInput').readOnly=true;
- $('#passwordInput').required=false;$('#passwordInput').closest('.field').hidden=true;
- $('#confirmPassword').required=false;$('#confirmWrap').hidden=true;$('#forgotRow').hidden=true;
- $('#submitAuth').textContent='VERIFY PHONE';$('#authHeading').textContent='Verify your number';$('#authCopy').textContent='Enter the 6-digit code sent to '+pendingPhone+'.';
-}
 function restoreAuthForm(){
- $('#otpWrap').hidden=true;$('#otpInput').required=false;$('#identityInput').readOnly=false;
  $('#passwordInput').required=true;$('#passwordInput').closest('.field').hidden=false;showMode();
 }
 function showAuth(){
@@ -158,19 +137,12 @@ async function syncProviderAvailability(){
   if(!response.ok)throw new Error('Provider settings could not be checked.');
   const settings=await response.json();
   const external=settings.external||{};
-  const phoneEnabled=external.phone===true;
   const googleEnabled=external.google===true;
-  const phoneTab=document.querySelector('[data-method="phone"]');
-  if(phoneTab)phoneTab.hidden=!phoneEnabled;
   googleProviderEnabled=googleEnabled;
-  const tabs=document.querySelector('.method-tabs');
-  if(tabs)tabs.style.gridTemplateColumns=phoneEnabled?'1fr 1fr':'1fr';
-  if(method==='phone'&&!phoneEnabled){method='email';restoreAuthForm();showMethod();}
   const unavailable=[];
   if(!googleEnabled)unavailable.push('The Google sign-in button is available, but Google authentication is not active yet. A Google OAuth Web Client ID and Client Secret must be configured in Supabase.');
-  if(!phoneEnabled)unavailable.push('Phone sign-in is not enabled yet; it requires an SMS provider.');
-  notice.textContent=unavailable.length?'Email and password sign-in is available. '+unavailable.join(' '):'Email, Google, and phone sign-in are available.';
-  notice.className='notice'+(unavailable.length?' warning show':' show');
+  notice.textContent=unavailable.join(' ');
+  notice.className='notice'+(unavailable.length?' warning show':'');
  }catch(error){
   notice.textContent='Email and password sign-in is available.';
   notice.className='notice show';
@@ -227,37 +199,22 @@ if(!configured){showAuth()}else{
  client.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{if(event==='PASSWORD_RECOVERY'){ $('#authLayout').style.display='none';$('#libraryPanel').style.display='none';$('#recoveryPanel').style.display='block';}else renderSession(session)},0)});
  client.auth.getSession().then(({data,error})=>{if(error)message(authStatus,error.message,'error');renderSession(data.session)});
 }
-document.querySelectorAll('[data-method]').forEach(button=>button.addEventListener('click',()=>{method=button.dataset.method;restoreAuthForm();showMethod();message(authNotice,'')}));
 $('#modeToggle').addEventListener('click',()=>{mode=mode==='signin'?'signup':'signin';restoreAuthForm();showMode();message(authNotice,'')});
 $('#togglePassword').addEventListener('click',()=>{const input=$('#passwordInput');input.type=input.type==='password'?'text':'password';$('#togglePassword').textContent=input.type==='password'?'SHOW':'HIDE'});
 $('#authForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!client)return;
- const identity=method==='phone'?normalisePhone($('#identityInput').value):$('#identityInput').value.trim();
+ const identity=$('#identityInput').value.trim();
  const password=$('#passwordInput').value;
- if($('#otpWrap').hidden===false){
-  const token=$('#otpInput').value.trim();
-  if(!/^\d{6}$/.test(token)){message(authNotice,'Enter the 6-digit SMS code.','error');return}
-  setBusy($('#submitAuth'),true);
-  const {data,error}=await client.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});
-  setBusy($('#submitAuth'),false,'VERIFY PHONE');
-  if(error){message(authNotice,error.message,'error');return}
-  if(data.session){pendingPhone=null;renderSession(data.session);return}
-  pendingPhone=null;mode='signin';restoreAuthForm();$('#otpInput').value='';
-  message(authNotice,'Phone verified. Sign in with your phone number and password.','success');return;
- }
- if(method==='phone'&&!/^\+[1-9]\d{7,14}$/.test(identity)){message(authNotice,'Enter the full mobile number with country code, for example +97798XXXXXXXX.','error');return}
  if(mode==='signup'&&password!==$('#confirmPassword').value){message(authNotice,'The passwords do not match.','error');return}
  if(password.length<8){message(authNotice,'Use a password with at least 8 characters.','error');return}
  setBusy($('#submitAuth'),true);
  let result;
- if(mode==='signin')result=await client.auth.signInWithPassword(method==='email'?{email:identity,password}:{phone:identity,password});
- else if(method==='email')result=await client.auth.signUp({email:identity,password,options:{emailRedirectTo:window.location.href}});
- else result=await client.auth.signUp({phone:identity,password});
+ if(mode==='signin')result=await client.auth.signInWithPassword({email:identity,password});
+ else result=await client.auth.signUp({email:identity,password,options:{emailRedirectTo:window.location.href}});
  setBusy($('#submitAuth'),false);
  if(result.error){message(authNotice,result.error.message,'error');return}
  if(mode==='signup'){
   if(result.data.session){renderSession(result.data.session);return}
-  if(method==='phone'&&result.data.user){pendingPhone=identity;showOtp();message(authNotice,'A verification code has been sent by SMS.','success');return}
   message(authNotice,'Check your email for the confirmation link, then return here to sign in.','success');return;
  }
  if(result.data.session)renderSession(result.data.session);
@@ -276,7 +233,7 @@ $('#googleBtn').addEventListener('click',async()=>{
  }
 });
 $('#forgotBtn').addEventListener('click',async()=>{
- if(!client||method!=='email')return;
+ if(!client)return;
  const email=$('#identityInput').value.trim();if(!email){message(authNotice,'Enter your email address first.','error');return}
  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
  message(authNotice,error?error.message:'If an account exists for that address, a password reset email has been sent.',error?'error':'success');
@@ -322,7 +279,7 @@ $('#refreshGames').addEventListener('click',loadGames);
 $('#closePreview').addEventListener('click',closePreview);
 $('#previewModal').addEventListener('click',e=>{if(e.target===$('#previewModal'))closePreview()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()});
-showMode();showMethod();
+showMode();
 if(configured)syncProviderAvailability();
 })();
 </script>
