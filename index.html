@@ -578,7 +578,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .ludo-dice-panel .ludo-dice-scene{width:112px;height:112px;transform:scale(.88);margin:-2px 0}
 .ludo-dice-panel #ludoDice{font:800 12px "IBM Plex Mono",monospace;letter-spacing:.08em;min-height:16px}
 .ludo-dice-panel .ludo-roll-button{width:100%;min-height:40px;padding:9px 5px;font-size:9px}
-#snakeControls.ludo-side-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:0!important;border:0!important;background:transparent!importantmargin-top:0!important;}
+#snakeControls.ludo-side-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:0!important;border:0!important;background:transparent!important;margin-top:0!important;}
 .ludo-side-actions .ludo-local-controls{display:flex;flex-direction:column;gap:6px;width:100%}
 .ludo-side-actions .ludo-local-controls .small-control{width:100%;min-height:34px;font-size:8px;padding:7px 4px;border-radius:4px}
 .ludo-side-actions .ludo-local-controls .small-control[hidden]{display:none!important}
@@ -903,7 +903,7 @@ function renderRotatingFeaturedGames(){
 renderRotatingFeaturedGames();
 const modal=$('#gameModal'),gameWindow=$('.game-window',modal),content=$('#gameContent'),message=$('#gameMessage');
 let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null,chessDifficulty=null,gameDifficulty=null;
-let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0,ludoLastNotifiedTurn=null,ludoTurnToastTimer=null;
+let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0;
 let ludoPartyMode=false,ludoPartyIsHost=false,ludoPartyStarted=false,ludoPartyCode='',ludoPartySeat=0,ludoPartyPeer=null,ludoPartyGuestConn=null,ludoPartyConnections=new Map(),ludoPartyDifficulty='medium';
 let preferredRoomGame='',gameFullscreenFallback=false,gameFullscreenActive=false,gameFullscreenJustExited=false;
 try{plays=Number(localStorage.getItem('himalArcadePlays')||0)}catch(e){}
@@ -1125,7 +1125,7 @@ const ludoHomes={
  blue:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
 };
 function createLudoState(players,humanCount){
- ludoLastNotifiedTurn=null;
+ 
  const humans=Number.isInteger(humanCount)?Math.max(1,Math.min(players.length,humanCount)):players.length;
  return {players:players.slice(),controllers:players.map((_,i)=>i<humans?'human':'bot'),tokens:players.map(()=>[-1,-1,-1,-1]),turn:0,dice:null,lastRoll:null,winner:null,turns:0,moving:false};
 }
@@ -1333,17 +1333,7 @@ function ludoLocalPlayerIndex(){
  if(ludoMode==='bots')return 0;
  return -1;
 }
-function ludoShowTurnToast(color){
- const toast=$('#ludoTurnToast'),title=$('#ludoTurnToastTitle'),hint=$('#ludoTurnToastHint');
- if(!toast)return;
- if(title)title.textContent='YOUR TURN';
- if(hint)hint.textContent='YOU ARE '+String(color||'').toUpperCase()+' · ROLL THE DICE';
- toast.hidden=false;toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');
- if(ludoTurnToastTimer)clearTimeout(ludoTurnToastTimer);
- ludoTurnToastTimer=setTimeout(()=>{
-  toast.classList.remove('show');toast.hidden=true;ludoTurnToastTimer=null;
- },2400);
-}
+
 function ludoDrawBoard(){
  const canvas=$('#ludoBoard');if(!canvas||!ludoState)return;
  const ctx=canvas.getContext('2d');ludoHitTargets=[];
@@ -1501,7 +1491,7 @@ function ludoOpenFriendsSection(){
  try{history.replaceState(history.state,'','#friendPlay')}catch(e){}
 }
 function ludoShowBoard(){
- ludoLastNotifiedTurn=null;if(ludoTurnToastTimer){clearTimeout(ludoTurnToastTimer);ludoTurnToastTimer=null;}
+
  const isParty=ludoMode==='friends'||ludoMode==='online';
  content.innerHTML='<div class="ludo-board-stage"><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas></div>';
  const help=$('#gameModal .game-help');
