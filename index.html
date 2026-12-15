@@ -406,7 +406,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .ludo-roll-panel{align-items:flex-end;text-align:right}.ludo-roll-panel strong{font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#f1df9e}
 .ludo-roll-button{border:1px solid #d8bd72;border-radius:6px;padding:9px 15px;background:linear-gradient(145deg,#e9ce80,#bd9340);color:#28372c;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;box-shadow:0 4px 0 #866c35,0 7px 14px rgba(0,0,0,.2);transition:transform .12s,box-shadow .12s}
 .ludo-roll-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 0 #866c35,0 9px 16px rgba(0,0,0,.24)}.ludo-roll-button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #866c35}.ludo-roll-button:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.5)}
-.ludo-board-canvas{display:block;flex:0 1 600px;width:100%;max-width:600px;min-width:0;height:auto;aspect-ratio:1;border:8px solid #20362a;border-radius:16px;background:#e9e5d9;box-shadow:0 18px 0 #0d1812,0 24px 38px rgba(0,0,0,.48),inset 0 2px 0 rgba(255,255,255,.75);transform:perspective(1100px) rotateX(2deg);transform-origin:center bottom;touch-action:manipulation}
+.ludo-board-canvas{display:block;flex:0 1 600px;width:100%;max-width:600px;min-width:0;height:auto;aspect-ratio:1;box-sizing:border-box;border:8px solid #20362a;border-radius:16px;background:#e9e5d9;box-shadow:0 12px 0 #0d1812,0 18px 28px rgba(0,0,0,.38),inset 0 2px 0 rgba(255,255,255,.75);transform:none;touch-action:manipulation;cursor:pointer}
 .ludo-player-pills{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;width:min(100%,600px)}.ludo-player-pill{border:1px solid var(--player-color);border-radius:999px;background:var(--player-light);color:#29382e;padding:6px 10px;font:700 8px 'IBM Plex Mono',monospace;letter-spacing:.03em;box-shadow:0 2px 5px rgba(0,0,0,.14);opacity:.75}.ludo-player-pill.active{opacity:1;outline:2px solid var(--player-color);outline-offset:2px;transform:translateY(-1px)}
 .ludo-state-text{font:9px 'IBM Plex Mono',monospace;color:#c4cdbf;text-align:center;min-height:14px}.ludo-local-controls{display:flex;justify-content:center;gap:8px;width:100%}.ludo-local-controls .small-control{border-radius:5px}
 @media(max-width:560px){.ludo-topbar{grid-template-columns:1fr 82px 1fr;gap:4px;padding:10px 8px}.ludo-dice-scene{width:88px;height:88px;transform:scale(.86)}.ludo-turn-copy strong{font-size:10px}.ludo-overline{font-size:7px}.ludo-roll-button{padding:8px 9px;font-size:9px}.ludo-player-pill{font-size:7px;padding:6px 8px}.ludo-mode-select .chess-mode-options{grid-template-columns:1fr}.ludo-mode-select .chess-mode-option{min-height:120px}}
@@ -1269,7 +1269,7 @@ function ludoRenderBoard(){
 }
 function ludoBoardClick(event){
  if(!ludoState||!ludoCanAct()||ludoState.dice===null||ludoState.winner)return;
- const canvas=$('#ludoBoard'),rect=canvas.getBoundingClientRect(),x=(event.clientX-rect.left)*600/rect.width,y=(event.clientY-rect.top)*600/rect.height;
+ const canvas=$('#ludoBoard'),rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;const x=(event.clientX-rect.left)*canvas.width/rect.width,y=(event.clientY-rect.top)*canvas.height/rect.height;
  const hits=ludoHitTargets.filter(t=>t.player===ludoState.turn&&ludoLegalTokens().includes(t.token)).map(t=>({t,d:Math.hypot(t.x-x,t.y-y)})).filter(v=>v.d<v.t.r+5).sort((a,b)=>a.d-b.d);
  if(hits.length)ludoRequestMove(hits[0].t.token);
 }
