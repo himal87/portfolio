@@ -412,6 +412,21 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 @media(max-width:560px){.ludo-topbar{grid-template-columns:1fr 82px 1fr;gap:4px;padding:10px 8px}.ludo-dice-scene{width:88px;height:88px;transform:scale(.86)}.ludo-turn-copy strong{font-size:10px}.ludo-overline{font-size:7px}.ludo-roll-button{padding:8px 9px;font-size:9px}.ludo-player-pill{font-size:7px;padding:6px 8px}.ludo-mode-select .chess-mode-options{grid-template-columns:1fr}.ludo-mode-select .chess-mode-option{min-height:120px}}
 @media(prefers-reduced-motion:reduce){.ludo-die-cube.rolling{animation-duration:.01ms}}
 
+
+/* Local-player Ludo turn cues */
+.ludo-wrap{position:relative}
+.ludo-turn-copy strong.is-local-turn{color:#ffe6a0;text-shadow:0 0 14px rgba(244,205,111,.5)}
+.ludo-turn-copy strong.is-bot-turn{color:#c5cec1}
+.ludo-player-pill.is-you{font-weight:900;border-width:2px}
+.ludo-player-pill.active.is-local-turn{background:#f4df9e;color:#203126;border-color:#fff0bf;opacity:1;box-shadow:0 0 0 2px rgba(241,208,126,.28),0 0 16px rgba(241,208,126,.32)}
+.ludo-turn-toast{position:absolute;z-index:12;top:112px;left:50%;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:164px;padding:12px 20px;border:1px solid #f0d58b;border-radius:12px;background:linear-gradient(140deg,rgba(19,42,30,.97),rgba(39,69,49,.97));color:#fff8e4;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.34),0 0 22px rgba(236,203,119,.22);pointer-events:none;opacity:0;transform:translate(-50%,-10px) scale(.94)}
+.ludo-turn-toast[hidden]{display:none!important}
+.ludo-turn-toast.show{animation:ludoTurnPop .34s cubic-bezier(.2,.85,.25,1) forwards}
+.ludo-turn-toast strong{font:900 15px 'IBM Plex Mono',monospace;letter-spacing:.13em;color:#ffe29a}
+.ludo-turn-toast span{font:700 8px 'IBM Plex Mono',monospace;letter-spacing:.1em;color:#e1eadc}
+@keyframes ludoTurnPop{0%{opacity:0;transform:translate(-50%,-10px) scale(.94)}70%{opacity:1;transform:translate(-50%,3px) scale(1.025)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(max-width:560px){.ludo-turn-toast{top:102px;min-width:142px;padding:10px 14px}.ludo-turn-toast strong{font-size:12px}.ludo-turn-toast span{font-size:7px}}
+
 </style>
 </head>
 <body>
@@ -684,7 +699,7 @@ function renderRotatingFeaturedGames(){
 renderRotatingFeaturedGames();
 const modal=$('#gameModal'),content=$('#gameContent'),message=$('#gameMessage');
 let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null,chessDifficulty=null,gameDifficulty=null;
-let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0;
+let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0,ludoLastNotifiedTurn=null,ludoTurnToastTimer=null;
 let ludoPartyMode=false,ludoPartyIsHost=false,ludoPartyStarted=false,ludoPartyCode='',ludoPartySeat=0,ludoPartyPeer=null,ludoPartyGuestConn=null,ludoPartyConnections=new Map(),ludoPartyDifficulty='medium';
 let preferredRoomGame='';
 try{plays=Number(localStorage.getItem('himalArcadePlays')||0)}catch(e){}
@@ -864,6 +879,7 @@ const ludoHomes={
  blue:[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
 };
 function createLudoState(players,humanCount){
+ ludoLastNotifiedTurn=null;
  const humans=Number.isInteger(humanCount)?Math.max(1,Math.min(players.length,humanCount)):players.length;
  return {players:players.slice(),controllers:players.map((_,i)=>i<humans?'human':'bot'),tokens:players.map(()=>[-1,-1,-1,-1]),turn:0,dice:null,lastRoll:null,winner:null,turns:0,moving:false};
 }
@@ -1063,6 +1079,23 @@ function ludoDrawStar(ctx,x,y,r,color){
  ctx.closePath();ctx.fill();ctx.restore();
 }
 // Classic board geometry reference supplied by the user: Freepik Ludo vector via Bing.
+function ludoLocalPlayerIndex(){
+ if(ludoMode==='online')return roomSpectator?-1:roomPlayerIndex;
+ if(ludoMode==='friends')return ludoHumanSeat;
+ if(ludoMode==='bots')return 0;
+ return -1;
+}
+function ludoShowTurnToast(color){
+ const toast=$('#ludoTurnToast'),title=$('#ludoTurnToastTitle'),hint=$('#ludoTurnToastHint');
+ if(!toast)return;
+ if(title)title.textContent='YOUR TURN';
+ if(hint)hint.textContent='YOU ARE '+String(color||'').toUpperCase()+' · ROLL THE DICE';
+ toast.hidden=false;toast.classList.remove('show');void toast.offsetWidth;toast.classList.add('show');
+ if(ludoTurnToastTimer)clearTimeout(ludoTurnToastTimer);
+ ludoTurnToastTimer=setTimeout(()=>{
+  toast.classList.remove('show');toast.hidden=true;ludoTurnToastTimer=null;
+ },2400);
+}
 function ludoDrawBoard(){
  const canvas=$('#ludoBoard');if(!canvas||!ludoState)return;
  const ctx=canvas.getContext('2d');ludoHitTargets=[];
@@ -1079,6 +1112,19 @@ function ludoDrawBoard(){
   ctx.beginPath();ctx.arc(x+120,y+120,87,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.strokeStyle=meta.dark;ctx.lineWidth=3;ctx.stroke();
   ludoBases[z.c].forEach(cell=>{const cx=cell[0]*40+20,cy=cell[1]*40+20;ctx.beginPath();ctx.arc(cx,cy,19,0,Math.PI*2);ctx.fillStyle=meta.fill;ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.stroke();});
  });
+ const activeColor=ludoState.players[ludoState.turn],activeMeta=ludoColors[activeColor];
+ const quadrant=({red:{x:0,y:0},blue:{x:360,y:0},green:{x:0,y:360},yellow:{x:360,y:360}})[activeColor];
+ const localSeat=ludoLocalPlayerIndex(),activeController=ludoState.controllers?.[ludoState.turn]||'human';
+ const localTurn=activeController==='human'&&localSeat===ludoState.turn;
+ if(quadrant&&activeMeta){
+  const label=localTurn?'YOUR TURN':activeController==='bot'?'BOT TURN':'PLAYER TURN';
+  ctx.save();ctx.shadowColor=activeMeta.fill;ctx.shadowBlur=13;ctx.strokeStyle=activeMeta.fill;ctx.lineWidth=5;ctx.strokeRect(quadrant.x+5,quadrant.y+5,230,230);ctx.shadowBlur=0;
+  const badgeWidth=label==='YOUR TURN'?104:100;
+  ctx.beginPath();ctx.roundRect(quadrant.x+120-badgeWidth/2,quadrant.y+7,badgeWidth,23,11);ctx.fillStyle='#17251e';ctx.fill();
+  ctx.strokeStyle=activeMeta.light;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#fff7dc';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,quadrant.x+120,quadrant.y+18.5);
+  ctx.restore();
+ }
  // Raised outer track with highlighted safe spaces.
  ludoTrack.forEach((cell,index)=>{
   const x=cell[0]*40,y=cell[1]*40;
@@ -1138,25 +1184,35 @@ function ludoRenderBoard(){
  if(!ludoState)return;
  ludoDrawBoard();
  const current=ludoState.players[ludoState.turn],meta=ludoColors[current],controller=ludoState.controllers?.[ludoState.turn]||'human';
+ const localSeat=ludoLocalPlayerIndex(),isLocalTurn=controller==='human'&&localSeat===ludoState.turn;
  const turn=$('#ludoTurn'),dice=$('#ludoDice'),roll=$('#ludoRoll'),state=$('#ludoStateText'),pills=$('#ludoPlayers');
- if(turn)turn.textContent=meta.name+' · '+(controller==='bot'?'BOT TURN':ludoMode==='online'?(ludoState.turn===roomPlayerIndex?'YOUR TURN':'PLAYER '+(ludoState.turn+1)+' TURN'):ludoMode==='friends'?(ludoState.turn===0?'HOST TURN':'PLAYER '+(ludoState.turn+1)+' TURN'):'PLAYER '+(ludoState.turn+1)+' TURN');
+ if(turn){
+  turn.textContent=meta.name+' · '+(isLocalTurn?'YOUR TURN':controller==='bot'?'BOT TURN':'PLAYER TURN');
+  turn.classList.toggle('is-local-turn',isLocalTurn);turn.classList.toggle('is-bot-turn',controller==='bot');
+ }
+ if(ludoLastNotifiedTurn!==ludoState.turn){
+  ludoLastNotifiedTurn=ludoState.turn;
+  if(isLocalTurn&&!ludoState.winner)ludoShowTurnToast(current);
+ }
  if(dice)dice.textContent=ludoState.dice===null?(ludoState.lastRoll===null?'READY':'LAST ROLL · '+ludoState.lastRoll):'ROLLED '+ludoState.dice;
  const dieCube=$('#ludoDieCube');if(dieCube&&!ludoRolling&&ludoState.dice===null&&ludoState.lastRoll!==null){dieCube.className='ludo-die-cube show-'+ludoState.lastRoll;dieCube.setAttribute('aria-label','Three-dimensional die showing '+ludoState.lastRoll);}
  if(roll){roll.disabled=!ludoCanAct()||ludoState.dice!==null||!!ludoState.winner||ludoRolling;roll.textContent=ludoRolling?'ROLLING…':ludoState.dice===null?'ROLL DICE':'ROLLED '+ludoState.dice;}
  const legal=ludoLegalTokens();
  if(state){
   if(ludoState.winner)state.textContent=meta.name+' WINS — ALL FOUR TOKENS HOME';
-  else if(!ludoCanAct())state.textContent=controller==='bot'?'BOT '+meta.name+' IS PLAYING':ludoMode==='friends'?'WAITING FOR '+meta.name+' PLAYER':'WAITING FOR OPPONENT';
-  else if(ludoState.dice===null)state.textContent='Roll the dice to begin your turn.';
-  else state.textContent=legal.length?'Choose one of the highlighted tokens.':'No legal move.';
+  else if(isLocalTurn)state.textContent=ludoMoving?'YOUR TURN · PIECE MOVING':ludoRolling?'YOUR TURN · DICE ROLLING':ludoState.dice===null?'YOUR TURN · ROLL THE DICE':legal.length?'YOUR TURN · MOVE A HIGHLIGHTED TOKEN':'YOUR TURN · NO LEGAL MOVE';
+  else if(controller==='bot')state.textContent='BOT '+meta.name+' IS PLAYING';
+  else state.textContent='WAITING FOR '+meta.name+' PLAYER';
  }
  if(pills)pills.innerHTML=ludoState.players.map((color,i)=>{
-  const complete=ludoState.tokens[i].filter(p=>p===58).length,owner=ludoState.controllers?.[i]==='bot'?'BOT':'PLAYER';
-  return '<span class="ludo-player-pill '+(ludoState.turn===i?'active':'')+'" style="--player-color:'+ludoColors[color].fill+';--player-light:'+ludoColors[color].light+'">'+ludoColors[color].name+' · '+owner+' · '+complete+'/4</span>';
+  const complete=ludoState.tokens[i].filter(p=>p===58).length,owner=ludoState.controllers?.[i]==='bot'?'BOT':i===localSeat?'YOU':'PLAYER';
+  const classes=['ludo-player-pill'];if(ludoState.turn===i)classes.push('active');if(i===localSeat&&owner==='YOU')classes.push('is-you');if(i===localSeat&&isLocalTurn&&ludoState.turn===i)classes.push('is-local-turn');
+  const turnLabel=ludoState.turn===i?(owner==='YOU'?' · YOUR TURN':owner==='BOT'?' · BOT TURN':' · TURN'):'';
+  return '<span class="'+classes.join(' ')+'" style="--player-color:'+ludoColors[color].fill+';--player-light:'+ludoColors[color].light+'">'+ludoColors[color].name+' · '+owner+' · '+complete+'/4'+turnLabel+'</span>';
  }).join('');
  const complete=ludoState.tokens.reduce((n,row)=>n+row.filter(p=>p===58).length,0);
  $('#hudLabel').textContent='TOKENS HOME';$('#hudScore').textContent=complete+'/16';$('#hudBest').textContent=String(bestFor('ludo'));
- setStatus(ludoState.winner?'MATCH COMPLETE':ludoCanAct()?'YOUR TURN':controller==='bot'?'BOT TURN':'THEIR TURN');
+ setStatus(ludoState.winner?'MATCH COMPLETE':isLocalTurn?'YOUR TURN':controller==='bot'?'BOT TURN':meta.name+' PLAYER TURN');
 }
 function ludoBoardClick(event){
  if(!ludoState||!ludoCanAct()||ludoState.dice===null||ludoState.winner)return;
@@ -1210,8 +1266,9 @@ function ludoOpenFriendsSection(){
  try{history.replaceState(history.state,'','#friendPlay')}catch(e){}
 }
 function ludoShowBoard(){
+ ludoLastNotifiedTurn=null;if(ludoTurnToastTimer){clearTimeout(ludoTurnToastTimer);ludoTurnToastTimer=null;}
  const isParty=ludoMode==='friends'||ludoMode==='online';
- content.innerHTML='<div class="ludo-wrap"><div class="ludo-topbar"><div class="ludo-turn-copy"><span class="ludo-overline">CURRENT TURN</span><strong id="ludoTurn">RED PLAYER</strong></div><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-5" aria-label="Three-dimensional die showing five"><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><div class="ludo-roll-panel"><span class="ludo-overline">ROLL THE DICE</span><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL</button></div></div><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas><div id="ludoPlayers" class="ludo-player-pills"></div><div id="ludoStateText" class="ludo-state-text">Roll the dice to begin your turn.</div><div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div></div>';
+ content.innerHTML='<div class="ludo-wrap"><div class="ludo-topbar"><div class="ludo-turn-copy"><span class="ludo-overline">CURRENT TURN</span><strong id="ludoTurn" aria-live="polite">RED PLAYER</strong></div><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-5" aria-label="Three-dimensional die showing five"><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><div class="ludo-roll-panel"><span class="ludo-overline">ROLL THE DICE</span><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL</button></div></div><div id="ludoTurnToast" class="ludo-turn-toast" role="status" aria-live="polite" hidden><strong id="ludoTurnToastTitle">YOUR TURN</strong><span id="ludoTurnToastHint">YOU ARE RED · ROLL THE DICE</span></div><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas><div id="ludoPlayers" class="ludo-player-pills"></div><div id="ludoStateText" class="ludo-state-text">Roll the dice to begin your turn.</div><div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div></div>';
  $('#ludoRoll').addEventListener('click',ludoRequestRoll);
  $('#ludoChangeMode').hidden=isParty;$('#ludoChangeDifficulty').hidden=isParty;
  $('#ludoChangeDifficulty').addEventListener('click',()=>{ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;gameDifficulty=null;renderDifficultyPicker('ludo')});
