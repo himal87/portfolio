@@ -602,6 +602,36 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  .ludo-dice-panel #ludoDice{font-size:9px}
  .ludo-dice-panel .ludo-overline{font-size:6px}
 }
+</style><style id="ludo-dice-sidebar-layout">
+/* Ludo's 3D die belongs in the dedicated right-hand game panel, above Restart. */
+#gameModal .game-window-body:has(#ludoBoard){grid-template-columns:minmax(0,1fr) 170px!important;gap:10px!important}
+#gameModal #gameContent:has(#ludoBoard){display:block!important;width:100%!important;height:min(80vh,820px)!important;min-height:0!important;padding:8px!important;overflow:hidden!important}
+#gameModal .ludo-board-stage{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important}
+#gameModal #ludoBoard{display:block!important;width:min(100%,min(78vh,760px))!important;height:auto!important;max-width:760px!important;max-height:78vh!important;object-fit:contain!important;margin:auto!important}
+#gameModal #ludoDicePanel{display:flex!important;order:-1!important;position:relative!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:190px!important;box-sizing:border-box!important;margin:0 0 2px!important;padding:14px 8px!important;border:1px solid #c9c3b5!important;border-radius:5px!important;background:#e8e4d9!important;color:#26392f!important;box-shadow:0 4px 12px rgba(0,0,0,.13)!important;text-align:center!important}
+#gameModal #ludoDicePanel .ludo-overline{font:700 8px "IBM Plex Mono",monospace!important;color:#596257!important;letter-spacing:.1em!important}
+#gameModal #ludoDicePanel .ludo-dice-scene{display:grid!important;place-items:center!important;width:100px!important;height:100px!important;transform:none!important;margin:0!important;overflow:visible!important}
+#gameModal #ludoDicePanel .ludo-die-cube{width:74px!important;height:74px!important}
+#gameModal #ludoDicePanel #ludoDice{display:block!important;min-height:16px!important;font:800 11px "IBM Plex Mono",monospace!important;color:#26392f!important;letter-spacing:.06em!important}
+#gameModal #ludoDicePanel #ludoRoll{display:block!important;width:100%!important;min-height:38px!important;margin:0!important;padding:8px 4px!important;border:1px solid #866c35!important;border-radius:4px!important;background:#e3c36f!important;color:#202a21!important;font:800 9px "IBM Plex Mono",monospace!important;letter-spacing:.08em!important}
+#gameModal #snakeControls.ludo-side-actions{display:flex!important;order:2!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
+#gameModal #snakeControls.ludo-side-actions .ludo-local-controls{display:flex!important;flex-direction:column!important;gap:6px!important;width:100%!important}
+#gameModal #snakeControls.ludo-side-actions .small-control{display:block!important;width:100%!important;min-height:32px!important;margin:0!important;padding:7px 4px!important;font-size:8px!important}
+#gameModal #snakeControls.ludo-side-actions .small-control[hidden]{display:none!important}
+#gameModal #ludoTurn,#gameModal #ludoPlayers,#gameModal #ludoStateText,#gameModal #ludoTurnToast{display:none!important}
+@media(max-width:760px){
+ #gameModal .game-window-body:has(#ludoBoard){grid-template-columns:minmax(0,1fr)!important}
+ #gameModal #gameContent:has(#ludoBoard){height:auto!important;min-height:0!important;overflow:visible!important}
+ #gameModal .ludo-board-stage{height:auto!important}
+ #gameModal #ludoBoard{width:min(100%,calc(100vw - 42px),calc(100vh - 240px))!important;max-height:calc(100vh - 240px)!important}
+ #gameModal #ludoDicePanel{min-height:0!important;display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:auto auto!important;justify-items:center!important;gap:6px 12px!important;padding:8px!important}
+ #gameModal #ludoDicePanel .ludo-overline{grid-column:1/-1!important}
+ #gameModal #ludoDicePanel .ludo-dice-scene{grid-row:2/4!important;width:76px!important;height:76px!important}
+ #gameModal #ludoDicePanel #ludoDice{grid-column:2!important;grid-row:2!important}
+ #gameModal #ludoDicePanel #ludoRoll{grid-column:2!important;grid-row:3!important}
+ #gameModal #snakeControls.ludo-side-actions .ludo-local-controls{flex-direction:row!important}
+ #gameModal #snakeControls.ludo-side-actions .small-control{flex:1!important}
+}
 </style></head>
 <body>
 <header class="site-header"><div class="header-inner">
@@ -960,7 +990,7 @@ function openGame(id,keepChessMode){
  if(id!=='chess'&&!keepChessMode)gameDifficulty=null;
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
  activeGame=id;const info=gameInfo[id];
- $('#snakeControls').hidden=true;$('#snakeControls').className='snake-controls';
+ $('#snakeControls').hidden=true;$('#snakeControls').className='snake-controls';const staleLudoDice=$('#ludoDicePanel');if(staleLudoDice)staleLudoDice.remove();
  content.removeAttribute('style');
  const onlineRoomGame=roomIsConnected()&&onlineGame===id;
  $('#modalIcon').textContent=info.icon;$('#modalTitle').textContent=info.title;$('#modalSub').textContent=onlineRoomGame?'ONLINE GAMES / MULTIPLAYER ONLINE':'ONLINE GAMES / '+info.sub+(id!=='chess'&&gameDifficulty?' / '+gameDifficulty.toUpperCase():'');
@@ -1401,33 +1431,19 @@ function ludoDrawBoard(){
 function ludoRenderBoard(){
  if(!ludoState)return;
  ludoDrawBoard();
- const current=ludoState.players[ludoState.turn],meta=ludoColors[current],controller=ludoState.controllers?.[ludoState.turn]||'human';
- const localSeat=ludoLocalPlayerIndex(),isLocalTurn=controller==='human'&&localSeat===ludoState.turn;
- const turn=$('#ludoTurn'),dice=$('#ludoDice'),roll=$('#ludoRoll'),state=$('#ludoStateText'),pills=$('#ludoPlayers');
- if(turn){
-  turn.textContent=meta.name+' · '+(isLocalTurn?'YOUR TURN':controller==='bot'?'BOT TURN':'PLAYER TURN');
-  turn.classList.toggle('is-local-turn',isLocalTurn);turn.classList.toggle('is-bot-turn',controller==='bot');
+ const dice=$('#ludoDice'),roll=$('#ludoRoll');
+ const dieCube=$('#ludoDieCube'),dieNumber=$('#ludoDieNumber');
+ if(dieCube&&!ludoRolling){
+  const face=ludoState.dice!==null?ludoState.dice:(ludoState.lastRoll===null?1:ludoState.lastRoll);
+  if(ludoState.dice===null)dieCube.className='ludo-die-cube show-'+face;
+  if(dieNumber)dieNumber.textContent=String(face);
+  dieCube.setAttribute('aria-label',ludoState.lastRoll===null?'Three-dimensional die ready to roll':'Three-dimensional die showing '+face);
  }
- if(ludoLastNotifiedTurn!==ludoState.turn){
-  ludoLastNotifiedTurn=ludoState.turn;
-  if(isLocalTurn&&!ludoState.winner)ludoShowTurnToast(current);
+ if(dice)dice.textContent=ludoState.dice!==null?'RESULT '+ludoState.dice:(ludoState.lastRoll===null?'READY':'LAST ROLL '+ludoState.lastRoll);
+ if(roll){
+  roll.disabled=!ludoCanAct()||ludoState.dice!==null||!!ludoState.winner||ludoRolling;
+  roll.textContent=ludoRolling?'ROLLING…':ludoState.dice===null?'ROLL DICE':'ROLLED '+ludoState.dice;
  }
- if(dice)dice.textContent='';
- const dieCube=$('#ludoDieCube'),dieNumber=$('#ludoDieNumber');if(dieCube&&!ludoRolling){const face=ludoState.dice!==null?ludoState.dice:(ludoState.lastRoll===null?1:ludoState.lastRoll);if(ludoState.dice===null)dieCube.className='ludo-die-cube show-'+face;if(dieNumber)dieNumber.textContent=String(face);dieCube.setAttribute('aria-label',ludoState.lastRoll===null?'Three-dimensional die ready to roll':'Three-dimensional die showing '+face);}
- if(roll){roll.disabled=!ludoCanAct()||ludoState.dice!==null||!!ludoState.winner||ludoRolling;roll.textContent=ludoRolling?'ROLLING…':ludoState.dice===null?'ROLL DICE':'ROLLED '+ludoState.dice;}
- const legal=ludoLegalTokens();
- if(state){
-  if(ludoState.winner)state.textContent=meta.name+' WINS — ALL FOUR TOKENS HOME';
-  else if(isLocalTurn)state.textContent=ludoMoving?'YOUR TURN · PIECE MOVING':ludoRolling?'YOUR TURN · DICE ROLLING':ludoState.dice===null?'YOUR TURN · ROLL THE DICE':legal.length?'YOUR TURN · MOVE A HIGHLIGHTED TOKEN':'YOUR TURN · NO LEGAL MOVE';
-  else if(controller==='bot')state.textContent='BOT '+meta.name+' IS PLAYING';
-  else state.textContent='WAITING FOR '+meta.name+' PLAYER';
- }
- if(pills)pills.innerHTML=ludoState.players.map((color,i)=>{
-  const complete=ludoState.tokens[i].filter(p=>p===58).length,owner=ludoState.controllers?.[i]==='bot'?'BOT':i===localSeat?'YOU':'PLAYER';
-  const classes=['ludo-player-pill'];if(ludoState.turn===i)classes.push('active');if(i===localSeat&&owner==='YOU')classes.push('is-you');if(i===localSeat&&isLocalTurn&&ludoState.turn===i)classes.push('is-local-turn');
-  const turnLabel=ludoState.turn===i?(owner==='YOU'?' · YOUR TURN':owner==='BOT'?' · BOT TURN':' · TURN'):'';
-  return '<span class="'+classes.join(' ')+'" style="--player-color:'+ludoColors[color].fill+';--player-light:'+ludoColors[color].light+'">'+ludoColors[color].name+' · '+owner+' · '+complete+'/4'+turnLabel+'</span>';
- }).join('');
  const complete=ludoState.tokens.reduce((n,row)=>n+row.filter(p=>p===58).length,0);
  $('#hudLabel').textContent='TOKENS HOME';$('#hudScore').textContent=complete+'/16';$('#hudBest').textContent=String(bestFor('ludo'));
  setStatus(ludoState.winner?'MATCH COMPLETE':'IN PROGRESS');
@@ -1487,7 +1503,14 @@ function ludoOpenFriendsSection(){
 function ludoShowBoard(){
  ludoLastNotifiedTurn=null;if(ludoTurnToastTimer){clearTimeout(ludoTurnToastTimer);ludoTurnToastTimer=null;}
  const isParty=ludoMode==='friends'||ludoMode==='online';
- content.innerHTML='<div class="ludo-wrap"><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas><section class="ludo-dice-panel" aria-label="Dice controls"><span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-1" aria-label="Three-dimensional die ready to roll"><span id="ludoDieNumber" class="ludo-die-number" aria-hidden="true">1</span><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button></section></div>';
+ content.innerHTML='<div class="ludo-board-stage"><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas></div>';
+ const help=$('#gameModal .game-help');
+ const oldPanel=$('#ludoDicePanel');if(oldPanel)oldPanel.remove();
+ const dicePanel=document.createElement('section');
+ dicePanel.id='ludoDicePanel';dicePanel.className='ludo-dice-panel';
+ dicePanel.setAttribute('aria-label','Ludo dice controls');
+ dicePanel.innerHTML='<span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-1" aria-label="Three-dimensional die ready to roll"><span id="ludoDieNumber" class="ludo-die-number" aria-hidden="true">1</span><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button>';
+ help.insertBefore(dicePanel,$('#restartGame'));
  const side=$('#snakeControls');
  side.hidden=false;side.className='snake-controls ludo-side-actions';
  side.innerHTML='<div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div>';
