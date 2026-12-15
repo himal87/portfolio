@@ -578,7 +578,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .ludo-dice-panel .ludo-dice-scene{width:112px;height:112px;transform:scale(.88);margin:-2px 0}
 .ludo-dice-panel #ludoDice{font:800 12px "IBM Plex Mono",monospace;letter-spacing:.08em;min-height:16px}
 .ludo-dice-panel .ludo-roll-button{width:100%;min-height:40px;padding:9px 5px;font-size:9px}
-#snakeControls.ludo-side-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:0!important;border:0!important;background:transparent!important}
+#snakeControls.ludo-side-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:0!important;border:0!important;background:transparent!importantmargin-top:0!important;}
 .ludo-side-actions .ludo-local-controls{display:flex;flex-direction:column;gap:6px;width:100%}
 .ludo-side-actions .ludo-local-controls .small-control{width:100%;min-height:34px;font-size:8px;padding:7px 4px;border-radius:4px}
 .ludo-side-actions .ludo-local-controls .small-control[hidden]{display:none!important}
@@ -960,7 +960,7 @@ function openGame(id,keepChessMode){
  if(id!=='chess'&&!keepChessMode)gameDifficulty=null;
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
  activeGame=id;const info=gameInfo[id];
- $('#snakeControls').hidden=true;
+ $('#snakeControls').hidden=true;$('#snakeControls').className='snake-controls';
  content.removeAttribute('style');
  const onlineRoomGame=roomIsConnected()&&onlineGame===id;
  $('#modalIcon').textContent=info.icon;$('#modalTitle').textContent=info.title;$('#modalSub').textContent=onlineRoomGame?'ONLINE GAMES / MULTIPLAYER ONLINE':'ONLINE GAMES / '+info.sub+(id!=='chess'&&gameDifficulty?' / '+gameDifficulty.toUpperCase():'');
@@ -1489,7 +1489,7 @@ function ludoShowBoard(){
  const isParty=ludoMode==='friends'||ludoMode==='online';
  content.innerHTML='<div class="ludo-wrap"><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas><section class="ludo-dice-panel" aria-label="Dice controls"><span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-1" aria-label="Three-dimensional die ready to roll"><span id="ludoDieNumber" class="ludo-die-number" aria-hidden="true">1</span><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button></section></div>';
  const side=$('#snakeControls');
- side.hidden=false;side.className='ludo-side-actions';
+ side.hidden=false;side.className='snake-controls ludo-side-actions';
  side.innerHTML='<div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div>';
  $('#ludoRoll').addEventListener('click',ludoRequestRoll);
  $('#ludoChangeMode').hidden=isParty;$('#ludoChangeDifficulty').hidden=isParty;
