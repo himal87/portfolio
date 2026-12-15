@@ -144,8 +144,8 @@ async function syncProviderAvailability(){
   notice.textContent=unavailable.join(' ');
   notice.className='notice'+(unavailable.length?' warning show':'');
  }catch(error){
-  notice.textContent='Email and password sign-in is available.';
-  notice.className='notice show';
+  notice.textContent='';
+  notice.className='notice';
  }
 }
 async function loadGames(){
@@ -188,7 +188,7 @@ async function deleteGame(game,button){
 }
 function showLibrary(user){
  currentUser=user;$('#authLayout').style.display='none';$('#libraryPanel').style.display='block';
- $('#userIdentity').textContent=user.email||user.phone||'Signed-in account';
+ $('#userIdentity').textContent=user.email||'Signed-in account';
  $('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#fileLabel').textContent='Choose an HTML file';
  message(uploadStatus,'');loadGames();
 }
