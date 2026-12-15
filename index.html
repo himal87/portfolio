@@ -567,6 +567,41 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  .ludo-side-controls .ludo-local-controls{flex-direction:row}
  .ludo-side-controls .ludo-local-controls .small-control{flex:1}
 }
+
+/* Ludo: keep only the die beside the board; game options stay below Restart Game. */
+.game-window-body:has(.ludo-wrap){grid-template-columns:minmax(0,1fr) 138px!important;gap:9px!important}
+.game-content:has(.ludo-wrap){height:min(80vh,820px)!important;min-height:0!important;padding:8px!important;overflow:hidden!important}
+.ludo-wrap{width:100%;height:100%;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(112px,14vw,150px);align-items:center;justify-content:center;gap:12px}
+.ludo-board-canvas{width:min(100%,600px,calc(100vh - 165px))!important;height:auto!important;max-width:600px!important;max-height:calc(100vh - 165px)!important;justify-self:center;flex:none!important}
+.ludo-dice-panel{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px 9px;border:1px solid #c9c3b5;border-radius:6px;background:#e8e4d9;color:#26392f;box-shadow:0 4px 14px rgba(0,0,0,.13);text-align:center}
+.ludo-dice-panel .ludo-overline{font-size:8px;color:#596257;letter-spacing:.1em}
+.ludo-dice-panel .ludo-dice-scene{width:112px;height:112px;transform:scale(.88);margin:-2px 0}
+.ludo-dice-panel #ludoDice{font:800 12px "IBM Plex Mono",monospace;letter-spacing:.08em;min-height:16px}
+.ludo-dice-panel .ludo-roll-button{width:100%;min-height:40px;padding:9px 5px;font-size:9px}
+#snakeControls.ludo-side-actions{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;padding:0!important;border:0!important;background:transparent!important}
+.ludo-side-actions .ludo-local-controls{display:flex;flex-direction:column;gap:6px;width:100%}
+.ludo-side-actions .ludo-local-controls .small-control{width:100%;min-height:34px;font-size:8px;padding:7px 4px;border-radius:4px}
+.ludo-side-actions .ludo-local-controls .small-control[hidden]{display:none!important}
+.ludo-turn-toast{display:none!important}
+@media(max-width:760px){
+ .game-window-body:has(.ludo-wrap){grid-template-columns:minmax(0,1fr)!important}
+ .game-content:has(.ludo-wrap){height:auto!important;min-height:0!important;overflow:visible!important}
+ .ludo-wrap{height:auto;grid-template-columns:minmax(0,1fr) clamp(100px,20vw,132px);gap:8px}
+ .ludo-board-canvas{width:min(100%,calc(100vh - 190px))!important;max-height:calc(100vh - 190px)!important}
+ .ludo-dice-panel{gap:8px;padding:10px 6px}
+ .ludo-dice-panel .ludo-dice-scene{width:92px;height:92px;transform:scale(.76);margin:-8px 0}
+ #snakeControls.ludo-side-actions{display:flex!important}
+ .ludo-side-actions .ludo-local-controls{flex-direction:row}
+ .ludo-side-actions .ludo-local-controls .small-control{flex:1}
+}
+@media(max-width:440px){
+ .ludo-wrap{grid-template-columns:minmax(0,1fr) 92px;gap:6px}
+ .ludo-dice-panel{padding:8px 4px;gap:7px}
+ .ludo-dice-panel .ludo-dice-scene{width:78px;height:78px;transform:scale(.66);margin:-10px 0}
+ .ludo-dice-panel .ludo-roll-button{font-size:7px;padding:7px 2px}
+ .ludo-dice-panel #ludoDice{font-size:9px}
+ .ludo-dice-panel .ludo-overline{font-size:6px}
+}
 </style></head>
 <body>
 <header class="site-header"><div class="header-inner">
@@ -1395,7 +1430,7 @@ function ludoRenderBoard(){
  }).join('');
  const complete=ludoState.tokens.reduce((n,row)=>n+row.filter(p=>p===58).length,0);
  $('#hudLabel').textContent='TOKENS HOME';$('#hudScore').textContent=complete+'/16';$('#hudBest').textContent=String(bestFor('ludo'));
- setStatus(ludoState.winner?'MATCH COMPLETE':isLocalTurn?'YOUR TURN':controller==='bot'?'BOT TURN':meta.name+' PLAYER TURN');
+ setStatus(ludoState.winner?'MATCH COMPLETE':'IN PROGRESS');
 }
 function ludoBoardClick(event){
  if(!ludoState||!ludoCanAct()||ludoState.dice===null||ludoState.winner)return;
@@ -1452,10 +1487,10 @@ function ludoOpenFriendsSection(){
 function ludoShowBoard(){
  ludoLastNotifiedTurn=null;if(ludoTurnToastTimer){clearTimeout(ludoTurnToastTimer);ludoTurnToastTimer=null;}
  const isParty=ludoMode==='friends'||ludoMode==='online';
- content.innerHTML='<div class="ludo-wrap"><div id="ludoTurnToast" class="ludo-turn-toast" role="status" aria-live="polite" hidden><strong id="ludoTurnToastTitle">YOUR TURN</strong><span id="ludoTurnToastHint">YOU ARE RED · ROLL THE DICE</span></div><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas></div>';
+ content.innerHTML='<div class="ludo-wrap"><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas><section class="ludo-dice-panel" aria-label="Dice controls"><span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-1" aria-label="Three-dimensional die ready to roll"><span id="ludoDieNumber" class="ludo-die-number" aria-hidden="true">1</span><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button></section></div>';
  const side=$('#snakeControls');
- side.hidden=false;side.className='ludo-side-controls';
- side.innerHTML='<div class="ludo-side-turn"><span class="ludo-overline">CURRENT TURN</span><strong id="ludoTurn" aria-live="polite">RED PLAYER</strong></div><div class="ludo-side-dice"><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-1" aria-label="Three-dimensional die ready to roll"><span id="ludoDieNumber" class="ludo-die-number" aria-hidden="true">1</span><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><span class="ludo-overline">ROLL THE DICE</span><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL</button></div><div id="ludoPlayers" class="ludo-player-pills"></div><div id="ludoStateText" class="ludo-state-text">Roll the dice to begin your turn.</div><div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div>';
+ side.hidden=false;side.className='ludo-side-actions';
+ side.innerHTML='<div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div>';
  $('#ludoRoll').addEventListener('click',ludoRequestRoll);
  $('#ludoChangeMode').hidden=isParty;$('#ludoChangeDifficulty').hidden=isParty;
  $('#ludoChangeDifficulty').addEventListener('click',()=>{ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;gameDifficulty=null;renderDifficultyPicker('ludo')});
