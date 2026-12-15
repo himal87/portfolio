@@ -127,6 +127,26 @@ Deno.serve(async (req: Request) => {
       return response({ ok: false, message: "Please provide your full name, country, a valid email address, and confirm the consent box. Mobile number is optional." }, 400, origin);
     }
 
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const secretMap = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    const secretKey = secretMap.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !secretKey) {
+      console.error("Missing server-side Supabase credentials.");
+      return response({ ok: false, message: "The enquiry service is not configured. Please try again later." }, 503, origin);
+    }
+
+    const admin = createClient(supabaseUrl, secretKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("cf-connecting-ip") || "unknown";
+    const ipHash = await sha256(forwarded + "|himal-arcade-advertising");
+    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count, error: countError } = await admin.from("advertising_enquiries")
+      .select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
+    if (countError) {
+      console.error("Rate-limit lookup failed:", countError.message);
+      return response({ ok: false, message: "The enquiry service is temporarily unavailable. Please try again." }, 503, origin);
+    }
+    if ((count || 0) >= 5) return response({ ok: false, message: "Too many submissions from this connection. Please try again later." }, 429, origin);
+
     const emailVerificationKey = Deno.env.get("EMAIL_VERIFICATION_API_KEY");
     if (!emailVerificationKey) {
       console.error("EMAIL_VERIFICATION_API_KEY is not configured.");
@@ -147,25 +167,6 @@ Deno.serve(async (req: Request) => {
       return response({ ok: false, message: "We could not confirm that this email mailbox exists. Please use another address or try again later." }, 422, origin);
     }
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const secretMap = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
-    const secretKey = secretMap.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!supabaseUrl || !secretKey) {
-      console.error("Missing server-side Supabase credentials.");
-      return response({ ok: false, message: "The enquiry service is not configured. Please try again later." }, 503, origin);
-    }
-
-    const admin = createClient(supabaseUrl, secretKey, { auth: { autoRefreshToken: false, persistSession: false } });
-    const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("cf-connecting-ip") || "unknown";
-    const ipHash = await sha256(forwarded + "|himal-arcade-advertising");
-    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count, error: countError } = await admin.from("advertising_enquiries")
-      .select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
-    if (countError) {
-      console.error("Rate-limit lookup failed:", countError.message);
-      return response({ ok: false, message: "The enquiry service is temporarily unavailable. Please try again." }, 503, origin);
-    }
-    if ((count || 0) >= 5) return response({ ok: false, message: "Too many submissions from this connection. Please try again later." }, 429, origin);
 
     const { data: saved, error: insertError } = await admin.from("advertising_enquiries")
       .insert({ name, country, phone: phone || null, email, consent: true, ip_hash: ipHash, email_status: "pending" })
