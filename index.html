@@ -1013,7 +1013,7 @@ function renderLudo(){
  if(!ludoMode){
   content.innerHTML='<div class="chess-mode-select"><div class="chess-mode-kicker">ONLINE GAMES / LUDO</div><h3>Choose how to play</h3><p>Use the selected difficulty against the computer, or play locally with two to four people.</p><div class="chess-mode-options"><button class="chess-mode-option" data-ludo-mode="cpu"><span class="mode-option-copy"><strong>ONE PLAYER VS COMPUTER</strong><span>Play Red against a computer-controlled Yellow.</span></span></button><button class="chess-mode-option" data-ludo-mode="pass2"><span class="mode-option-copy"><strong>PASS & PLAY · 2 PLAYERS</strong><span>Two people share one device.</span></span></button><button class="chess-mode-option" data-ludo-mode="pass3"><span class="mode-option-copy"><strong>PASS & PLAY · 3 PLAYERS</strong><span>Three colours take turns.</span></span></button><button class="chess-mode-option" data-ludo-mode="pass4"><span class="mode-option-copy"><strong>PASS & PLAY · 4 PLAYERS</strong><span>Use all four home corners.</span></span></button></div></div>';
   setStatus('CHOOSE MODE');setHelp(['EASY','MEDIUM','HARD','2–4 PLAYERS'],'Select a mode. In computer mode, the difficulty you chose controls how the opponent selects moves.');
-  $('[data-ludo-mode]',content).forEach(button=>button.addEventListener('click',()=>ludoStartLocal(button.dataset.ludoMode)));
+  $$('[data-ludo-mode]',content).forEach(button=>button.addEventListener('click',()=>ludoStartLocal(button.dataset.ludoMode)));
   cleanupGame=function(){ludoTimers.forEach(clearTimeout);ludoTimers=[];};
   return;
  }
