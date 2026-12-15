@@ -367,6 +367,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 @media(max-width:420px){.popular-game-grid,.friend-multiplayer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
+.section-nav-hidden{display:none!important}#friendPlay,#popular,#gameLibrary,#about,#community{scroll-margin-top:88px}
 </style>
 </head>
 <body>
@@ -386,7 +387,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
    <article class="feature-card feature-side" data-launch="2048"><div class="feature-copy"><div class="feature-label">PUZZLE / NUMBERS</div><h3>2048</h3><p>Four directions. One target. Plan a few moves ahead.</p><span class="play-link">TAKE A TURN ↗</span></div><div class="feature-graphic"><svg viewBox="0 0 150 130" aria-hidden="true"><g transform="translate(20 5)"><rect width="50" height="50" fill="#f2efe6"/><rect x="55" width="50" height="50" fill="#d7b978"/><rect y="55" width="50" height="50" fill="#d7b978"/><rect x="55" y="55" width="50" height="50" fill="#526c58"/><g fill="#403c32" font-family="monospace" font-size="18" text-anchor="middle"><text x="25" y="32">2</text><text x="80" y="32">4</text><text x="25" y="87">4</text></g><text x="80" y="87" fill="#fff" font-size="16" font-family="monospace" text-anchor="middle">8</text></g></svg></div></article>
   </div>
  </section>
-<section class="friend-room" id="friendPlay"><div class="section-head"><div><div class="section-kicker">Same game, different places</div><h2>Play with a friend</h2></div><div class="section-note">Two players · One match</div></div><div class="friend-room-grid"><div class="friend-room-pane"><div class="tiny-label">PLAYER ONE / HOST</div><h3>Make a room</h3><p>Generate a four-digit code and send it to your friend. Keep this page open while they join.</p><button class="room-action" id="createRoomBtn"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v8M15 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>GENERATE ROOM CODE ↗</button><div class="room-code" id="roomCodeWrap" hidden><strong id="roomCodeDisplay">----</strong><button id="copyRoomCode">COPY</button></div><div class="room-status" id="hostRoomStatus" aria-live="polite">Not connected</div></div><div class="friend-room-pane"><div class="tiny-label">PLAYER TWO / JOIN</div><h3>Enter a room</h3><p>Ask your friend for their four-digit code. Enter it here to join their match.</p><div class="room-join-row"><input class="room-input" id="joinRoomInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Four-digit room code"><button class="room-action" id="joinRoomBtn"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 11h6m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>JOIN ROOM ↗</button></div><div class="room-status" id="joinRoomStatus" aria-live="polite">Waiting for a room code</div></div></div><div class="friend-multiplayer">
+<section class="friend-room section-nav-hidden" id="friendPlay"><div class="section-head"><div><div class="section-kicker">Same game, different places</div><h2>Play with a friend</h2></div><div class="section-note">Two players · One match</div></div><div class="friend-room-grid"><div class="friend-room-pane"><div class="tiny-label">PLAYER ONE / HOST</div><h3>Make a room</h3><p>Generate a four-digit code and send it to your friend. Keep this page open while they join.</p><button class="room-action" id="createRoomBtn"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v8M15 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>GENERATE ROOM CODE ↗</button><div class="room-code" id="roomCodeWrap" hidden><strong id="roomCodeDisplay">----</strong><button id="copyRoomCode">COPY</button></div><div class="room-status" id="hostRoomStatus" aria-live="polite">Not connected</div></div><div class="friend-room-pane"><div class="tiny-label">PLAYER TWO / JOIN</div><h3>Enter a room</h3><p>Ask your friend for their four-digit code. Enter it here to join their match.</p><div class="room-join-row"><input class="room-input" id="joinRoomInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Four-digit room code"><button class="room-action" id="joinRoomBtn"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 11h6m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>JOIN ROOM ↗</button></div><div class="room-status" id="joinRoomStatus" aria-live="polite">Waiting for a room code</div></div></div><div class="friend-multiplayer">
  <div class="section-head friend-multiplayer-head">
   <div><div class="section-kicker">ONLINE TWO-PLAYER GAMES</div><h2>Games to play together</h2></div>
   <div class="section-note">Choose after your friend joins</div>
@@ -394,7 +395,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  <div class="friend-multiplayer-grid" id="friendMultiplayerGames"></div>
  <div class="friend-game-note" id="friendGameStatus" aria-live="polite">Create a room or join your friend's room above. Once both players are connected and the request is accepted, choose one of these games in the multiplayer game picker.</div>
 </div></section>
- <section class="popular-section" id="popular" aria-labelledby="popularTitle">
+ <section class="popular-section section-nav-hidden" id="popular" aria-labelledby="popularTitle">
   <div class="section-head"><div><div class="section-kicker">PLAYER FAVOURITES</div><h2 id="popularTitle">Popular games</h2></div><div class="section-note">The games everyone comes back to</div></div>
   <div class="popular-game-grid" id="popularGameGrid"></div>
  </section>
@@ -1941,18 +1942,22 @@ popularGrid.addEventListener('click',e=>{
  const card=e.target.closest('[data-popular-game]');
  if(card)openGame(card.dataset.popularGame);
 });
-$('[data-launch]').forEach(c=>c.addEventListener('click',()=>openGame(c.dataset.launch)));
+$$('[data-launch]').forEach(c=>c.addEventListener('click',()=>openGame(c.dataset.launch)));
 $('#exploreBtn').addEventListener('click',()=>$('#gameLibrary').scrollIntoView({behavior:'smooth'}));
-$('#randomNav').addEventListener('click',()=>{const choices=Object.keys(gameInfo);openGame(choices[Math.floor(Math.random()*choices.length)])});
+$('#randomNav').addEventListener('click',()=>{\n $('#friendPlay').classList.add('section-nav-hidden');$('#popular').classList.add('section-nav-hidden');\n $$('.site-nav .nav-link').forEach(link=>link.classList.remove('active'));\n const choices=Object.keys(gameInfo);openGame(choices[Math.floor(Math.random()*choices.length)]);$('#sidebar').classList.remove('open');\n});
 $$('[data-filter-nav]').forEach(b=>b.addEventListener('click',()=>{applyFilter(b.dataset.filterNav,'');$('#gameLibrary').scrollIntoView({behavior:'smooth'});$('#sidebar').classList.remove('open')}));
-$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
+$$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
  const target=b.dataset.nav;
- if(target==='games'){$('#gameLibrary').scrollIntoView({behavior:'smooth'});applyFilter('All','')}
+ // Friend and Popular are destination sections, not part of the default homepage.
+ $('#friendPlay').classList.toggle('section-nav-hidden',target!=='friend');
+ $('#popular').classList.toggle('section-nav-hidden',target!=='popular');
+ if(target==='games'){$('#gameLibrary').scrollIntoView({behavior:'smooth',block:'start'});applyFilter('All','')}
  else if(target==='home'){window.scrollTo({top:0,behavior:'smooth'});applyFilter('All','')}
- else if(target==='about')$('#about').scrollIntoView({behavior:'smooth'});
- else if(target==='friend')$('#friendPlay').scrollIntoView({behavior:'smooth'});
- else if(target==='popular')$('#popular').scrollIntoView({behavior:'smooth'});
- else if(target==='community')$('#community').scrollIntoView({behavior:'smooth'});
+ else if(target==='about')$('#about').scrollIntoView({behavior:'smooth',block:'start'});
+ else if(target==='friend')$('#friendPlay').scrollIntoView({behavior:'smooth',block:'start'});
+ else if(target==='popular')$('#popular').scrollIntoView({behavior:'smooth',block:'start'});
+ else if(target==='community')$('#community').scrollIntoView({behavior:'smooth',block:'start'});
+ $$('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link===b));
  $('#sidebar').classList.remove('open');
 }));
 
@@ -1999,7 +2004,7 @@ advertiseForm.addEventListener('submit',async e=>{
   advertiseSubmit.innerHTML='SEND ENQUIRY <span aria-hidden="true">↗</span>';
  }
 });
-$('[data-contact-placeholder]').forEach(link=>link.addEventListener('click',event=>event.preventDefault()));
+$$('[data-contact-placeholder]').forEach(link=>link.addEventListener('click',event=>event.preventDefault()));
 
 $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 $('#createRoomBtn').addEventListener('click',makeRoom);$('#acceptRoomRequest').addEventListener('click',acceptRoomRequest);$('#rejectRoomRequest').addEventListener('click',rejectRoomRequest);$('#joinRoomBtn').addEventListener('click',joinRoom);$('#joinRoomInput').addEventListener('input',e=>{e.target.value=e.target.value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4)});$('#joinRoomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('#copyRoomCode').addEventListener('click',async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);roomStatus('host','Room code copied. Send it to your friend.','good')}catch(e){roomStatus('host','Your code is '+roomCode+'. Select and copy it.','good')}});
