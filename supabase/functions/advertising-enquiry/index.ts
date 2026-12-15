@@ -19,6 +19,25 @@ function isValidEmail(value: string) {
       /^[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?$/i.test(label));
 }
 
+async function verifyMailbox(apiKey: string, email: string) {
+  const url = new URL("https://app.emailverify.io/api/v1/validate");
+  url.searchParams.set("key", apiKey);
+  url.searchParams.set("email", email);
+  const result = await fetch(url, {
+    method: "GET",
+    headers: { "Accept": "application/json" },
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await result.json().catch(() => ({}));
+  if (!result.ok) {
+    throw new Error("Email verification provider returned HTTP " + result.status);
+  }
+  const status = String(data.status || "").toLowerCase();
+  if (status === "valid") return { status: "valid" as const };
+  if (status === "invalid") return { status: "invalid" as const, reason: String(data.sub_status || "mailbox_not_valid") };
+  return { status: "unknown" as const, reason: String(data.sub_status || "mailbox_unconfirmed") };
+}
+
 function response(body: unknown, status: number, origin: string | null) {
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
@@ -106,6 +125,26 @@ Deno.serve(async (req: Request) => {
         (phone.length > 0 && (phone.length < 3 || phone.length > 32)) ||
         !isValidEmail(email) || body.consent !== true) {
       return response({ ok: false, message: "Please provide your full name, country, a valid email address, and confirm the consent box. Mobile number is optional." }, 400, origin);
+    }
+
+    const emailVerificationKey = Deno.env.get("EMAIL_VERIFICATION_API_KEY");
+    if (!emailVerificationKey) {
+      console.error("EMAIL_VERIFICATION_API_KEY is not configured.");
+      return response({ ok: false, message: "Email verification is temporarily unavailable. Please try again later." }, 503, origin);
+    }
+
+    let mailboxCheck: { status: "valid" | "invalid" | "unknown"; reason?: string };
+    try {
+      mailboxCheck = await verifyMailbox(emailVerificationKey, email);
+    } catch (verificationError) {
+      console.error("Email verification request failed:", verificationError instanceof Error ? verificationError.message : "Unknown provider error");
+      return response({ ok: false, message: "We could not check this email address right now. Please try again." }, 503, origin);
+    }
+    if (mailboxCheck.status === "invalid") {
+      return response({ ok: false, message: "This email address appears not to exist or cannot receive email. Please check it and try again." }, 422, origin);
+    }
+    if (mailboxCheck.status !== "valid") {
+      return response({ ok: false, message: "We could not confirm that this email mailbox exists. Please use another address or try again later." }, 422, origin);
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
