@@ -19,6 +19,25 @@ function isValidEmail(value: string) {
       /^[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?$/i.test(label));
 }
 
+async function getAvailableVerificationCredits(apiKey: string): Promise<number> {
+  const url = new URL("https://app.emailverify.io/api/v2/check-account-balance");
+  url.searchParams.set("key", apiKey);
+  const result = await fetch(url, {
+    method: "GET",
+    headers: { "Accept": "application/json" },
+    signal: AbortSignal.timeout(10000),
+  });
+  const data = await result.json().catch(() => ({}));
+  if (!result.ok || String(data.api_status || "").toLowerCase() !== "enabled") {
+    throw new Error("Email verification account balance could not be checked.");
+  }
+  const credits = Number(data.available_credits);
+  if (!Number.isFinite(credits) || credits < 0) {
+    throw new Error("Email verification account returned an invalid credit balance.");
+  }
+  return credits;
+}
+
 async function verifyMailbox(apiKey: string, email: string) {
   const url = new URL("https://app.emailverify.io/api/v1/validate");
   url.searchParams.set("key", apiKey);
@@ -28,7 +47,13 @@ async function verifyMailbox(apiKey: string, email: string) {
     headers: { "Accept": "application/json" },
     signal: AbortSignal.timeout(15000),
   });
-  const data = await result.json().catch(() => ({}));
+  const raw = await result.text();
+  let data: Record<string, unknown> = {};
+  try { data = JSON.parse(raw); } catch { /* Provider may return a plain-text quota error. */ }
+  const providerMessage = String(data.message || data.error || raw || "").toLowerCase();
+  if (providerMessage.includes("0 credits remaining") || providerMessage.includes("no credits remaining")) {
+    return { status: "credits_exhausted" as const };
+  }
   if (!result.ok) {
     throw new Error("Email verification provider returned HTTP " + result.status);
   }
@@ -153,18 +178,27 @@ Deno.serve(async (req: Request) => {
       return response({ ok: false, message: "Email verification is temporarily unavailable. Please try again later." }, 503, origin);
     }
 
-    let mailboxCheck: { status: "valid" | "invalid" | "unknown"; reason?: string };
+    let emailVerificationStatus: "verified" | "skipped_no_credits" = "verified";
     try {
-      mailboxCheck = await verifyMailbox(emailVerificationKey, email);
+      const availableCredits = await getAvailableVerificationCredits(emailVerificationKey);
+      if (availableCredits <= 0) {
+        emailVerificationStatus = "skipped_no_credits";
+        console.info("Email verification skipped because the provider account has no credits remaining.");
+      } else {
+        const mailboxCheck = await verifyMailbox(emailVerificationKey, email);
+        if (mailboxCheck.status === "credits_exhausted") {
+          // A credit may be consumed by another request between the balance check and this validation.
+          emailVerificationStatus = "skipped_no_credits";
+          console.info("Email verification skipped because the provider reported that credits are exhausted.");
+        } else if (mailboxCheck.status === "invalid") {
+          return response({ ok: false, message: "This email address appears not to exist or cannot receive email. Please check it and try again." }, 422, origin);
+        } else if (mailboxCheck.status !== "valid") {
+          return response({ ok: false, message: "We could not confirm that this email mailbox exists. Please use another address or try again later." }, 422, origin);
+        }
+      }
     } catch (verificationError) {
       console.error("Email verification request failed:", verificationError instanceof Error ? verificationError.message : "Unknown provider error");
-      return response({ ok: false, message: "We could not check this email address right now. Please try again." }, 503, origin);
-    }
-    if (mailboxCheck.status === "invalid") {
-      return response({ ok: false, message: "This email address appears not to exist or cannot receive email. Please check it and try again." }, 422, origin);
-    }
-    if (mailboxCheck.status !== "valid") {
-      return response({ ok: false, message: "We could not confirm that this email mailbox exists. Please use another address or try again later." }, 422, origin);
+      return response({ ok: false, message: "We could not check email verification or credit availability right now. Please try again." }, 503, origin);
     }
 
 
@@ -220,9 +254,14 @@ Deno.serve(async (req: Request) => {
 
     return response({
       ok: true, saved: true, emailSent: currentSent,
+      emailVerification: emailVerificationStatus,
       message: currentSent
-        ? "Your enquiry was saved and the email provider accepted the notification."
-        : "Your enquiry was saved, but the email provider did not accept the notification. It will remain stored for retry.",
+        ? (emailVerificationStatus === "verified"
+          ? "Your email address was verified and your enquiry notification was accepted."
+          : "The free email-verification credits are exhausted. Your enquiry was accepted without verification and the notification was sent.")
+        : (emailVerificationStatus === "verified"
+          ? "Your email address was verified, but the email provider did not accept the notification. Your enquiry remains stored for retry."
+          : "Your enquiry was accepted without email verification because the free credits are exhausted, but the notification was not accepted. Your enquiry remains stored for retry."),
     }, 202, origin);
   } catch (error) {
     console.error("Advertising enquiry request failed:", error instanceof Error ? error.message : "Unknown error");
