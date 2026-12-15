@@ -25,17 +25,17 @@ grant select, insert, delete on table public.user_games to authenticated;
 drop policy if exists "Users can read their own games" on public.user_games;
 create policy "Users can read their own games"
   on public.user_games for select to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can add their own games" on public.user_games;
 create policy "Users can add their own games"
   on public.user_games for insert to authenticated
-  with check (auth.uid() = user_id);
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can delete their own games" on public.user_games;
 create policy "Users can delete their own games"
   on public.user_games for delete to authenticated
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('user-games', 'user-games', false, 5242880, array['text/html', 'application/xhtml+xml'])
@@ -49,7 +49,7 @@ create policy "Users can upload games to their folder"
   on storage.objects for insert to authenticated
   with check (
     bucket_id = 'user-games'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
 drop policy if exists "Users can view games in their folder" on storage.objects;
@@ -57,7 +57,7 @@ create policy "Users can view games in their folder"
   on storage.objects for select to authenticated
   using (
     bucket_id = 'user-games'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
   );
 
 drop policy if exists "Users can delete games in their folder" on storage.objects;
@@ -65,5 +65,5 @@ create policy "Users can delete games in their folder"
   on storage.objects for delete to authenticated
   using (
     bucket_id = 'user-games'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
   );
