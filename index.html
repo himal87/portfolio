@@ -57,7 +57,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
    <article class="feature-card feature-side" data-launch="2048"><div class="feature-copy"><div class="feature-label">PUZZLE / NUMBERS</div><h3>2048</h3><p>Four directions. One target. Plan a few moves ahead.</p><span class="play-link">TAKE A TURN ↗</span></div><div class="feature-graphic"><svg viewBox="0 0 150 130" aria-hidden="true"><g transform="translate(20 5)"><rect width="50" height="50" fill="#f2efe6"/><rect x="55" width="50" height="50" fill="#d7b978"/><rect y="55" width="50" height="50" fill="#d7b978"/><rect x="55" y="55" width="50" height="50" fill="#526c58"/><g fill="#403c32" font-family="monospace" font-size="18" text-anchor="middle"><text x="25" y="32">2</text><text x="80" y="32">4</text><text x="25" y="87">4</text></g><text x="80" y="87" fill="#fff" font-size="16" font-family="monospace" text-anchor="middle">8</text></g></svg></div></article>
   </div>
  </section>
-<section class="friend-room" id="friendPlay"><div class="section-head"><div><div class="section-kicker">Same game, different places</div><h2>Play with a friend</h2></div><div class="section-note">Two players · One match</div></div><div class="friend-room-grid"><div class="friend-room-pane"><div class="tiny-label">PLAYER ONE / HOST</div><h3>Make a room</h3><p>Generate a four-digit code and send it to your friend. Keep this page open while they join.</p><button class="room-action" id="createRoomBtn">GENERATE ROOM CODE ↗</button><div class="room-code" id="roomCodeWrap" hidden><strong id="roomCodeDisplay">----</strong><button id="copyRoomCode">COPY</button></div><div class="room-status" id="hostRoomStatus" aria-live="polite">Not connected</div></div><div class="friend-room-pane"><div class="tiny-label">PLAYER TWO / JOIN</div><h3>Enter a room</h3><p>Ask your friend for their four-digit code. Enter it here to join their match.</p><div class="room-join-row"><input class="room-input" id="joinRoomInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Four-digit room code"><button class="room-action" id="joinRoomBtn">JOIN ROOM ↗</button></div><div class="room-status" id="joinRoomStatus" aria-live="polite">Waiting for a room code</div></div></div><div class="friend-game-note">ONLINE GAME AVAILABLE: TIC-TAC-TOE · CONNECTION IS PEER-TO-PEER</div></section>
+<section class="friend-room" id="friendPlay"><div class="section-head"><div><div class="section-kicker">Same game, different places</div><h2>Play with a friend</h2></div><div class="section-note">Two players · One match</div></div><div class="friend-room-grid"><div class="friend-room-pane"><div class="tiny-label">PLAYER ONE / HOST</div><h3>Make a room</h3><p>Generate a four-digit code and send it to your friend. Keep this page open while they join.</p><button class="room-action" id="createRoomBtn">GENERATE ROOM CODE ↗</button><div class="room-code" id="roomCodeWrap" hidden><strong id="roomCodeDisplay">----</strong><button id="copyRoomCode">COPY</button></div><div class="room-status" id="hostRoomStatus" aria-live="polite">Not connected</div></div><div class="friend-room-pane"><div class="tiny-label">PLAYER TWO / JOIN</div><h3>Enter a room</h3><p>Ask your friend for their four-digit code. Enter it here to join their match.</p><div class="room-join-row"><input class="room-input" id="joinRoomInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Four-digit room code"><button class="room-action" id="joinRoomBtn">JOIN ROOM ↗</button></div><div class="room-status" id="joinRoomStatus" aria-live="polite">Waiting for a room code</div></div></div><div class="friend-game-note">ONLINE GAME: TIC-TAC-TOE · TURN RELAY SUPPORTS DIFFERENT NETWORKS AND COUNTRIES</div></section>
  <section class="library" id="gameLibrary"><div class="section-head"><div><div class="section-kicker">The collection</div><h2>Choose your game</h2></div><div class="section-note"><span id="visibleCount">10</span> games in the room</div></div>
   <div class="library-tools"><div class="filter-row" id="filterRow"><button class="filter-btn active" data-filter="All">All games</button><button class="filter-btn" data-filter="Arcade">Arcade</button><button class="filter-btn" data-filter="Puzzle">Puzzle</button><button class="filter-btn" data-filter="Strategy">Strategy</button><button class="filter-btn" data-filter="Reflex">Reflex</button></div><label class="search-box"><span>⌕</span><input type="search" id="searchInput" placeholder="Search the collection…" aria-label="Search games"></label></div>
   <div class="game-grid" id="gameGrid">
@@ -336,6 +336,46 @@ function renderSimon(){
  $('#simonStart').addEventListener('click',()=>{seq.length=0;level=0;index=0;started=true;busy=true;$('#simonStart').textContent='SEQUENCE RUNNING';say('Repeat each sequence in order.');addLevel()});
  setStats(0,'LEVEL');cleanupGame=function(){timers.forEach(clearTimeout)};
 }
+/* Metered TURN credentials let browsers connect across different NATs and countries.
+   The credential API key is scoped to one TURN credential and is intended for browser use. */
+const METERED_APP_NAME = "YOUR_METERED_APP_NAME";
+const METERED_TURN_CREDENTIAL_API_KEY = "YOUR_METERED_TURN_CREDENTIAL_API_KEY";
+let cachedTurnIceServers=null;
+async function loadTurnIceServers(){
+ if(cachedTurnIceServers)return cachedTurnIceServers;
+ const appName=METERED_APP_NAME.trim();
+ const apiKey=METERED_TURN_CREDENTIAL_API_KEY.trim();
+ if(!appName||!apiKey||appName==="YOUR_METERED_APP_NAME"||apiKey==="YOUR_METERED_TURN_CREDENTIAL_API_KEY"){
+  throw new Error("Worldwide play needs a TURN relay. Add your Metered app name and TURN Credential API Key in index.html before creating a room.");
+ }
+ const cacheKey="himal_arcade_turn_ice_v1";
+ try{
+  const cached=sessionStorage.getItem(cacheKey);
+  if(cached){
+   const parsed=JSON.parse(cached);
+   if(parsed&&parsed.savedAt&&Date.now()-parsed.savedAt<20*60*60*1000&&Array.isArray(parsed.iceServers)&&parsed.iceServers.some(s=>(Array.isArray(s.urls)?s.urls:[s.urls]).some(u=>String(u).startsWith('turn:')||String(u).startsWith('turns:')))){
+    cachedTurnIceServers=parsed.iceServers;return cachedTurnIceServers;
+   }
+  }
+ }catch(e){}
+ const endpoint='https://'+appName+'.metered.live/api/v1/turn/credentials?apiKey='+encodeURIComponent(apiKey);
+ let response;
+ try{response=await fetch(endpoint,{method:'GET',cache:'no-store'})}
+ catch(err){throw new Error('Could not reach the global TURN service. Check the internet connection and Metered app name.')}
+ if(!response.ok){
+  if(response.status===401||response.status===400)throw new Error('The Metered TURN Credential API Key or app name is incorrect. Check the credential in your Metered dashboard.');
+  throw new Error('The TURN service returned HTTP '+response.status+'. Try again later.');
+ }
+ let servers;
+ try{servers=await response.json()}catch(e){throw new Error('The TURN service returned an unreadable response.')}
+ if(!Array.isArray(servers)||!servers.length||!servers.some(s=>(Array.isArray(s.urls)?s.urls:[s.urls]).some(u=>String(u).startsWith('turn:')||String(u).startsWith('turns:')))){
+  throw new Error('The TURN service did not return any relay servers. Check that the TURN credential is enabled.');
+ }
+ cachedTurnIceServers=servers;
+ try{sessionStorage.setItem(cacheKey,JSON.stringify({savedAt:Date.now(),iceServers:servers}))}catch(e){}
+ return servers;
+}
+
 /* Four-digit friend rooms with explicit host approval. */
 let roomPeer=null,roomConn=null,roomCode='',roomRole='',roomTimeout=null,pendingRoomConn=null;
 let onlineSymbol='',onlineBoard=Array(9).fill(''),onlineTurn='X',onlineOver=false;
@@ -392,21 +432,26 @@ function handleIncomingRoomConnection(conn){
  });
  conn.on('error',function(err){if(pendingRoomConn===conn){pendingRoomConn=null;hideRoomRequest()}roomStatus('host','Incoming connection failed: '+(err.message||'network error'),'bad')});
 }
-function makeRoom(){
+async function makeRoom(){
  if(!window.Peer){roomStatus('host','PeerJS could not load. Refresh and try again.','bad');return}
  destroyRoom();$('#createRoomBtn').disabled=true;$('#roomCodeWrap').hidden=true;
+ roomStatus('host','Loading worldwide relay routes…');
+ let iceServers;
+ try{iceServers=await loadTurnIceServers()}
+ catch(err){$('#createRoomBtn').disabled=false;roomStatus('host',err.message,'bad');return}
+ const peerOptions={debug:1,config:{iceServers:iceServers,iceTransportPolicy:'all',iceCandidatePoolSize:10}};
  roomStatus('host','Connecting to the room service…');
  let tries=0;
  function attempt(){
   if(tries++>=25){$('#createRoomBtn').disabled=false;roomStatus('host','Could not reserve a code. Check your connection and try again.','bad');return}
   const code=String(1000+Math.floor(Math.random()*9000));let peer;
-  try{peer=new Peer('himalarcade-'+code,{debug:1})}
+  try{peer=new Peer('himalarcade-'+code,peerOptions)}
   catch(err){$('#createRoomBtn').disabled=false;roomStatus('host','Could not start: '+err.message,'bad');return}
   roomPeer=peer;roomRole='host';roomCode=code;
   let opened=false;
   peer.on('open',function(){
    opened=true;$('#createRoomBtn').disabled=false;$('#roomCodeDisplay').textContent=code;$('#roomCodeWrap').hidden=false;
-   roomStatus('host','Room '+code+' is open. Keep this tab open while your friend joins.','good');
+   roomStatus('host','Room '+code+' is open. Your friend can join from another network or country.','good');
   });
   peer.on('connection',handleIncomingRoomConnection);
   peer.on('disconnected',function(){roomStatus('host','Room service disconnected. Existing matches may remain open, but new players cannot join.','bad')});
@@ -420,14 +465,18 @@ function makeRoom(){
  }
  attempt();
 }
-function joinRoom(){
+async function joinRoom(){
  const code=$('#joinRoomInput').value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4);
  $('#joinRoomInput').value=code;
  if(!/^[0-9]{4}$/.test(code)){roomStatus('join','Enter all four digits of your friend’s code.','bad');return}
  if(!window.Peer){roomStatus('join','PeerJS could not load. Refresh and try again.','bad');return}
- destroyRoom();$('#joinRoomBtn').disabled=true;roomStatus('join','Connecting to the room service…');
+ destroyRoom();$('#joinRoomBtn').disabled=true;roomStatus('join','Loading worldwide relay routes…');
+ let iceServers;
+ try{iceServers=await loadTurnIceServers()}
+ catch(err){$('#joinRoomBtn').disabled=false;roomStatus('join',err.message,'bad');return}
+ roomStatus('join','Connecting to the room service…');
  let peer;
- try{peer=new Peer({debug:1})}
+ try{peer=new Peer({debug:1,config:{iceServers:iceServers,iceTransportPolicy:'all',iceCandidatePoolSize:10}})}
  catch(err){$('#joinRoomBtn').disabled=false;roomStatus('join','Could not start: '+err.message,'bad');return}
  roomPeer=peer;roomRole='guest';roomCode=code;
  let channelOpen=false,requestAnswered=false;
@@ -465,7 +514,11 @@ function joinRoom(){
   conn.on('close',function(){
    if(!requestAnswered&&channelOpen){$('#joinRoomBtn').disabled=false;roomStatus('join','The host closed the request before accepting.','bad')}
   });
-  conn.on('error',function(err){$('#joinRoomBtn').disabled=false;roomStatus('join','Connection failed: '+(err.message||'check your network and code'),'bad')});
+  conn.on('error',function(err){
+   $('#joinRoomBtn').disabled=false;
+   const detail=err&&err.type?err.type+': ':'';
+   roomStatus('join','Connection failed — '+detail+(err.message||'check your network and TURN relay'),'bad');
+  });
  });
  peer.on('disconnected',function(){if(!channelOpen){$('#joinRoomBtn').disabled=false;roomStatus('join','Disconnected from the room service. Check your connection.','bad')}});
  peer.on('error',function(err){
@@ -475,7 +528,7 @@ function joinRoom(){
   roomStatus('join',msg,'bad');
  });
  roomTimeout=setTimeout(function(){
-  if(!channelOpen){$('#joinRoomBtn').disabled=false;roomStatus('join','Could not reach the room. Check the four-digit code and both internet connections.','bad')}
+  if(!channelOpen){$('#joinRoomBtn').disabled=false;roomStatus('join','Could not reach the room. Check the code and both internet connections.','bad')}
  },25000);
 }
 function acceptRoomRequest(){
