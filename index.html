@@ -687,7 +687,7 @@ function openGame(id,keepChessMode){
  renderers[id]();
   const reviewPanel=document.createElement('section');reviewPanel.className='game-reviews';reviewPanel.id='gameReviewPanel';content.appendChild(reviewPanel);renderGameReviews(id,reviewPanel);
   if(onlineRoomGame)mountRoomChatPanel();
- if(!onlineRoomGame&&id!=='chess'){
+ if(!onlineRoomGame&&id!=='chess'&&id!=='ludo'){
   const levelButton=document.createElement('button');levelButton.className='restart-btn';levelButton.textContent='CHANGE DIFFICULTY';
   levelButton.addEventListener('click',()=>{cancelAutoRestart();cleanupGame();cleanupGame=function(){};gameDifficulty=null;renderDifficultyPicker(id)});
   content.appendChild(levelButton);
@@ -772,7 +772,7 @@ function closeGame(){
 function restart(){
  cancelAutoRestart();
  if(ludoMode==='friends'&&ludoState){
-  if(ludoPartyIsHost){const humans=ludoState.controllers.filter(x=>x==='human').length;ludoState=createLudoState(['red','green','yellow','blue'],humans);ludoBroadcastState();ludoRenderBoard();say('New Ludo match. Red starts.');ludoScheduleCpu();}
+  if(ludoPartyIsHost){ludoState=createLudoState(['red','green','yellow','blue'],1);ludoState.controllers=['red','green','yellow','blue'].map((_,seat)=>seat===0||ludoPartyConnections.has(seat)?'human':'bot');ludoBroadcastState();ludoRenderBoard();say('New Ludo match. Red starts.');ludoScheduleCpu();}
   else if(ludoPartyGuestConn&&ludoPartyGuestConn.open)ludoPartyGuestConn.send({type:'ludo-party-rematch',seat:ludoHumanSeat});
   return;
  }
@@ -1704,7 +1704,7 @@ async function makeLudoPartyRoom(){
      if(ludoLegalTokens().includes(msg.token))ludoPerformMove(msg.token);
     }
     if(msg.type==='ludo-party-rematch'&&ludoPartyStarted){
-     const humans=ludoState.controllers.filter(x=>x==='human').length;ludoState=createLudoState(['red','green','yellow','blue'],humans);ludoBroadcastState();ludoRenderBoard();say('New Ludo match. Red starts.');ludoScheduleCpu();
+     ludoState=createLudoState(['red','green','yellow','blue'],1);ludoState.controllers=['red','green','yellow','blue'].map((_,seat)=>seat===0||ludoPartyConnections.has(seat)?'human':'bot');ludoBroadcastState();ludoRenderBoard();say('New Ludo match. Red starts.');ludoScheduleCpu();
     }
    });
    conn.on('close',()=>{
@@ -1745,7 +1745,7 @@ async function joinLudoPartyRoom(){
 function startLudoPartyGame(){
  if(!ludoPartyIsHost||ludoPartyStarted||ludoPartyConnections.size<1)return;
  const humans=ludoPartyHumanCount();ludoPartyDifficulty=gameDifficulty||'medium';
- ludoState=createLudoState(['red','green','yellow','blue'],humans);ludoMode='friends';ludoHumanSeat=0;ludoPartySeat=0;ludoPartyStarted=true;
+ ludoState=createLudoState(['red','green','yellow','blue'],1);ludoState.controllers=['red','green','yellow','blue'].map((_,seat)=>seat===0||ludoPartyConnections.has(seat)?'human':'bot');ludoMode='friends';ludoHumanSeat=0;ludoPartySeat=0;ludoPartyStarted=true;
  openGame('ludo',true);if($('#startLudoPartyBtn'))$('#startLudoPartyBtn').hidden=true;
  ludoPartyConnections.forEach((conn,seat)=>{if(conn&&conn.open)conn.send({type:'ludo-party-start',state:JSON.parse(JSON.stringify(ludoState)),seat,difficulty:ludoPartyDifficulty})});
  ludoBroadcastState();ludoScheduleCpu();
