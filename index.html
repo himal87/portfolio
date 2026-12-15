@@ -837,9 +837,14 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 const $ = function(s,root){return (root||document).querySelector(s)};
 const $$ = function(s,root){return Array.from((root||document).querySelectorAll(s))};
 const publicGamesConfig=window.ONLINE_GAMES_SUPABASE||{};
-const publicGamesClient=(window.supabase&&publicGamesConfig.url&&publicGamesConfig.publishableKey)
- ?window.supabase.createClient(publicGamesConfig.url,publicGamesConfig.publishableKey)
- :null;
+let publicGamesClient=null;
+try{
+ if(window.supabase&&publicGamesConfig.url&&publicGamesConfig.publishableKey){
+  publicGamesClient=window.supabase.createClient(publicGamesConfig.url,publicGamesConfig.publishableKey);
+ }
+}catch(error){
+ console.warn('Optional community services could not initialize; local games remain available.',error);
+}
 let memberSession=null,memberUser=null,memberAuthMode='signin',memberGoogleEnabled=false,memberAuthIntent='community',roomChatHistory=[];
 const memberAuthModal=$('#memberAuthModal');
 function memberDisplayName(user){const m=user&&user.user_metadata||{},n=m.full_name||m.name||m.preferred_username||m.user_name;return n&&String(n).trim()?String(n).trim().slice(0,80):user&&user.email?user.email.split('@')[0].slice(0,80):'Member'}
@@ -1040,11 +1045,10 @@ function openGame(id,keepChessMode){
  $('#endOnlineRoom').hidden=!(roomPeer||roomConn||ludoMode==='friends');
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
  if(!onlineRoomGame&&!keepChessMode&&['tic','chess','ludo'].includes(id)){renderMultiplayerModePicker(id);return;}
- markPlay();
  const renderers={cupshuffle:renderCupShuffle,snake:renderSnake,chess:renderChess,tic:renderTic,ludo:renderLudo,breakout:renderBreakout,mines:renderMines,word:renderWord,space:renderSpace,'2048':render2048,memory:renderMemory,reaction:renderReaction,simon:renderSimon};
- if(id==='cupshuffle'){renderCupShuffle();return;}
+ if(id==='cupshuffle'){markPlay();renderCupShuffle();return;}
  if(!onlineRoomGame&&id!=='chess'&&!gameDifficulty){renderDifficultyPicker(id);return;}
- if(onlineRoomGame||id!=='chess')markPlay();
+ if(id!=='chess'||onlineRoomGame)markPlay();
  renderers[id]();
   const reviewPanel=document.createElement('section');reviewPanel.className='game-reviews';reviewPanel.id='gameReviewPanel';reviewPanel.hidden=true;$('#gameModal .game-help').appendChild(reviewPanel);renderGameReviews(id,reviewPanel);
   const levelButton=$('#changeGameDifficulty');
@@ -1479,6 +1483,7 @@ function ludoBoardClick(event){
  if(hits.length)ludoRequestMove(hits[0].t.token);
 }
 function ludoStartLocal(mode){
+ markPlay();
  ludoCancelMoveAnimation();ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=mode;ludoPartyMode=false;ludoHumanSeat=0;ludoPartyIsHost=false;
  ludoState=createLudoState(['red','green','yellow','blue'],1);
  setHelp(['YOU ARE RED','3 BOT OPPONENTS',gameDifficulty.toUpperCase()],
@@ -2560,7 +2565,8 @@ function applyFilter(filter,query){
  $('#visibleCount').textContent=visible.length;
  $('#noResults').style.display=matches.length?'none':'block';
  const more=$('#moreGamesBtn'),remaining=Math.max(0,matches.length-visible.length);
- more.hidden=!(shouldLimit&&remaining>0);
+ const showMoreControl=filter==='All'&&!query.trim()&&matches.length>12;
+ more.hidden=!showMoreControl;
  more.innerHTML=shouldLimit?'MORE GAMES <span class="more-count">('+remaining+' REMAINING)</span><span aria-hidden="true">↓</span>':'SHOW FEWER <span aria-hidden="true">↑</span>';
  more.setAttribute('aria-expanded',String(!shouldLimit));
  $('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
