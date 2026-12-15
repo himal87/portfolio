@@ -3142,7 +3142,7 @@ const ADVERTISING_ENDPOINT='https://rqxpbhnwgvkvggnlvdxx.supabase.co/functions/v
 const ADVERTISING_PUBLIC_KEY='sb_publishable_0M018VCXE2eRmK8fHDIKiQ_wgva9TTi';
 function isValidAdvertisingEmail(value){
  const email=value.trim();
- if(email.length<6||email.length>254||/\s/.test(email))return false;
+ if(email.length<6||email.length>160||/\s/.test(email))return false;
  const at=email.lastIndexOf('@');
  if(at<1||at>64||email.indexOf('@')!==at)return false;
  const local=email.slice(0,at),domain=email.slice(at+1);
