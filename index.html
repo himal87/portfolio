@@ -826,8 +826,8 @@ const ludoColors={
  yellow:{name:'YELLOW',fill:'#ddbd58',dark:'#9a7a25',light:'#f2e5b1'},
  blue:{name:'BLUE',fill:'#6088aa',dark:'#3d5f7e',light:'#c8d9e8'}
 };
-const ludoStart={red:1,green:14,yellow:27,blue:40};
-const ludoSafe=[1,8,14,21,27,34,40,47];
+const ludoStart={red:0,green:13,yellow:26,blue:39};
+const ludoSafe=[0,8,13,21,26,34,39,47];
 const ludoBases={
  red:[[2,2],[4,2],[2,4],[4,4]],
  blue:[[10,2],[12,2],[10,4],[12,4]],
@@ -842,7 +842,7 @@ const ludoHomes={
 };
 function createLudoState(players,humanCount){
  const humans=Number.isInteger(humanCount)?Math.max(1,Math.min(players.length,humanCount)):players.length;
- return {players:players.slice(),controllers:players.map((_,i)=>i<humans?'human':'bot'),tokens:players.map(()=>[-1,-1,-1,-1]),turn:0,dice:null,winner:null,turns:0,moving:false};
+ return {players:players.slice(),controllers:players.map((_,i)=>i<humans?'human':'bot'),tokens:players.map(()=>[-1,-1,-1,-1]),turn:0,dice:null,lastRoll:null,winner:null,turns:0,moving:false};
 }
 function ludoCellCenter(cell){return {x:cell[0]*40+20,y:cell[1]*40+20}}
 function ludoProgressCell(color,progress){
@@ -913,7 +913,7 @@ function ludoAnimateDie(value,onDone){
  const cube=$('#ludoDieCube');ludoRolling=true;let finished=false;
  const finish=()=>{
   if(finished)return;finished=true;if(ludoDieTimer){clearTimeout(ludoDieTimer);ludoDieTimer=null;}
-  if(cube){cube.removeEventListener('animationend',finish);cube.className='ludo-die-cube show-'+value;}
+  if(cube){cube.removeEventListener('animationend',finish);cube.className='ludo-die-cube show-'+value;cube.setAttribute('aria-label','Three-dimensional die showing '+value);}
   ludoRolling=false;if(activeGame==='ludo')ludoRenderBoard();if(typeof onDone==='function')onDone();
  };
  if(cube){cube.className='ludo-die-cube';void cube.offsetWidth;cube.classList.add('rolling');cube.addEventListener('animationend',finish,{once:true});}
@@ -922,7 +922,7 @@ function ludoAnimateDie(value,onDone){
 function ludoPerformRoll(){
  if(!ludoState||ludoState.winner||ludoState.dice!==null||ludoRolling||ludoMoving)return;
  const value=1+Math.floor(Math.random()*6),actingTurn=ludoState.turn;
- ludoState.dice=value;ludoBroadcastState();ludoRenderBoard();
+ ludoState.dice=value;ludoState.lastRoll=value;ludoBroadcastState();ludoRenderBoard();
  ludoAnimateDie(value,()=>{
   if(!ludoState||ludoState.winner||ludoState.turn!==actingTurn||ludoState.dice!==value)return;
   const legal=ludoLegalTokens();
@@ -1039,61 +1039,51 @@ function ludoDrawStar(ctx,x,y,r,color){
  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rad=i%2?r*.42:r;ctx.lineTo(Math.cos(a)*rad,Math.sin(a)*rad);}
  ctx.closePath();ctx.fill();ctx.restore();
 }
+// Classic board geometry reference supplied by the user: Freepik Ludo vector via Bing.
 function ludoDrawBoard(){
  const canvas=$('#ludoBoard');if(!canvas||!ludoState)return;
  const ctx=canvas.getContext('2d');ludoHitTargets=[];
  ctx.clearRect(0,0,600,600);
- const backdrop=ctx.createLinearGradient(0,0,600,600);backdrop.addColorStop(0,'#172b22');backdrop.addColorStop(1,'#0d1a14');ctx.fillStyle=backdrop;ctx.fillRect(0,0,600,600);
- ctx.save();ctx.shadowColor='rgba(0,0,0,.34)';ctx.shadowBlur=17;ctx.shadowOffsetY=7;ctx.fillStyle='#f4f0e5';ctx.beginPath();ctx.roundRect(8,8,584,584,17);ctx.fill();ctx.restore();
+ // Clean, flat, square white board like the supplied classic vector reference.
+ ctx.fillStyle='#ffffff';ctx.fillRect(0,0,600,600);ctx.strokeStyle='#202720';ctx.lineWidth=5;ctx.strokeRect(2.5,2.5,595,595);
  // Four raised home quadrants.
  const zones=[{c:'red',x:0,y:0},{c:'blue',x:9,y:0},{c:'green',x:0,y:9},{c:'yellow',x:9,y:9}];
  zones.forEach(z=>{
   const meta=ludoColors[z.c],x=z.x*40,y=z.y*40;
-  const zone=ctx.createLinearGradient(x,y,x+240,y+240);zone.addColorStop(0,meta.fill);zone.addColorStop(.55,meta.fill);zone.addColorStop(1,meta.dark);
-  ctx.fillStyle=zone;ctx.fillRect(x,y,240,240);
-  ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,236,236);
-  ctx.fillStyle=meta.light;ctx.fillRect(x+22,y+22,196,196);
-  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;ctx.strokeRect(x+23,y+23,194,194);
-  ctx.fillStyle='#fbfaf6';ctx.fillRect(x+48,y+48,144,144);
-  ctx.strokeStyle='rgba(32,39,32,.2)';ctx.lineWidth=2;ctx.strokeRect(x+48,y+48,144,144);
-  ludoBases[z.c].forEach(cell=>{const cx=cell[0]*40+20,cy=cell[1]*40+20;ctx.beginPath();ctx.arc(cx,cy,15,0,Math.PI*2);ctx.fillStyle=meta.light;ctx.fill();ctx.strokeStyle=meta.dark;ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.8)';ctx.fill();});
-  ctx.fillStyle=meta.dark;ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(meta.name,x+120,y+17);
+  ctx.fillStyle=meta.fill;ctx.fillRect(x,y,240,240);
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,236,236);
+  // One circular white home bay per quadrant, with four matching color sockets.
+  ctx.beginPath();ctx.arc(x+140,y+140,87,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.strokeStyle=meta.dark;ctx.lineWidth=3;ctx.stroke();
+  ludoBases[z.c].forEach(cell=>{const cx=cell[0]*40+20,cy=cell[1]*40+20;ctx.beginPath();ctx.arc(cx,cy,19,0,Math.PI*2);ctx.fillStyle=meta.fill;ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.stroke();});
+  ctx.fillStyle='#ffffff';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(meta.name,x+140,y+32);
  });
  // Raised outer track with highlighted safe spaces.
  ludoTrack.forEach((cell,index)=>{
   const x=cell[0]*40,y=cell[1]*40;
-  let fill=ctx.createLinearGradient(x,y,x+38,y+38);
-  fill.addColorStop(0,ludoSafe.includes(index)?'#f6f7ed':'#fffef9');
-  fill.addColorStop(1,ludoSafe.includes(index)?'#dce5d2':'#e3e0d6');
-  ctx.fillStyle=fill;ctx.fillRect(x+1,y+1,38,38);
-  ctx.strokeStyle='#bfc1b5';ctx.lineWidth=1;ctx.strokeRect(x+1.5,y+1.5,37,37);
-  ctx.strokeStyle='rgba(255,255,255,.88)';ctx.beginPath();ctx.moveTo(x+3,y+3);ctx.lineTo(x+36,y+3);ctx.stroke();
-  const startColor=({1:'red',14:'green',27:'yellow',40:'blue'})[index];
+  ctx.fillStyle='#ffffff';ctx.fillRect(x+1,y+1,38,38);
+  ctx.strokeStyle='#8d948b';ctx.lineWidth=1;ctx.strokeRect(x+1.5,y+1.5,37,37);
+  const startColor=({0:'red',13:'green',26:'yellow',39:'blue'})[index];
   if(startColor){
    const meta=ludoColors[startColor];
-   const start=ctx.createLinearGradient(x+3,y+3,x+37,y+37);start.addColorStop(0,meta.light);start.addColorStop(1,meta.fill);
-   ctx.fillStyle=start;ctx.fillRect(x+3,y+3,34,34);
-   ctx.strokeStyle=meta.dark;ctx.lineWidth=1.3;ctx.strokeRect(x+3.5,y+3.5,33,33);
+   ctx.fillStyle=meta.fill;ctx.fillRect(x+3,y+3,34,34);
+   ctx.strokeStyle=meta.dark;ctx.lineWidth=1.5;ctx.strokeRect(x+3.5,y+3.5,33,33);
   }else if(ludoSafe.includes(index))ludoDrawStar(ctx,x+20,y+20,11,'#7b8d70');
  });
  // Coloured home lanes into the center.
  Object.keys(ludoHomes).forEach(color=>{
   const meta=ludoColors[color];
   ludoHomes[color].forEach(cell=>{
-   const x=cell[0]*40,y=cell[1]*40,shade=ctx.createLinearGradient(x,y,x+38,y+38);
-   shade.addColorStop(0,meta.light);shade.addColorStop(1,meta.fill);
-   ctx.fillStyle=shade;ctx.fillRect(x+1,y+1,38,38);
+   const x=cell[0]*40,y=cell[1]*40;
+   ctx.fillStyle=meta.fill;ctx.fillRect(x+1,y+1,38,38);
    ctx.strokeStyle=meta.dark;ctx.lineWidth=1.2;ctx.strokeRect(x+1.5,y+1.5,37,37);
-   ctx.strokeStyle='rgba(255,255,255,.65)';ctx.beginPath();ctx.moveTo(x+3,y+3);ctx.lineTo(x+36,y+3);ctx.stroke();
   });
  });
  // Center finish is divided into four coloured home wedges.
- ctx.fillStyle='#f8f5eb';ctx.fillRect(240,240,120,120);
+ ctx.fillStyle='#ffffff';ctx.fillRect(240,240,120,120);
  ctx.strokeStyle='#aaa99c';ctx.lineWidth=2;ctx.strokeRect(241,241,118,118);
  const wedge=(points,color)=>{
   ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let k=1;k<points.length;k++)ctx.lineTo(points[k][0],points[k][1]);ctx.closePath();
-  const grad=ctx.createLinearGradient(points[0][0],points[0][1],300,300);grad.addColorStop(0,ludoColors[color].light);grad.addColorStop(1,ludoColors[color].fill);
-  ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle=ludoColors[color].fill;ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;ctx.stroke();
  };
  wedge([[240,240],[360,240],[300,300]],'red');
  wedge([[360,240],[360,360],[300,300]],'blue');
@@ -1135,7 +1125,8 @@ function ludoRenderBoard(){
  const current=ludoState.players[ludoState.turn],meta=ludoColors[current],controller=ludoState.controllers?.[ludoState.turn]||'human';
  const turn=$('#ludoTurn'),dice=$('#ludoDice'),roll=$('#ludoRoll'),state=$('#ludoStateText'),pills=$('#ludoPlayers');
  if(turn)turn.textContent=meta.name+' · '+(controller==='bot'?'BOT TURN':ludoMode==='online'?(ludoState.turn===roomPlayerIndex?'YOUR TURN':'PLAYER '+(ludoState.turn+1)+' TURN'):ludoMode==='friends'?(ludoState.turn===0?'HOST TURN':'PLAYER '+(ludoState.turn+1)+' TURN'):'PLAYER '+(ludoState.turn+1)+' TURN');
- if(dice)dice.textContent=ludoState.dice===null?'READY':'ROLLED '+ludoState.dice;
+ if(dice)dice.textContent=ludoState.dice===null?(ludoState.lastRoll===null?'READY':'LAST ROLL · '+ludoState.lastRoll):'ROLLED '+ludoState.dice;
+ const dieCube=$('#ludoDieCube');if(dieCube&&!ludoRolling&&ludoState.dice===null&&ludoState.lastRoll!==null){dieCube.className='ludo-die-cube show-'+ludoState.lastRoll;dieCube.setAttribute('aria-label','Three-dimensional die showing '+ludoState.lastRoll);}
  if(roll){roll.disabled=!ludoCanAct()||ludoState.dice!==null||!!ludoState.winner||ludoRolling;roll.textContent=ludoRolling?'ROLLING…':ludoState.dice===null?'ROLL DICE':'ROLLED '+ludoState.dice;}
  const legal=ludoLegalTokens();
  if(state){
@@ -1185,7 +1176,7 @@ function ludoOpenFriendsSection(){
 }
 function ludoShowBoard(){
  const isParty=ludoMode==='friends'||ludoMode==='online';
- content.innerHTML='<div class="ludo-wrap"><div class="ludo-topbar"><div class="ludo-turn-copy"><span class="ludo-overline">CURRENT TURN</span><strong id="ludoTurn">RED PLAYER</strong></div><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-2"><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><div class="ludo-roll-panel"><span class="ludo-overline">ROLL THE DICE</span><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL</button></div></div><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas><div id="ludoPlayers" class="ludo-player-pills"></div><div id="ludoStateText" class="ludo-state-text">Roll the dice to begin your turn.</div><div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div></div>';
+ content.innerHTML='<div class="ludo-wrap"><div class="ludo-topbar"><div class="ludo-turn-copy"><span class="ludo-overline">CURRENT TURN</span><strong id="ludoTurn">RED PLAYER</strong></div><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-5" aria-label="Three-dimensional die showing five"><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><div class="ludo-roll-panel"><span class="ludo-overline">ROLL THE DICE</span><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL</button></div></div><canvas id="ludoBoard" class="ludo-board-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas><div id="ludoPlayers" class="ludo-player-pills"></div><div id="ludoStateText" class="ludo-state-text">Roll the dice to begin your turn.</div><div class="ludo-local-controls"><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div></div>';
  $('#ludoRoll').addEventListener('click',ludoRequestRoll);
  $('#ludoChangeMode').hidden=isParty;$('#ludoChangeDifficulty').hidden=isParty;
  $('#ludoChangeDifficulty').addEventListener('click',()=>{ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;gameDifficulty=null;renderDifficultyPicker('ludo')});
