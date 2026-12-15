@@ -84,6 +84,22 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 @media(max-width:650px){.header-right{gap:7px}.advertise-trigger{padding:8px 8px;font-size:8px}.header-count{padding-left:9px}.advertise-card{padding:21px}}
 @media(max-width:420px){.advertise-trigger{font-size:7px;padding:7px 6px;letter-spacing:0}.header-right{gap:5px}.header-count{font-size:8px;padding-left:6px}.advertise-form-bottom{align-items:stretch;flex-direction:column}.advertise-submit{width:100%}}
 @media(max-width:390px){.advertise-trigger{font-size:0;padding:8px}.advertise-trigger span{font-size:13px}.advertise-trigger:before{content:'AD';font-size:8px}}
+
+/* High-visibility calls to action */
+.hero-actions{gap:14px;flex-wrap:wrap}
+.upload-game-btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 17px;background:var(--dark);border:2px solid var(--dark);color:#fff;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.055em;box-shadow:0 4px 0 #a9a394;transition:transform .16s,box-shadow .16s,background .16s}
+.upload-game-btn:hover{background:#263d31;border-color:#263d31;transform:translateY(-2px);box-shadow:0 6px 0 #a9a394}
+.upload-game-icon{width:23px;height:23px;display:grid;place-items:center;background:var(--yellow);color:var(--dark);font:800 18px Archivo,Arial,sans-serif;border-radius:3px}
+.upload-game-arrow{font-size:13px;color:var(--yellow)}
+.advertise-trigger{min-height:42px;padding:0 15px;border:2px solid var(--red);border-radius:4px;background:var(--red);color:#fff;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.055em;display:inline-flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 3px 0 #a43c2a;transition:transform .16s,background .16s,box-shadow .16s}
+.advertise-trigger span{font-size:14px;color:#ffe5a0}
+.advertise-trigger:hover{background:#a93c29;border-color:#a93c29;color:#fff;transform:translateY(-2px);box-shadow:0 5px 0 #873322}
+.header-right{gap:12px;flex-shrink:0}
+.header-count{white-space:nowrap}
+@media(max-width:1050px) and (min-width:651px){.header-inner{gap:12px}.site-nav{gap:12px}.site-nav .nav-link{font-size:11px}.header-count{font-size:9px;padding-left:8px}.advertise-trigger{padding:0 10px;font-size:9px}}
+@media(max-width:650px){.header-right{gap:8px}.advertise-trigger{min-height:39px;padding:0 10px;font-size:9px}.hero-actions{gap:12px}.upload-game-btn{min-height:46px;padding:0 13px}}
+@media(max-width:420px){.header-inner{gap:8px}.brand{font-size:10px;gap:6px}.brand-mark{width:26px;height:26px}.header-count{display:none}.header-right{gap:8px}.advertise-trigger{min-height:38px;padding:0 10px;font-size:9px;letter-spacing:.02em}.advertise-trigger:before{content:none}.advertise-trigger span{font-size:13px}.hero-actions{align-items:stretch;flex-direction:column}.hero-actions .primary-btn,.hero-actions .upload-game-btn{width:100%;justify-content:center;min-height:48px}}
+
 </style>
 </head>
 <body>
@@ -93,7 +109,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  <div class="header-right"><span class="header-count"><strong id="headerGameCount">11</strong> GAMES / FREE TO PLAY</span><button class="advertise-trigger" id="advertiseBtn" type="button">ADVERTISE HERE <span aria-hidden="true">↗</span></button><button class="menu-toggle" id="menuToggle" aria-label="Open menu">MENU</button></div>
 </div></header>
 <main><div class="page" id="home">
- <section class="hero"><div class="hero-copy"><div class="eyebrow">A small corner of the internet</div><h1>Small games.<br><span>Good breaks.</span></h1><p>A collection of <strong id="heroGameCount">11</strong> simple games for the moments between everything else. No sign-up, no downloads. Just choose one and play.</p><div class="hero-actions"><button class="primary-btn" id="exploreBtn">BROWSE THE GAMES <span>↘</span></button><a href="upload.html" class="text-btn">Upload your game <span aria-hidden="true">↗</span></a></div></div>
+ <section class="hero"><div class="hero-copy"><div class="eyebrow">A small corner of the internet</div><h1>Small games.<br><span>Good breaks.</span></h1><p>A collection of <strong id="heroGameCount">11</strong> simple games for the moments between everything else. No sign-up, no downloads. Just choose one and play.</p><div class="hero-actions"><button class="primary-btn" id="exploreBtn">BROWSE THE GAMES <span>↘</span></button><a href="upload.html" class="upload-game-btn"><span class="upload-game-icon" aria-hidden="true">↑</span><span>UPLOAD YOUR GAME</span><span class="upload-game-arrow" aria-hidden="true">↗</span></a></div></div>
   <div class="hero-board"><div class="board-index tiny-label">H / 001 — THE PLAYROOM</div><svg viewBox="0 0 440 260" role="img" aria-label="Hand-drawn game controller"><path d="M110 82Q83 82 72 120L53 188Q47 212 67 221Q83 228 101 208L132 177H308L339 208Q357 229 375 220Q395 212 387 188L368 120Q357 82 330 82Z" fill="#263d31" stroke="#263d31" stroke-width="3"/><path d="M113 109V151M92 130H134" stroke="#f2efe6" stroke-width="9" stroke-linecap="square"/><circle cx="311" cy="117" r="10" fill="#e5c66e"/><circle cx="339" cy="144" r="10" fill="#c84e36"/><circle cx="274" cy="145" r="5" fill="#9eb39c"/><circle cx="292" cy="159" r="5" fill="#9eb39c"/><path d="M178 99Q220 64 262 99M185 188L207 211L252 211L275 188" fill="none" stroke="#8da58e" stroke-width="3"/><path d="M220 27V54M206 40H234" stroke="#c84e36" stroke-width="4"/><circle cx="220" cy="40" r="28" fill="none" stroke="#c84e36" stroke-width="1.5"/></svg><div class="board-caption tiny-label">INSERT A LITTLE FUN</div></div>
  </section>
  <div class="rule-row"><span><strong>01</strong> / Pick a game</span><span><strong>02</strong> / Learn in seconds</span><span><strong>03</strong> / Play another round</span><span><strong id="playsStat">0</strong> SESSIONS PLAYED</span></div>
