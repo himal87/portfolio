@@ -476,11 +476,11 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 <style id="unified-game-control-layout">
 /* Keep every shared game action in one rail beneath Restart Game. */
 .game-window{width:min(1600px,99vw)!important;max-height:99vh!important}
-.game-window-body{grid-template-columns:minmax(0,1fr) 154px!important;gap:10px!important;padding:10px!important;align-items:stretch!important}
+.game-window-body{grid-template-columns:minmax(0,1fr) 138px!important;gap:10px!important;padding:10px!important;align-items:stretch!important}
 .play-area{min-width:0;display:flex;flex-direction:column}
-.game-content{width:100%;min-height:min(76vh,760px)!important;height:min(76vh,760px);padding:10px!important;overflow:auto!important}
-.game-content:has(.game-canvas){min-height:0!important;height:min(76vh,760px)}
-.game-canvas{max-height:74vh!important;max-width:100%;object-fit:contain}
+.game-content{width:100%;min-height:min(80vh,820px)!important;height:min(80vh,820px);padding:10px!important;overflow:auto!important}
+.game-content:has(.game-canvas){min-height:0!important;height:min(80vh,820px)}
+.game-canvas{max-height:78vh!important;max-width:100%;object-fit:contain}
 .game-help{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;padding:9px!important;min-width:0}
 .game-help h3[hidden],#gameInstructions[hidden],#gameKeys[hidden],#gameMessage[hidden]{display:none!important}
 .game-help h3,.game-help p,.key-list,.game-message{display:none!important}
@@ -494,7 +494,14 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .snake-controls .dpad{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%;gap:4px!important}
 .snake-controls .dpad button{height:38px!important}
 .game-reviews{order:5;width:100%;max-height:35vh;overflow:auto}
-.grid2048{width:min(100%,560px)!important}
+.grid2048{width:min(100%,620px)!important}
+.chess-board{width:min(100%,min(78vh,760px))!important;max-width:760px!important}
+.chess-controls{display:none!important}
+#snakeControls .chess-controls{display:flex!important;flex-direction:column!important;gap:6px!important;width:100%}
+#snakeControls .chess-controls button{width:100%;min-height:34px;border:1px solid #526c58;background:#26392f;color:#f4f1e8;border-radius:4px;font:8px "IBM Plex Mono",monospace;letter-spacing:.04em;padding:7px 4px}
+#snakeControls .chess-controls button:disabled{opacity:.4;cursor:not-allowed}
+.promotion-choices[hidden]{display:none!important}
+.promotion-choices:not([hidden]){display:grid!important}
 @media(max-width:760px){
  .game-window-body{grid-template-columns:minmax(0,1fr)!important;padding:8px!important;gap:8px!important}
  .game-content,.game-content:has(.game-canvas){height:auto;min-height:min(58vh,620px)!important}
@@ -1696,10 +1703,11 @@ function renderChess(){
  }
  const mode=chessModeChoice,game=new Chess();
  markPlay();let selected=null,legalTargets=[],pendingPromotion=null,botThinking=false,botTimer=null;
+ const sideControls=$('#snakeControls');sideControls.hidden=false;sideControls.innerHTML='<div class="chess-controls"><button id="chessUndo" disabled>UNDO MOVE</button><button id="chessNew">NEW GAME</button><button id="chessMode">GAME MODE</button></div>';
  const botColor='b';
  const glyphs={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'}};
  setHelp(mode==='bot'?['YOU: WHITE','BOT: BLACK',chessDifficulty.toUpperCase(),'UNDO PAIR']:['WHITE / BLACK','SAME DEVICE','UNDO MOVE'],mode==='bot'?'You play White. The bot plays Black after each of your moves. Undo removes the last pair of moves.':'Two players share this board. White moves first, then Black. Undo takes back one move.');
- content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"><div id="chessStatus" style="font:11px IBM Plex Mono;color:#e3e8d9;text-align:center">White to move</div><div class="chess-board" id="chessBoard" role="grid" aria-label="Chess board"></div><div class="promotion-choices" id="promotionChoices" hidden><span style="width:100%;font:9px IBM Plex Mono;color:#e3e8d9;text-align:center">PROMOTE PAWN TO</span><button data-promo="q">QUEEN</button><button data-promo="r">ROOK</button><button data-promo="b">BISHOP</button><button data-promo="n">KNIGHT</button></div><div class="chess-controls"><button id="chessUndo">UNDO MOVE</button><button id="chessNew">NEW GAME</button><button id="chessMode">CHANGE MODE</button></div><div class="chess-moves" id="chessMoves">Moves will appear here.</div></div>';
+ content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"><div id="chessStatus" style="font:11px IBM Plex Mono;color:#e3e8d9;text-align:center">White to move</div><div class="chess-board" id="chessBoard" role="grid" aria-label="Chess board"></div><div class="promotion-choices" id="promotionChoices" hidden><span style="width:100%;font:9px IBM Plex Mono;color:#e3e8d9;text-align:center">PROMOTE PAWN TO</span><button data-promo="q">QUEEN</button><button data-promo="r">ROOK</button><button data-promo="b">BISHOP</button><button data-promo="n">KNIGHT</button></div><div class="chess-moves" id="chessMoves">Moves will appear here.</div></div>';
  const boardEl=$('#chessBoard'),statusEl=$('#chessStatus'),promoEl=$('#promotionChoices'),movesEl=$('#chessMoves');
  function statusText(){
   if(game.in_checkmate())return 'CHECKMATE — '+(game.turn()==='w'?'BLACK':'WHITE')+' WINS';
