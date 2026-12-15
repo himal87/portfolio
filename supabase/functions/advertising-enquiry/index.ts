@@ -6,7 +6,7 @@ const allowedOrigins = new Set([
 ]);
 
 function isValidEmail(value: string) {
-  if (value.length < 6 || value.length > 254 || /\s/.test(value)) return false;
+  if (value.length < 6 || value.length > 160 || /\s/.test(value)) return false;
   const at = value.lastIndexOf("@");
   if (at < 1 || at > 64 || value.indexOf("@") !== at) return false;
   const local = value.slice(0, at);
