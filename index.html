@@ -895,6 +895,14 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  .game-result-sad-badge{left:auto;top:12px;right:12px;transform:scale(.72)}
 }
 </style>
+<style id="more-games-theme-contrast-fix">
+/* Keep the remaining-games count readable in both color themes and hover states. */
+.more-games-btn .more-count{color:#f4d98a;font-weight:700}
+.more-games-btn:hover .more-count{color:#fff}
+:root[data-theme="dark"] .more-games-btn .more-count{color:#76530b}
+:root[data-theme="dark"] .more-games-btn:hover{background:#a94730;border-color:#a94730;color:#fff}
+:root[data-theme="dark"] .more-games-btn:hover .more-count{color:#fff}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="header-inner">
