@@ -904,6 +904,20 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 :root[data-theme="dark"] .more-games-btn:hover .more-count{color:#fff}
 </style>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js" integrity="sha384-wjsPzEO+lXOf7d9csIDfAQpPt2OKuUU3m0K9qsdKIuzX4N8czSF6hdh23eAbZa3p" crossorigin="anonymous"></script>
+<style id="ludo-glb-die">
+.ludo-dice-scene .ludo-die-glb{
+ display:block;width:90px;height:90px;max-width:100%;
+ background:transparent;--poster-color:transparent;--progress-bar-height:0;
+ pointer-events:none;outline:none;
+}
+#gameModal #ludoDicePanel .ludo-die-glb{width:90px!important;height:90px!important}
+@media(max-width:760px){
+ #gameModal #ludoDicePanel .ludo-die-glb{width:76px!important;height:76px!important}
+}
+@media(max-width:420px){
+ #gameModal #ludoDicePanel .ludo-die-glb{width:66px!important;height:66px!important}
+}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="header-inner">
@@ -1233,6 +1247,8 @@ function showGameResult(outcome,options={}){
 window.showGameResult=showGameResult;
 window.resetGameResult=resetGameResult;
 let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0;
+let ludoDieOrientation={x:0,y:0,z:0},ludoDieAnimationToken=0;
+const LUDO_DIE_FACE_ORIENTATIONS={1:{x:0,y:0,z:-90},2:{x:90,y:0,z:0},3:{x:180,y:0,z:0},4:{x:0,y:0,z:0},5:{x:-90,y:0,z:0},6:{x:0,y:0,z:90}};
 let ludoPartyMode=false,ludoPartyIsHost=false,ludoPartyStarted=false,ludoPartyCode='',ludoPartySeat=0,ludoPartyPeer=null,ludoPartyGuestConn=null,ludoPartyConnections=new Map(),ludoPartyDifficulty='medium';
 let preferredRoomGame='',gameFullscreenFallback=false,gameFullscreenActive=false,gameFullscreenJustExited=false;
 try{plays=Number(localStorage.getItem('himalArcadePlays')||0)}catch(e){}
@@ -1530,21 +1546,65 @@ function ludoCaptureOpponents(color,progress){
  });
  return captured;
 }
+function ludoSetDieFace(value){
+ const face=LUDO_DIE_FACE_ORIENTATIONS[value]||LUDO_DIE_FACE_ORIENTATIONS[1];
+ const model=$('#ludoDieModel');
+ if(model){
+  model.setAttribute('orientation',face.x+'deg '+face.y+'deg '+face.z+'deg');
+  model.setAttribute('aria-label','Realistic three-dimensional die showing '+value);
+ }
+ ludoDieOrientation={x:face.x,y:face.y,z:face.z};
+}
 function ludoAnimateDie(value,onDone){
- const cube=$('#ludoDieCube');ludoRolling=true;let finished=false;
- const finish=()=>{
-  if(finished)return;finished=true;if(ludoDieTimer){clearTimeout(ludoDieTimer);ludoDieTimer=null;}
-  if(cube){cube.removeEventListener('animationend',finish);cube.className='ludo-die-cube show-'+value;cube.setAttribute('aria-label','Three-dimensional die showing '+value);const number=$('#ludoDieNumber');if(number)number.textContent=String(value);}
-  ludoRolling=false;if(activeGame==='ludo')ludoRenderBoard();if(typeof onDone==='function')onDone();
+ const model=$('#ludoDieModel');
+ const token=++ludoDieAnimationToken;
+ const startOrientation={...ludoDieOrientation};
+ const target=LUDO_DIE_FACE_ORIENTATIONS[value]||LUDO_DIE_FACE_ORIENTATIONS[1];
+ const extraTurns={x:720,y:1080,z:720};
+ const travel={
+  x:extraTurns.x+target.x-startOrientation.x,
+  y:extraTurns.y+target.y-startOrientation.y,
+  z:extraTurns.z+target.z-startOrientation.z
  };
- if(cube){cube.className='ludo-die-cube';void cube.offsetWidth;cube.classList.add('rolling');cube.addEventListener('animationend',finish,{once:true});}
- ludoDieTimer=setTimeout(finish,980);
+ const prefersReducedMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const duration=prefersReducedMotion?160:1280;
+ const startedAt=performance.now();
+ ludoRolling=true;
+ let finished=false;
+ const finish=()=>{
+  if(finished||token!==ludoDieAnimationToken)return;
+  finished=true;
+  if(ludoDieTimer){clearTimeout(ludoDieTimer);ludoDieTimer=null;}
+  ludoDieOrientation={x:target.x,y:target.y,z:target.z};
+  if(model){
+   model.setAttribute('orientation',target.x+'deg '+target.y+'deg '+target.z+'deg');
+   model.setAttribute('aria-label','Three-dimensional die showing '+value);
+  }
+  ludoRolling=false;
+  if(activeGame==='ludo')ludoRenderBoard();
+  if(typeof onDone==='function')onDone();
+ };
+ const tumble=now=>{
+  if(token!==ludoDieAnimationToken||!ludoRolling)return;
+  const progress=Math.min(1,(now-startedAt)/duration);
+  const eased=1-Math.pow(1-progress,3.1);
+  if(model){
+   const x=startOrientation.x+travel.x*eased;
+   const y=startOrientation.y+travel.y*eased;
+   const z=startOrientation.z+travel.z*eased;
+   model.setAttribute('orientation',x.toFixed(2)+'deg '+y.toFixed(2)+'deg '+z.toFixed(2)+'deg');
+  }
+  if(progress<1)requestAnimationFrame(tumble);
+  else finish();
+ };
+ requestAnimationFrame(tumble);
+ ludoDieTimer=setTimeout(finish,duration+100);
 }
 function ludoPerformRoll(){
  if(!ludoState||ludoState.winner||ludoState.dice!==null||ludoRolling||ludoMoving)return;
  const value=1+Math.floor(Math.random()*6),actingTurn=ludoState.turn;
  ludoState.dice=value;ludoState.lastRoll=value;
- const dieNumber=$('#ludoDieNumber');if(dieNumber)dieNumber.textContent=String(value);
+
  ludoBroadcastState();ludoRenderBoard();
  ludoAnimateDie(value,()=>{
   if(!ludoState||ludoState.winner||ludoState.turn!==actingTurn||ludoState.dice!==value)return;
@@ -1758,12 +1818,10 @@ function ludoRenderBoard(){
  if(!ludoState)return;
  ludoDrawBoard();
  const dice=$('#ludoDice'),roll=$('#ludoRoll');
- const dieCube=$('#ludoDieCube'),dieNumber=$('#ludoDieNumber');
- if(dieCube&&!ludoRolling){
+ const dieModel=$('#ludoDieModel');
+ if(dieModel&&!ludoRolling){
   const face=ludoState.dice!==null?ludoState.dice:(ludoState.lastRoll===null?1:ludoState.lastRoll);
-  if(ludoState.dice===null)dieCube.className='ludo-die-cube show-'+face;
-  if(dieNumber)dieNumber.textContent=String(face);
-  dieCube.setAttribute('aria-label',ludoState.lastRoll===null?'Three-dimensional die ready to roll':'Three-dimensional die showing '+face);
+  ludoSetDieFace(face);
  }
  if(dice)dice.textContent=ludoState.dice!==null?'RESULT '+ludoState.dice:(ludoState.lastRoll===null?'READY':'LAST ROLL '+ludoState.lastRoll);
  if(roll){
@@ -1841,7 +1899,7 @@ function ludoShowBoard(){
  const dicePanel=document.createElement('section');
  dicePanel.id='ludoDicePanel';dicePanel.className='ludo-dice-panel';
  dicePanel.setAttribute('aria-label','Ludo dice controls');
- dicePanel.innerHTML='<span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-1" aria-label="Three-dimensional die ready to roll"><span id="ludoDieNumber" class="ludo-die-number" aria-hidden="true">1</span><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button>';
+ dicePanel.innerHTML='<span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Realistic three-dimensional die"><model-viewer id="ludoDieModel" class="ludo-die-glb" src="https://cdn.mint.gg/owned-artifacts/eae3b26c7defc1d78af2d9905a843f7ee868bbcb6b4ec8a2abcdeddbb8f2a163" alt="Realistic white six-sided die with recessed black pips" orientation="0deg 0deg 0deg" camera-orbit="35deg 65deg 110%" field-of-view="30deg" environment-image="neutral" shadow-intensity="1.1" exposure="1.15" interaction-prompt="none" loading="eager"></model-viewer></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button>';
  const boardStage=$('#gameContent .ludo-board-stage');
  if(!boardStage)throw new Error('Ludo board stage not found');
  boardStage.appendChild(dicePanel);
