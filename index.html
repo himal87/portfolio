@@ -38,6 +38,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 @media(max-width:650px){.room-lobby-cards{grid-template-columns:1fr}.site-header{height:64px}.header-inner,.page{width:calc(100% - 34px)}.menu-toggle{display:block}.site-nav{display:none;position:absolute;top:63px;left:0;right:0;padding:15px 18px 18px;background:var(--paper);border-bottom:1px solid var(--line);gap:18px;flex-wrap:wrap}.site-nav.open{display:flex}.header-count{font-size:8px}.hero{padding:42px 0 36px;grid-template-columns:1fr;gap:24px}.hero h1{font-size:clamp(52px,13vw,72px);margin-top:17px}.hero-board{min-height:220px}.hero-board svg{width:min(75%,340px)}.rule-row{font-size:8px;flex-wrap:wrap}.featured{padding:40px 0}.feature-grid{grid-template-columns:1fr}.feature-card{min-height:174px}.feature-copy h3{font-size:23px}.library{padding:42px 0}.library-tools{align-items:flex-start;flex-direction:column;gap:12px}.search-box{width:100%}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.game-art{height:118px}.game-art svg{height:95px}.game-info{padding:10px}.game-title{font-size:11px}.game-desc{font-size:9px;min-height:28px}.game-type{font-size:7px}.about-strip{align-items:flex-start;flex-direction:column;gap:12px;padding:18px}.game-window-body{grid-template-columns:1fr}.game-help{display:grid;grid-template-columns:1fr auto;gap:4px 12px}.game-help h3{grid-column:1/-1}.game-help p{margin:0}.game-help .key-list{justify-content:flex-end;align-self:center}.game-help .game-message,.game-help .restart-btn{grid-column:1/-1}.game-content{min-height:280px}.game-modal{padding:6px}.game-window{max-height:98vh}.footer{flex-direction:column}}
 @media(max-width:420px){.game-grid{grid-template-columns:1fr 1fr}.game-art{height:104px}.game-art svg{height:82px}.header-count{display:none}.feature-card{padding:18px}.feature-copy{max-width:69%}.feature-graphic{width:34%}.game-window-body{padding:9px}.game-content{padding:9px}.game-hud{gap:4px}.hud-box{padding:7px}.hud-value{font-size:14px}.mine-grid{gap:2px;grid-template-columns:repeat(9,minmax(20px,1fr))}.mine-cell{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.difficulty-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:12px 0 8px!important}.difficulty-option{min-width:0!important;min-height:112px!important;border:1px solid #617568!important;background:linear-gradient(155deg,#30473a,#1c2d25)!important;color:#f4f1e8!important;border-radius:4px!important;padding:18px 12px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:18px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 5px 12px rgba(0,0,0,.16)!important;transition:transform .16s,border-color .16s,background .16s!important}.difficulty-option:hover{border-color:#e2c174!important;transform:translateY(-2px)!important;background:linear-gradient(155deg,#405c48,#233a2d)!important}.difficulty-option strong{font:700 12px "IBM Plex Mono",monospace!important;letter-spacing:.12em!important}.difficulty-copy{display:flex!important;align-items:center!important;justify-content:center!important}.difficulty-bars{display:flex!important;align-items:flex-end!important;gap:4px!important;height:20px!important}.difficulty-bars i{display:block!important;width:17px!important;border-radius:2px!important;background:#d2b96f!important;box-shadow:0 0 7px rgba(210,185,111,.22)!important}.difficulty-bars i:nth-child(1){height:6px!important}.difficulty-bars i:nth-child(2){height:12px!important}.difficulty-bars i:nth-child(3){height:18px!important}.difficulty-symbol,.difficulty-option small{display:none!important}.difficulty-select{max-width:520px!important;margin:0 auto!important}.difficulty-select .difficulty-option{min-height:124px!important}@media(max-width:560px){.difficulty-options{grid-template-columns:1fr!important}.difficulty-option{min-height:78px!important;flex-direction:row!important;justify-content:space-between!important;padding:14px 20px!important}.difficulty-select .difficulty-option{min-height:78px!important}.difficulty-bars{flex:0 0 60px!important;justify-content:flex-end!important}}
 </style>
 </head>
 <body>
@@ -115,7 +116,7 @@ const gameInfo={
  chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'}
 };
 const modal=$('#gameModal'),content=$('#gameContent'),message=$('#gameMessage');
-let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null,chessDifficulty=null,ticDifficulty=null;
+let activeGame=null,cleanupGame=function(){},currentFilter='All',plays=0,chessModeChoice=null,chessDifficulty=null,gameDifficulty=null;
 try{plays=Number(localStorage.getItem('himalArcadePlays')||0)}catch(e){}
 $('#playsStat').textContent=plays;
 $('#year').textContent=new Date().getFullYear();
@@ -135,15 +136,21 @@ function cancelAutoRestart(){if(autoRestartTimer){clearTimeout(autoRestartTimer)
 function scheduleAutoRestart(note){cancelAutoRestart();const gameAtEnd=activeGame;if(!gameAtEnd||!modal.classList.contains('open'))return;say((note?note+' ':'')+'Restarting automatically in 3 seconds. Use Restart to start immediately.');autoRestartTimer=setTimeout(()=>{autoRestartTimer=null;if(activeGame===gameAtEnd&&modal.classList.contains('open'))restart()},3000)}
 function setHelp(keys,txt){$('#gameInstructions').textContent=txt||gameInfo[activeGame].help;$('#gameKeys').innerHTML=(keys||gameInfo[activeGame].keys).map(k=>'<span class="key">'+k+'</span>').join('')}
 function markPlay(){plays++;try{localStorage.setItem('himalArcadePlays',String(plays))}catch(e){}$('#playsStat').textContent=plays}
+function renderDifficultyPicker(id){
+ content.innerHTML='<div class="chess-mode-select difficulty-select"><div class="chess-mode-kicker">HIMAL ARCADE / '+gameInfo[id].title.toUpperCase()+'</div><h3>Select difficulty</h3><p>Choose your level before the game begins.</p><div class="difficulty-options"><button class="difficulty-option" data-level="easy" aria-label="Easy difficulty"><span class="difficulty-copy"><strong>EASY</strong></span><span class="difficulty-bars"><i></i></span></button><button class="difficulty-option" data-level="medium" aria-label="Medium difficulty"><span class="difficulty-copy"><strong>MEDIUM</strong></span><span class="difficulty-bars"><i></i><i></i></span></button><button class="difficulty-option" data-level="hard" aria-label="Hard difficulty"><span class="difficulty-copy"><strong>HARD</strong></span><span class="difficulty-bars"><i></i><i></i><i></i></span></button></div></div>';
+ setStatus('SELECT DIFFICULTY');setHelp(['EASY','MEDIUM','HARD'],'Choose a level to begin. You can change it at any time from the game screen.');
+ Array.from(content.querySelectorAll('[data-level]')).forEach(option=>option.addEventListener('click',()=>{gameDifficulty=option.dataset.level;openGame(id,true)}));
+ cleanupGame=function(){};
+}
 function openGame(id,keepChessMode){
  if(!gameInfo[id])return;
  if(id==='chess'&&!keepChessMode){chessModeChoice=null;chessDifficulty=null;}
- if(id==='tic'&&!keepChessMode)ticDifficulty=null;
+ if(id!=='chess'&&!keepChessMode)gameDifficulty=null;
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
  activeGame=id;const info=gameInfo[id];
  content.removeAttribute('style');
  const onlineRoomGame=!!(roomPeer&&roomConn&&roomConn.open&&onlineGame===id);
- $('#modalIcon').textContent=info.icon;$('#modalTitle').textContent=info.title;$('#modalSub').textContent=onlineRoomGame?'HIMAL ARCADE / MULTIPLAYER ONLINE':'HIMAL ARCADE / '+info.sub;
+ $('#modalIcon').textContent=info.icon;$('#modalTitle').textContent=info.title;$('#modalSub').textContent=onlineRoomGame?'HIMAL ARCADE / MULTIPLAYER ONLINE':'HIMAL ARCADE / '+info.sub+(id!=='chess'&&gameDifficulty?' / '+gameDifficulty.toUpperCase():'');
  $('#hudLabel').textContent=info.score;$('#hudScore').textContent='0';$('#hudBest').textContent=String(bestFor(id));$('#bestLabel').textContent='PERSONAL BEST';setStatus('PLAYING');say('');
  $('#gameModal .game-help h3').textContent=onlineRoomGame?'ROOM CONTROLS':'HOW TO PLAY';
  if(onlineRoomGame&&id==='tic')setHelp(['ONLINE MATCH','YOU ARE '+onlineSymbol],'Take turns placing X and O. Your move is sent to the other player automatically. Use Change Game to return to the multiplayer cards.');
@@ -154,7 +161,14 @@ function openGame(id,keepChessMode){
  $('#endOnlineRoom').hidden=!(roomPeer||roomConn);
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';markPlay();
  const renderers={snake:renderSnake,breakout:renderBreakout,space:renderSpace,'2048':render2048,memory:renderMemory,tic:renderTic,mines:renderMines,reaction:renderReaction,word:renderWord,simon:renderSimon,chess:renderChess};
+ if(!onlineRoomGame&&id!=='chess'&&!gameDifficulty){renderDifficultyPicker(id);return;}
+ if(onlineRoomGame||id!=='chess')markPlay();
  renderers[id]();
+ if(!onlineRoomGame&&id!=='chess'){
+  const levelButton=document.createElement('button');levelButton.className='restart-btn';levelButton.textContent='CHANGE DIFFICULTY';
+  levelButton.addEventListener('click',()=>{gameDifficulty=null;cancelAutoRestart();renderDifficultyPicker(id)});
+  content.appendChild(levelButton);
+ }
 }
 function openRoomLobby(){
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
@@ -238,7 +252,7 @@ function canvasMarkup(w,h){return '<canvas class="game-canvas" width="'+w+'" hei
 function canvasContext(){const c=$('canvas',content);return c?c.getContext('2d'):null}
 function renderSnake(){
  content.innerHTML=canvasMarkup(640,448)+'<div class="dpad"><span class="empty"></span><button data-dir="up">▲</button><span class="empty"></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>';
- const ctx=canvasContext(),size=32,cols=20,rows=14;
+ const ctx=canvasContext(),size=32,cols=20,rows=14,tickRate=gameDifficulty==='easy'?170:gameDifficulty==='hard'?90:125;
  let snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}],dir={x:0,y:0},next={x:0,y:0},food={x:13,y:7},score=0,alive=true,started=false;
  function placeFood(){do{food={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)}}while(snake.some(p=>p.x===food.x&&p.y===food.y))}
  function draw(){
@@ -262,12 +276,12 @@ function renderSnake(){
   snake.unshift(head);
   if(head.x===food.x&&head.y===food.y){score+=10;setStats(score,'SCORE');saveBest('snake',score);placeFood()}else snake.pop();
   draw();
- },125);
+ },tickRate);
  draw();cleanupGame=function(){clearInterval(timer);document.removeEventListener('keydown',key)};
 }
 function renderBreakout(){
  content.innerHTML=canvasMarkup(640,420);
- const ctx=canvasContext();let paddle={x:270,y:390,w:100,h:12},ball={x:320,y:360,dx:4,dy:-4,r:8},score=0,lives=3,active=true;
+ const easy=gameDifficulty==='easy',hard=gameDifficulty==='hard',paddleWidth=easy?122:hard?82:100,ballSpeed=easy?3:hard?5.2:4,paddleStep=easy?8:hard?5.5:7;const ctx=canvasContext();let paddle={x:(640-paddleWidth)/2,y:390,w:paddleWidth,h:12},ball={x:320,y:360,dx:ballSpeed,dy:-ballSpeed,r:8},score=0,lives=easy?5:hard?2:3,active=true;
  const bricks=[];for(let r=0;r<5;r++)for(let c=0;c<8;c++)bricks.push({x:36+c*72,y:45+r*29,w:62,h:18,on:true,row:r});
  let left=false,right=false;
  function key(e,on){if(['ArrowLeft','ArrowRight','a','d','A','D'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')left=on;else right=on}}
@@ -286,12 +300,12 @@ function renderBreakout(){
  function finish(msg){active=false;clearInterval(loop);setStatus('FINISHED');say(msg+' Final score: '+score+'.');scheduleAutoRestart(msg)}
  const loop=setInterval(()=>{
   if(!active)return;
-  if(left)paddle.x-=7;if(right)paddle.x+=7;paddle.x=Math.max(0,Math.min(640-paddle.w,paddle.x));
+  if(left)paddle.x-=paddleStep;if(right)paddle.x+=paddleStep;paddle.x=Math.max(0,Math.min(640-paddle.w,paddle.x));
   ball.x+=ball.dx;ball.y+=ball.dy;
   if(ball.x<ball.r||ball.x>640-ball.r)ball.dx*=-1;if(ball.y<ball.r)ball.dy=Math.abs(ball.dy);
-  if(ball.dy>0&&ball.y+ball.r>=paddle.y&&ball.y<paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){ball.dy=-Math.abs(ball.dy);ball.dx=((ball.x-(paddle.x+paddle.w/2))/(paddle.w/2))*5}
+  if(ball.dy>0&&ball.y+ball.r>=paddle.y&&ball.y<paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){ball.dy=-Math.abs(ball.dy);ball.dx=((ball.x-(paddle.x+paddle.w/2))/(paddle.w/2))*ballSpeed*1.25}
   for(const b of bricks){if(!b.on)continue;if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){b.on=false;ball.dy*=-1;score+=10;setStats(score);saveBest('breakout',score);break}}
-  if(ball.y>430){lives--;setStats(score);if(lives<=0){draw();finish('The ball got away.');return}ball={x:320,y:350,dx:4,dy:-4};say('Ball lost. '+lives+' lives left.')}
+  if(ball.y>430){lives--;setStats(score);if(lives<=0){draw();finish('The ball got away.');return}ball={x:320,y:350,dx:ballSpeed,dy:-ballSpeed};say('Ball lost. '+lives+' lives left.')}
   if(bricks.every(b=>!b.on)){draw();finish('Amazing run. You cleared every brick.');return}
   draw();
  },16);
@@ -299,12 +313,12 @@ function renderBreakout(){
 }
 function renderSpace(){
  content.innerHTML=canvasMarkup(640,420)+'<div class="game-inline-controls"><button class="small-control" id="shootBtn">FIRE / SPACE</button></div>';
- const ctx=canvasContext();let ship={x:320,y:370},bullets=[],enemies=[],score=0,lives=3,dir=1,level=1,active=true,fireReady=true;
+ const tune=gameDifficulty==='easy'?{lives:5,shipSpeed:7,enemySpeed:.72,fireDelay:150,bulletSpeed:11}:gameDifficulty==='hard'?{lives:2,shipSpeed:5,enemySpeed:1.35,fireDelay:300,bulletSpeed:8}:{lives:3,shipSpeed:6,enemySpeed:1,fireDelay:220,bulletSpeed:9};const ctx=canvasContext();let ship={x:320,y:370},bullets=[],enemies=[],score=0,lives=tune.lives,dir=1,level=1,active=true,fireReady=true;
  function spawn(){enemies=[];for(let r=0;r<2+Math.min(level,3);r++)for(let c=0;c<7;c++)enemies.push({x:80+c*75,y:45+r*42,w:29,h:22,on:true})}
  spawn();let left=false,right=false,shoot=false;
  function keydown(e){if(['ArrowLeft','ArrowRight','a','d',' ','Spacebar'].includes(e.key)){e.preventDefault()}if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')right=true;if(e.code==='Space'||e.key===' ')shoot=true}
  function keyup(e){if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')right=false;if(e.code==='Space'||e.key===' ')shoot=false}
- function fire(){if(fireReady&&active){bullets.push({x:ship.x,y:ship.y-18});fireReady=false;setTimeout(()=>fireReady=true,220)}}
+ function fire(){if(fireReady&&active){bullets.push({x:ship.x,y:ship.y-18});fireReady=false;setTimeout(()=>fireReady=true,tune.fireDelay)}}
  $('#shootBtn').addEventListener('pointerdown',()=>{shoot=true});$('#shootBtn').addEventListener('pointerup',()=>{shoot=false});$('#shootBtn').addEventListener('pointerleave',()=>{shoot=false});
  function draw(){
   ctx.fillStyle='#080f20';ctx.fillRect(0,0,640,420);
@@ -318,10 +332,10 @@ function renderSpace(){
  function end(){active=false;clearInterval(loop);setStatus('FINISHED');say('Mission ended. Final score: '+score+'. Restart to launch again.');scheduleAutoRestart('Mission ended.');}
  function update(){
   if(!active)return;
-  if(left)ship.x-=6;if(right)ship.x+=6;ship.x=Math.max(22,Math.min(618,ship.x));
+  if(left)ship.x-=tune.shipSpeed;if(right)ship.x+=tune.shipSpeed;ship.x=Math.max(22,Math.min(618,ship.x));
   if(shoot)fire();
-  bullets.forEach(b=>b.y-=9);bullets=bullets.filter(b=>b.y>-10);
-  let edge=false;enemies.forEach(en=>{if(!en.on)return;en.x+=dir*(1.2+level*.42);if(en.x<8||en.x+en.w>632)edge=true});
+  bullets.forEach(b=>b.y-=tune.bulletSpeed);bullets=bullets.filter(b=>b.y>-10);
+  let edge=false;enemies.forEach(en=>{if(!en.on)return;en.x+=dir*(1.2+level*.42)*tune.enemySpeed;if(en.x<8||en.x+en.w>632)edge=true});
   if(edge){dir*=-1;enemies.forEach(en=>{en.y+=17})}
   for(const b of bullets){for(const en of enemies){if(en.on&&b.x>en.x-4&&b.x<en.x+en.w+4&&b.y>en.y&&b.y<en.y+en.h){en.on=false;b.y=-20;score+=10;setStats(score);saveBest('space',score);break}}}
   if(enemies.some(en=>en.on&&en.y>340)){draw();end();return}
@@ -335,7 +349,8 @@ function renderSpace(){
 function render2048(){
  content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center"><div class="grid2048" id="board2048"></div><div class="game-inline-controls"><button class="small-control" data-move="up">▲</button></div><div class="game-inline-controls"><button class="small-control" data-move="left">◀</button><button class="small-control" data-move="down">▼</button><button class="small-control" data-move="right">▶</button></div></div>';
  let board=Array.from({length:4},()=>[0,0,0,0]),score=0,finished=false;
- function spawn(){const empty=[];board.forEach((r,y)=>r.forEach((v,x)=>{if(!v)empty.push({x,y})}));if(empty.length){const p=empty[Math.floor(Math.random()*empty.length)];board[p.y][p.x]=Math.random()<.9?2:4}}
+ const fourChance=gameDifficulty==='easy'?.05:gameDifficulty==='hard'?.22:.10;
+ function spawn(){const empty=[];board.forEach((r,y)=>r.forEach((v,x)=>{if(!v)empty.push({x,y})}));if(empty.length){const p=empty[Math.floor(Math.random()*empty.length)];board[p.y][p.x]=Math.random()<1-fourChance?2:4}}
  function draw(){const el=$('#board2048');el.innerHTML=board.flat().map(v=>'<div class="tile v'+v+'">'+(v||'')+'</div>').join('');setStats(score,'SCORE');saveBest('2048',score)}
  function move(dx,dy){
   if(finished)return;let changed=false;
@@ -354,10 +369,10 @@ function render2048(){
  spawn();spawn();draw();cleanupGame=function(){document.removeEventListener('keydown',key)};
 }
 function renderMemory(){
- const emojis=['🌙','🪐','🌈','🍉','🎧','🦊','⚡','🍀'];let deck=emojis.concat(emojis);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ const pairCount=gameDifficulty==='easy'?6:gameDifficulty==='hard'?12:8,emojis=['🌙','🪐','🌈','🍉','🎧','🦊','⚡','🍀','🌻','🎯','🚀','🐳'];let deck=emojis.slice(0,pairCount).concat(emojis.slice(0,pairCount));for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
  content.innerHTML='<div class="memory-grid" id="memoryGrid"></div>';let first=null,lock=false,moves=0,matches=0,timer=null;
  function draw(){const g=$('#memoryGrid');g.innerHTML=deck.map((v,i)=>'<button class="memory-card" data-i="'+i+'" aria-label="Card '+(i+1)+'">?</button>').join('');}
- function flip(btn){if(lock||btn.classList.contains('flipped')||btn.classList.contains('matched'))return;const i=Number(btn.dataset.i);btn.textContent=deck[i];btn.classList.add('flipped');if(first===null){first=btn;return}moves++;setStats(moves,'MOVES');first.classList.add('locked');btn.classList.add('locked');if(deck[Number(first.dataset.i)]===deck[i]){first.classList.remove('locked');btn.classList.remove('locked');first.classList.add('matched');btn.classList.add('matched');first=null;matches++;say(matches+' of 8 pairs found.');if(matches===8){setStatus('COMPLETE');say('All pairs found in '+moves+' moves. Great memory.');saveBest('memory',Math.max(1,100-moves));scheduleAutoRestart('All pairs matched.');}}else{lock=true;const a=first,b=btn;timer=setTimeout(()=>{a.textContent='?';b.textContent='?';a.classList.remove('flipped','locked');b.classList.remove('flipped','locked');first=null;lock=false},750)}}
+ function flip(btn){if(lock||btn.classList.contains('flipped')||btn.classList.contains('matched'))return;const i=Number(btn.dataset.i);btn.textContent=deck[i];btn.classList.add('flipped');if(first===null){first=btn;return}moves++;setStats(moves,'MOVES');first.classList.add('locked');btn.classList.add('locked');if(deck[Number(first.dataset.i)]===deck[i]){first.classList.remove('locked');btn.classList.remove('locked');first.classList.add('matched');btn.classList.add('matched');first=null;matches++;say(matches+' of '+pairCount+' pairs found.');if(matches===pairCount){setStatus('COMPLETE');say('All pairs found in '+moves+' moves. Great memory.');saveBest('memory',Math.max(1,100-moves));scheduleAutoRestart('All pairs matched.');}}else{lock=true;const a=first,b=btn;timer=setTimeout(()=>{a.textContent='?';b.textContent='?';a.classList.remove('flipped','locked');b.classList.remove('flipped','locked');first=null;lock=false},gameDifficulty==='easy'?1050:gameDifficulty==='hard'?500:750)}}
  draw();$('#memoryGrid').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)flip(b)});setStats(0,'MOVES');cleanupGame=function(){clearTimeout(timer)};
 }
 function renderTic(){
@@ -418,7 +433,7 @@ function renderTic(){
  }
 }
 function renderMines(){
- const rows=9,cols=9,total=10;let cells=[],over=false,revealed=0,flags=0;
+ const rows=9,cols=9,total=gameDifficulty==='easy'?6:gameDifficulty==='hard'?16:10;let cells=[],over=false,revealed=0,flags=0;
  for(let i=0;i<rows*cols;i++)cells.push({mine:false,n:0,open:false,flag:false});
  let placed=0;while(placed<total){const i=Math.floor(Math.random()*cells.length);if(!cells[i].mine){cells[i].mine=true;placed++}}
  function neighbours(i){const x=i%cols,y=Math.floor(i/cols),out=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx>=0&&nx<cols&&ny>=0&&ny<rows)out.push(ny*cols+nx)}return out}
@@ -433,21 +448,23 @@ function renderMines(){
 }
 function renderReaction(){
  content.innerHTML='<button class="reaction-zone" id="reactionZone">PRESS TO START<br><small style="display:block;font-size:10px;font-weight:400;margin-top:10px;color:#c1cede">Wait for green, then tap as fast as possible.</small></button>';
+ const rounds=gameDifficulty==='easy'?3:gameDifficulty==='hard'?7:5,waitMin=gameDifficulty==='easy'?2200:gameDifficulty==='hard'?900:1600,waitRange=gameDifficulty==='easy'?2200:gameDifficulty==='hard'?1700:2700;
  let phase='idle',timer=null,start=0,tries=[],best=0;
  const zone=$('#reactionZone');
- function begin(){phase='waiting';zone.className='reaction-zone waiting';zone.innerHTML='WAIT FOR GREEN...';setStatus('WAIT');const delay=1600+Math.random()*2700;timer=setTimeout(()=>{if(phase!=='waiting')return;phase='ready';start=performance.now();zone.className='reaction-zone ready';zone.textContent='NOW!';setStatus('GO')},delay)}
+ function begin(){phase='waiting';zone.className='reaction-zone waiting';zone.innerHTML='WAIT FOR GREEN...';setStatus('WAIT');const delay=waitMin+Math.random()*waitRange;timer=setTimeout(()=>{if(phase!=='waiting')return;phase='ready';start=performance.now();zone.className='reaction-zone ready';zone.textContent='NOW!';setStatus('GO')},delay)}
  zone.addEventListener('click',()=>{
   if(phase==='idle'||phase==='early'||phase==='done'){tries=[];setStats('—','BEST TIME',true);begin();return}
   if(phase==='waiting'){clearTimeout(timer);phase='early';zone.className='reaction-zone early';zone.innerHTML='TOO SOON!<br><small style="display:block;font-size:10px;font-weight:400;margin-top:10px">Tap to try again.</small>';setStatus('FALSE START');say('Wait until the screen turns green.');return}
-  if(phase==='ready'){const ms=Math.round(performance.now()-start);tries.push(ms);if(!best||ms<best)best=ms;zone.className='reaction-zone';if(tries.length<5){zone.innerHTML=ms+' ms<br><small style="display:block;font-size:10px;font-weight:400;margin-top:10px">Round '+tries.length+'/5 · Tap for the next round</small>';phase='done';setStats(ms,'LAST TIME',true);saveBest('reaction',ms,true);setStatus('NICE')}else{const avg=Math.round(tries.reduce((a,b)=>a+b,0)/tries.length);zone.innerHTML='AVERAGE: '+avg+' ms<br><small style="display:block;font-size:10px;font-weight:400;margin-top:10px">Tap to start a fresh set.</small>';phase='done';setStats(avg,'AVERAGE MS',true);saveBest('reaction',avg,true);setStatus('COMPLETE');say('Your five-round average is '+avg+' milliseconds.');scheduleAutoRestart('Five rounds complete.')}}});
+  if(phase==='ready'){const ms=Math.round(performance.now()-start);tries.push(ms);if(!best||ms<best)best=ms;zone.className='reaction-zone';if(tries.length<rounds){zone.innerHTML=ms+' ms<br><small style="display:block;font-size:10px;font-weight:400;margin-top:10px">Round '+tries.length+'/'+rounds+' · Tap for the next round</small>';phase='done';setStats(ms,'LAST TIME',true);saveBest('reaction',ms,true);setStatus('NICE')}else{const avg=Math.round(tries.reduce((a,b)=>a+b,0)/tries.length);zone.innerHTML='AVERAGE: '+avg+' ms<br><small style="display:block;font-size:10px;font-weight:400;margin-top:10px">Tap to start a fresh set.</small>';phase='done';setStats(avg,'AVERAGE MS',true);saveBest('reaction',avg,true);setStatus('COMPLETE');say('Your '+rounds+'-round average is '+avg+' milliseconds.');scheduleAutoRestart('Five rounds complete.')}}});
  setStats('—','BEST TIME',true);setStatus('READY');cleanupGame=function(){clearTimeout(timer)};
 }
 function renderWord(){
- const words=[['PLANET','A world that orbits a star'],['GALAXY','A huge collection of stars'],['ROCKET','A vehicle built for space'],['PUZZLE','A problem to solve'],['PIXEL','A tiny unit in a digital image'],['ORBIT','The path around a planet or star'],['COMET','An icy object with a glowing tail'],['CASTLE','A fortified royal home'],['JUNGLE','A dense tropical forest'],['SHIELD','Protection in a battle']];
- let round=0,score=0,remaining=60,done=false,timer=null,current=null;
- content.innerHTML='<div class="word-box"><div style="font:10px DM Mono;color:#8191a7" id="wordRound">WORD 1 / 5</div><div class="scramble-word" id="scrambleWord">----</div><div class="word-hint" id="wordHint">Hint appears here</div><input class="word-input" id="wordInput" maxlength="12" autocomplete="off" placeholder="YOUR GUESS"><div class="game-inline-controls"><button class="primary-btn" id="submitWord">SUBMIT GUESS ↗</button></div><div style="margin-top:14px;font:10px DM Mono;color:#8c9cb1" id="wordTime">60 SECONDS</div></div>';
+ const words=[['STAR','A bright object in space'],['MOON','Earth has one natural satellite'],['MARS','The red planet'],['PIXEL','A tiny unit in a digital image'],['ORBIT','The path around a planet or star'],['COMET','An icy object with a glowing tail'],['PLANET','A world that orbits a star'],['GALAXY','A huge collection of stars'],['ROCKET','A vehicle built for space'],['PUZZLE','A problem to solve'],['CASTLE','A fortified royal home'],['JUNGLE','A dense tropical forest'],['SHIELD','Protection in a battle'],['SATELLITE','An object that orbits a planet'],['ASTEROID','A rocky body orbiting the Sun'],['TELESCOPE','An instrument for viewing distant objects'],['OBSERVATORY','A place where the sky is studied'],['CONSTELLATION','A recognised pattern of stars']];
+ const pool=gameDifficulty==='easy'?words.filter(w=>w[0].length<=5):gameDifficulty==='hard'?words.filter(w=>w[0].length>=7):words.filter(w=>w[0].length>=5&&w[0].length<=7),timeLimit=gameDifficulty==='easy'?90:gameDifficulty==='hard'?40:60;
+ let round=0,score=0,remaining=timeLimit,done=false,timer=null,current=null;
+ content.innerHTML='<div class="word-box"><div style="font:10px DM Mono;color:#8191a7" id="wordRound">WORD 1 / 5</div><div class="scramble-word" id="scrambleWord">----</div><div class="word-hint" id="wordHint">Hint appears here</div><input class="word-input" id="wordInput" maxlength="16" autocomplete="off" placeholder="YOUR GUESS"><div class="game-inline-controls"><button class="primary-btn" id="submitWord">SUBMIT GUESS ↗</button></div><div style="margin-top:14px;font:10px DM Mono;color:#8c9cb1" id="wordTime">'+timeLimit+' SECONDS</div></div>';
  function scramble(w){let s=w.split('');for(let i=s.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}if(s.join('')===w)s.push(s.shift());return s.join('')}
- function next(){if(round>=5){end();return}current=words[Math.floor(Math.random()*words.length)];const shown=scramble(current[0]);$('#wordRound').textContent='WORD '+(round+1)+' / 5';$('#scrambleWord').textContent=shown;$('#wordHint').textContent=current[1];$('#wordInput').value='';$('#wordInput').focus()}
+ function next(){if(round>=5){end();return}current=pool[Math.floor(Math.random()*pool.length)];const shown=scramble(current[0]);$('#wordRound').textContent='WORD '+(round+1)+' / 5';$('#scrambleWord').textContent=shown;$('#wordHint').textContent=current[1];$('#wordInput').value='';$('#wordInput').focus()}
  function submit(){if(done)return;const v=$('#wordInput').value.trim().toUpperCase();if(!v)return;if(v===current[0]){score+=20;round++;setStats(score,'POINTS');saveBest('word',score);say('Correct. +20 points.');next()}else{say('Not quite. Try another arrangement.');$('#wordInput').select()}}
  function end(){done=true;clearInterval(timer);setStatus('FINISHED');$('#scrambleWord').textContent='DONE!';$('#wordHint').textContent='You scored '+score+' points.';$('#wordInput').disabled=true;$('#submitWord').disabled=true;$('#wordTime').textContent='TIME UP / COMPLETE';say('You solved '+round+' of 5 words. Restart to play again.');scheduleAutoRestart('Word game complete.');}
  $('#submitWord').addEventListener('click',submit);$('#wordInput').addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
@@ -547,21 +564,21 @@ function renderChess(){
   content.innerHTML='<div style="color:#f2efe6;text-align:center;padding:30px">Chess rules engine could not load. Check your internet connection and reopen Chess.</div>';setStatus('LOAD ERROR');return;
  }
  if(!chessModeChoice){
-  content.innerHTML='<div class="chess-mode-select"><div class="chess-mode-kicker">HIMAL ARCADE / CHESS</div><h3>Choose your game mode</h3><p>Select how you want to play before the board opens.</p><div class="chess-mode-options"><button class="chess-mode-option" id="chessVsBot"><span class="mode-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bot-metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".45" stop-color="#c9a85d"/><stop offset="1" stop-color="#756039"/></linearGradient></defs><path d="M32 8V15M27 8H37" stroke="#e5c66e" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="6" r="3" fill="#e5c66e"/><rect x="12" y="17" width="40" height="32" rx="10" fill="url(#bot-metal)" stroke="#fff0c6" stroke-width="2"/><rect x="17" y="23" width="30" height="18" rx="6" fill="#1b2822"/><circle cx="25" cy="32" r="3.5" fill="#8de3ce"/><circle cx="39" cy="32" r="3.5" fill="#8de3ce"/><path d="M25 52H39M20 49V56M44 49V56" stroke="#ddc27c" stroke-width="4" stroke-linecap="round"/><path d="M7 28H12M52 28H57" stroke="#ddc27c" stroke-width="3" stroke-linecap="round"/></svg></span><span class="mode-option-copy"><strong>PLAY AGAINST BOT</strong><span>You play White. The computer plays Black.</span></span></button><button class="chess-mode-option" id="chessLocalTwo"><span class="mode-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="players-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1c6"/><stop offset="1" stop-color="#aa8a4e"/></linearGradient></defs><circle cx="23" cy="21" r="9" fill="url(#players-gold)" stroke="#fff0c6" stroke-width="1.5"/><circle cx="43" cy="23" r="8" fill="#b9c9b5" stroke="#edf5e8" stroke-width="1.5"/><path d="M7 53C8 39 14 33 23 33S38 39 39 53Z" fill="url(#players-gold)" stroke="#fff0c6" stroke-width="1.5"/><path d="M33 53C34 41 38 36 45 36S57 42 58 53Z" fill="#829b88" stroke="#d6e4d2" stroke-width="1.5"/></svg></span><span class="mode-option-copy"><strong>TWO PLAYERS</strong><span>Two people take turns on this device.</span></span></button></div></div>';
+  content.innerHTML='<div class="chess-mode-select"><div class="chess-mode-kicker">HIMAL ARCADE / CHESS</div><h3>Choose your game mode</h3><p>Select how you want to play.</p><div class="chess-mode-options"><button class="chess-mode-option" id="chessVsBot"><span class="mode-option-copy"><strong>PLAY AGAINST BOT</strong><span>You play White. The computer plays Black.</span></span></button><button class="chess-mode-option" id="chessLocalTwo"><span class="mode-option-copy"><strong>TWO PLAYERS</strong><span>Two people take turns on this device.</span></span></button></div></div>';
   setStatus('CHOOSE MODE');say('Choose a mode to start Chess.');
   $('#chessVsBot').addEventListener('click',()=>{chessModeChoice='bot';renderChess()});
   $('#chessLocalTwo').addEventListener('click',()=>{chessModeChoice='local';renderChess()});
-  cleanupGame=function(){};
-  return;
+  cleanupGame=function(){};return;
  }
  if(chessModeChoice==='bot'&&!chessDifficulty){
-  content.innerHTML='<div class="chess-mode-select"><div class="chess-mode-kicker">HIMAL ARCADE / CHESS</div><h3>Choose bot strength</h3><p>Select a difficulty card to start the match.</p><div class="difficulty-options"><button class="difficulty-option" data-chess-difficulty="easy"><span class="difficulty-symbol"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M12 40H52" stroke="#d2b96f" stroke-width="4" stroke-linecap="round"/><rect x="18" y="13" width="28" height="23" rx="8" fill="#d7c18c" stroke="#fff0c6" stroke-width="2"/><circle cx="26" cy="24" r="3" fill="#26382c"/><circle cx="38" cy="24" r="3" fill="#26382c"/><path d="M25 31Q32 35 39 31" stroke="#26382c" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span class="difficulty-copy"><strong>EASY</strong><small>Casual moves · Relaxed game</small></span><span class="difficulty-bars"><i></i></span></button><button class="difficulty-option" data-chess-difficulty="medium"><span class="difficulty-symbol"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M12 40H52" stroke="#d2b96f" stroke-width="4" stroke-linecap="round"/><rect x="17" y="10" width="30" height="27" rx="8" fill="#bdad7d" stroke="#fff0c6" stroke-width="2"/><path d="M32 4V10M27 4H37" stroke="#e5c66e" stroke-width="2.5" stroke-linecap="round"/><circle cx="25" cy="23" r="3" fill="#24362b"/><circle cx="39" cy="23" r="3" fill="#24362b"/><path d="M25 31Q32 35 39 31" stroke="#24362b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8 17L12 20M52 20L56 17" stroke="#e5c66e" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="difficulty-copy"><strong>MEDIUM</strong><small>Thinks ahead · Balanced play</small></span><span class="difficulty-bars"><i></i><i></i></span></button><button class="difficulty-option" data-chess-difficulty="hard"><span class="difficulty-symbol"><svg viewBox="0 0 64 48" aria-hidden="true"><path d="M10 40H54" stroke="#d2b96f" stroke-width="4" stroke-linecap="round"/><path d="M15 35L18 12L28 22L32 7L37 22L47 12L50 35Z" fill="#e0c77f" stroke="#fff0c6" stroke-width="2" stroke-linejoin="round"/><path d="M22 31H43" stroke="#806d43" stroke-width="2"/><circle cx="18" cy="10" r="3" fill="#fff0c6"/><circle cx="32" cy="5" r="3" fill="#fff0c6"/><circle cx="47" cy="10" r="3" fill="#fff0c6"/></svg></span><span class="difficulty-copy"><strong>HARD</strong><small>Deeper search · Tougher rival</small></span><span class="difficulty-bars"><i></i><i></i><i></i></span></button></div><button id="chessBackMode" class="restart-btn" style="margin-top:12px">↶ BACK TO GAME MODE</button></div>';
-  setStatus('SELECT DIFFICULTY');setHelp(['BOT OPPONENT','EASY / MEDIUM / HARD'],'Easy chooses a random legal move. Medium looks ahead one reply. Hard searches further ahead.');
+  content.innerHTML='<div class="chess-mode-select difficulty-select"><div class="chess-mode-kicker">HIMAL ARCADE / CHESS</div><h3>Select difficulty</h3><p>Choose the strength of the computer opponent.</p><div class="difficulty-options"><button class="difficulty-option" data-chess-difficulty="easy" aria-label="Easy difficulty"><span class="difficulty-copy"><strong>EASY</strong></span><span class="difficulty-bars"><i></i></span></button><button class="difficulty-option" data-chess-difficulty="medium" aria-label="Medium difficulty"><span class="difficulty-copy"><strong>MEDIUM</strong></span><span class="difficulty-bars"><i></i><i></i></span></button><button class="difficulty-option" data-chess-difficulty="hard" aria-label="Hard difficulty"><span class="difficulty-copy"><strong>HARD</strong></span><span class="difficulty-bars"><i></i><i></i><i></i></span></button></div><button id="chessBackMode" class="restart-btn" style="margin-top:12px">BACK TO GAME MODE</button></div>';
+  setStatus('SELECT DIFFICULTY');setHelp(['EASY','MEDIUM','HARD'],'Choose a level. The chess match starts immediately after selection.');
   Array.from(content.querySelectorAll('[data-chess-difficulty]')).forEach(option=>option.addEventListener('click',()=>{chessDifficulty=option.dataset.chessDifficulty;renderChess()}));
   $('#chessBackMode').addEventListener('click',()=>{chessModeChoice=null;chessDifficulty=null;renderChess()});
   cleanupGame=function(){};return;
  }
- const mode=chessModeChoice,game=new Chess();let selected=null,legalTargets=[],pendingPromotion=null,botThinking=false,botTimer=null;
+ const mode=chessModeChoice,game=new Chess();
+ markPlay();let selected=null,legalTargets=[],pendingPromotion=null,botThinking=false,botTimer=null;
  const botColor='b';
  const glyphs={w:{k:'♔',q:'♕',r:'♖',b:'♗',n:'♘',p:'♙'},b:{k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'}};
  setHelp(mode==='bot'?['YOU: WHITE','BOT: BLACK',chessDifficulty.toUpperCase(),'UNDO PAIR']:['WHITE / BLACK','SAME DEVICE','UNDO MOVE'],mode==='bot'?'You play White. The bot plays Black after each of your moves. Undo removes the last pair of moves.':'Two players share this board. White moves first, then Black. Undo takes back one move.');
@@ -678,10 +695,10 @@ function renderChess(){
 }
 function renderSimon(){
  content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:15px"><div style="font:10px DM Mono;color:#9bacc1" id="simonNote">WATCH THE PATTERN</div><div class="word-pads"><button class="simon-pad pad-green" data-pad="0" aria-label="Green"></button><button class="simon-pad pad-red" data-pad="1" aria-label="Red"></button><button class="simon-pad pad-blue" data-pad="2" aria-label="Blue"></button><button class="simon-pad pad-yellow" data-pad="3" aria-label="Yellow"></button></div><button class="primary-btn" id="simonStart">START SEQUENCE</button></div>';
- const pads=$$('[data-pad]',content),seq=[],timers=[];let level=0,index=0,busy=true,started=false;
+ const pads=$$('[data-pad]',content),seq=[],timers=[];const flashGap=gameDifficulty==='easy'?850:gameDifficulty==='hard'?470:650,flashDuration=gameDifficulty==='easy'?520:gameDifficulty==='hard'?220:340;let level=0,index=0,busy=true,started=false;
  function later(fn,ms){const t=setTimeout(fn,ms);timers.push(t)}
  function light(i,duration){pads[i].classList.add('lit');later(()=>pads[i].classList.remove('lit'),duration)}
- function playSequence(){busy=true;index=0;$('#simonNote').textContent='WATCH THE PATTERN';setStatus('WATCH');seq.forEach((v,i)=>later(()=>light(v,340),i*650+350));later(()=>{busy=false;$('#simonNote').textContent='YOUR TURN — REPEAT IT';setStatus('YOUR TURN')},seq.length*650+350)}
+ function playSequence(){busy=true;index=0;$('#simonNote').textContent='WATCH THE PATTERN';setStatus('WATCH');seq.forEach((v,i)=>later(()=>light(v,flashDuration),i*flashGap+350));later(()=>{busy=false;$('#simonNote').textContent='YOUR TURN — REPEAT IT';setStatus('YOUR TURN')},seq.length*flashGap+flashDuration+350)}
  function addLevel(){seq.push(Math.floor(Math.random()*4));level=seq.length;setStats(level,'LEVEL');saveBest('simon',level);playSequence()}
  function fail(){busy=true;$('#simonNote').textContent='WRONG SEQUENCE — TRY AGAIN';setStatus('TRY AGAIN');say('You reached level '+level+'. Press restart to begin a new sequence.');started=false;$('#simonStart').textContent='TRY AGAIN';scheduleAutoRestart('Sequence failed.');}
  pads.forEach(p=>p.addEventListener('click',()=>{if(busy||!started)return;const n=Number(p.dataset.pad);light(n,170);if(n!==seq[index]){fail();return}index++;if(index===seq.length){busy=true;$('#simonNote').textContent='NICE! NEXT LEVEL...';setStatus('NICE');later(addLevel,850)}}));
