@@ -2638,14 +2638,21 @@ memberAuthModal.addEventListener('click',e=>{if(e.target===memberAuthModal)close
 $('#memberAuthToggle').addEventListener('click',()=>setMemberAuthMode(memberAuthMode==='signin'?'signup':'signin'));
 $('#memberAuthForm').addEventListener('submit',async e=>{e.preventDefault();if(!publicGamesClient)return;const email=$('#memberAuthEmail').value.trim(),password=$('#memberAuthPassword').value;if(password.length<8){setMemberAuthStatus('Use a password with at least 8 characters.');return}const b=$('#memberAuthSubmit');b.disabled=true;b.textContent=memberAuthMode==='signin'?'SIGNING IN…':'CREATING ACCOUNT…';let result;try{result=memberAuthMode==='signin'?await publicGamesClient.auth.signInWithPassword({email,password}):await publicGamesClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.href}})}catch(error){result={error}}b.disabled=false;b.textContent=memberAuthMode==='signin'?'SIGN IN':'CREATE ACCOUNT';if(result.error){setMemberAuthStatus(result.error.message);return}if(memberAuthMode==='signup'&&!result.data.session){setMemberAuthStatus('Check your email for the confirmation link, then return here to sign in.',true);return}setMemberAuthStatus('Signed in successfully.',true);setTimeout(closeMemberAuth,350)});
 $('#memberGoogleBtn').addEventListener('click',async()=>{if(!publicGamesClient)return;if(!memberGoogleEnabled){setMemberAuthStatus('Google sign-in is not configured. Use email and password, or enable Google in Supabase Auth provider settings.');return}const {error}=await publicGamesClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href}});if(error)setMemberAuthStatus(error.message)});
-if(publicGamesClient){publicGamesClient.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{memberSession=session||null;memberUser=session&&session.user&&!session.user.is_anonymous?session.user:null;renderMemberAuthState();if(memberIsSignedIn()&&memberAuthModal.classList.contains('open'))closeMemberAuth()},0)});publicGamesClient.auth.getSession().then(({data,error})=>{if(error)console.warn('Session restore:',error.message);memberSession=data&&data.session||null;memberUser=memberSession&&memberSession.user&&!memberSession.user.is_anonymous?memberSession.user:null;renderMemberAuthState()});checkMemberGoogleProvider()}
-else $('#communityFeed').innerHTML='<div class="community-feed-empty">Community services are not configured yet.</div>';
+/* Register game launching before optional account services; a service error must never disable the game library. */
 $('#gameGrid').addEventListener('click',e=>{
- const card=e.target.closest('.game-card');if(!card)return;
- if(card.dataset.id!=='ludo'&&ludoPartyMode){if(ludoPartyPeer)leaveLudoParty(true);else resetLudoPartySection();}
+ const card=e.target.closest('.game-card');if(!card||!$('#gameGrid').contains(card))return;
  if(card.dataset.communityPath){openCommunityGame(card.dataset.communityPath,card.dataset.name,card.dataset.id);return}
- openGame(card.dataset.id);
+ const id=card.dataset.id;if(!id||!gameInfo[id])return;
+ if(id!=='ludo'&&ludoPartyMode){if(ludoPartyPeer)leaveLudoParty(true);else resetLudoPartySection();}
+ openGame(id);
 });
+if(publicGamesClient){
+ try{
+  publicGamesClient.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{memberSession=session||null;memberUser=session&&session.user&&!session.user.is_anonymous?session.user:null;renderMemberAuthState();if(memberIsSignedIn()&&memberAuthModal.classList.contains('open'))closeMemberAuth()},0)});
+  publicGamesClient.auth.getSession().then(({data,error})=>{if(error)console.warn('Session restore:',error.message);memberSession=data&&data.session||null;memberUser=memberSession&&memberSession.user&&!memberSession.user.is_anonymous?memberSession.user:null;renderMemberAuthState()}).catch(error=>console.warn('Session restore failed:',error));
+  checkMemberGoogleProvider();
+ }catch(error){console.warn('Member services could not initialize:',error)}
+}else $('#communityFeed').innerHTML='<div class="community-feed-empty">Community services are not configured yet.</div>';
 $('#closeCommunityGame').addEventListener('click',closeCommunityGame);
 $('#communityGameModal').addEventListener('click',e=>{if(e.target===$('#communityGameModal'))closeCommunityGame()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#communityGameModal').classList.contains('open'))closeCommunityGame()});
