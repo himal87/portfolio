@@ -106,7 +106,7 @@ const $=s=>document.querySelector(s);
 const cfg=window.ONLINE_GAMES_SUPABASE||{};
 const configured=!!(window.supabase&&cfg.url&&cfg.publishableKey&&!cfg.url.includes('YOUR_')&&!cfg.publishableKey.includes('YOUR_'));
 const client=configured?window.supabase.createClient(cfg.url,cfg.publishableKey):null;
-let method='email',mode='signin',pendingPhone=null,currentUser=null;
+let method='email',mode='signin',pendingPhone=null,currentUser=null,googleProviderEnabled=false;
 const authNotice=$('#authNotice'),authStatus=$('#authStatus'),uploadStatus=$('#uploadStatus');
 function message(el,text,type){el.textContent=text;el.className=(el.id==='authNotice'?'notice':'status-line')+(text?' show':'')+(type?' '+type:'')}
 function normalisePhone(value){return value.trim().replace(/[()\s-]/g,'')}
@@ -162,12 +162,12 @@ async function syncProviderAvailability(){
   const googleEnabled=external.google===true;
   const phoneTab=document.querySelector('[data-method="phone"]');
   if(phoneTab)phoneTab.hidden=!phoneEnabled;
-  $('#googleBtn').hidden=!googleEnabled;
+  googleProviderEnabled=googleEnabled;
   const tabs=document.querySelector('.method-tabs');
   if(tabs)tabs.style.gridTemplateColumns=phoneEnabled?'1fr 1fr':'1fr';
   if(method==='phone'&&!phoneEnabled){method='email';restoreAuthForm();showMethod();}
   const unavailable=[];
-  if(!googleEnabled)unavailable.push('Google sign-in is not enabled yet; it requires a Google OAuth Client ID and Client Secret.');
+  if(!googleEnabled)unavailable.push('The Google sign-in button is available, but Google authentication is not active yet. A Google OAuth Web Client ID and Client Secret must be configured in Supabase.');
   if(!phoneEnabled)unavailable.push('Phone sign-in is not enabled yet; it requires an SMS provider.');
   notice.textContent=unavailable.length?'Email and password sign-in is available. '+unavailable.join(' '):'Email, Google, and phone sign-in are available.';
   notice.className='notice'+(unavailable.length?' warning show':' show');
@@ -263,7 +263,9 @@ $('#authForm').addEventListener('submit',async e=>{
  if(result.data.session)renderSession(result.data.session);
 });
 $('#googleBtn').addEventListener('click',async()=>{
- if(!client)return;setBusy($('#googleBtn'),true);
+ if(!client)return;
+ if(!googleProviderEnabled){message(authNotice,'Google sign-in is required, but the Google provider is currently disabled in Supabase. The button will work after a Google OAuth Web Client ID and Client Secret are configured in the Supabase Google provider settings. No sign-in request was sent.','warning');return;}
+ setBusy($('#googleBtn'),true);
  const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href}});
  if(error){
   setBusy($('#googleBtn'),false,'Continue with Google');
