@@ -669,13 +669,13 @@ function openGame(id,keepChessMode){
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
  activeGame=id;const info=gameInfo[id];
  content.removeAttribute('style');
- const onlineRoomGame=!!(roomPeer&&roomConn&&roomConn.open&&onlineGame===id)||(id==='ludo'&&ludoMode==='friends');
+ const onlineRoomGame=roomIsConnected()&&onlineGame===id;
  $('#modalIcon').textContent=info.icon;$('#modalTitle').textContent=info.title;$('#modalSub').textContent=onlineRoomGame?'ONLINE GAMES / MULTIPLAYER ONLINE':'ONLINE GAMES / '+info.sub+(id!=='chess'&&gameDifficulty?' / '+gameDifficulty.toUpperCase():'');
  $('#hudLabel').textContent=info.score;$('#hudScore').textContent='0';$('#hudBest').textContent=String(bestFor(id));$('#bestLabel').textContent='PERSONAL BEST';setStatus('PLAYING');say('');
  $('#gameModal .game-help h3').textContent=onlineRoomGame?'ROOM CONTROLS':'HOW TO PLAY';
  if(onlineRoomGame&&id==='tic')setHelp(['ONLINE MATCH','YOU ARE '+onlineSymbol],'Take turns placing X and O. Your move is sent to the other player automatically. Use Change Game to return to the multiplayer cards.');
  else if(onlineRoomGame&&id==='chess')setHelp(['ONLINE CHESS',onlineChessColor==='w'?'YOU ARE WHITE':'YOU ARE BLACK'],'Play legal chess moves against your friend. The board updates on both screens. Use Change Game to return to the multiplayer cards.');
- else if(onlineRoomGame&&id==='ludo')setHelp(['LUDO FRIEND ROOM',ludoPartyIsHost?'YOU ARE RED':'YOU ARE '+ludoColors[['red','green','yellow','blue'][ludoHumanSeat]]?.name,'BOTS FILL EMPTY SEATS'],'Roll a six to leave the yard, capture opponents and bring all four tokens home. The host validates actions and controls bot seats.');
+ else if(onlineRoomGame&&id==='ludo')setHelp(['LUDO FRIEND ROOM',roomSpectator?'SPECTATOR':'YOU ARE '+(ludoColors[ONLINE_LUDO_COLORS[roomPlayerIndex]]?.name||'PLAYER'),'BOTS FILL EMPTY SEATS'],'Roll a six to leave the yard, capture opponents and bring all four tokens home. The room host validates actions and controls bot seats.');
  else setHelp();
  $('#restartGame').hidden=false;
  $('#changeOnlineGame').hidden=!(roomIsConnected()&&onlineGame);
@@ -703,8 +703,8 @@ function openRoomLobby(){
 }
 function showOnlineGamePicker(){
  content.style.cssText='width:100%;min-height:330px;border:0;background:transparent;padding:0;display:block;overflow:auto;';
- content.innerHTML='<p class="room-lobby-intro"><strong>Choose a multiplayer game.</strong> Player seats are allocated up to the game’s limit. Other room members can watch but cannot take a seat in a full match.</p><div class="room-lobby-cards" id="roomLobbyCards"></div><div class="room-lobby-wait" id="roomLobbyWait">ROOM MEMBERS · '+roomMemberCount()+' CONNECTED</div>';
- const cards=$('#roomLobbyCards');['tic','chess','ludo'].forEach(id=>{
+ content.innerHTML='<p class="room-lobby-intro"><strong>'+(ludoPartyMode?'Choose Ludo for this room. Two to four people can play; bots fill any remaining seats.':'Choose a multiplayer game. Player seats are allocated up to the game’s limit. Other room members can watch but cannot take a seat in a full match.')+'</strong></p><div class="room-lobby-cards" id="roomLobbyCards"></div><div class="room-lobby-wait" id="roomLobbyWait">ROOM MEMBERS · '+roomMemberCount()+' CONNECTED</div>';
+ const cards=$('#roomLobbyCards');(ludoPartyMode?['ludo']:['tic','chess','ludo']).forEach(id=>{
   const source=$('#gameGrid .game-card[data-id="'+id+'"]');if(!source)return;
   const card=source.cloneNode(true);card.dataset.roomGame=id;card.style.display='block';card.setAttribute('role','button');card.setAttribute('tabindex','0');
   const type=card.querySelector('.game-type');if(type)type.textContent=id==='ludo'?'ONLINE · UP TO 4 PLAYERS':'ONLINE · 2 PLAYERS';
@@ -718,12 +718,12 @@ function returnToOnlineLobby(notifyPeer){
  if(!roomPeer&&!roomIsConnected())return;if(notifyPeer!==false)sendRoomMessage({type:'show-lobby'});
  onlineGame='';onlineChess=null;onlineChessColor='';onlineChessOver=false;ludoMode=null;ludoState=null;roomGameSeats.clear();roomPlayerIndex=roomRole==='host'?0:-1;roomSpectator=false;openRoomLobby();
 }
-function startOnlineGame(game,playerIndex,spectator,playerCount,ludoPlayers){
+function startOnlineGame(game,playerIndex,spectator,playerCount,ludoPlayers,ludoControllers,ludoDifficulty){
  if(!ONLINE_GAME_RULES[game]||!roomIsConnected())return;
  roomPlayerIndex=Number.isInteger(playerIndex)?playerIndex:-1;roomSpectator=!!spectator||roomPlayerIndex<0;roomPlayerCount=Math.max(1,Number(playerCount)||1);onlineGame=game;cancelAutoRestart();onlineChess=null;onlineChessOver=false;window.onlineChessSelected=null;
  onlineSymbol=roomPlayerIndex===0?'X':roomPlayerIndex===1?'O':'';
  if(game==='tic'){onlineBoard=Array(9).fill('');onlineTurn='X';onlineOver=false;openGame('tic',true)}
- else if(game==='ludo'){ludoMode='online';const players=Array.isArray(ludoPlayers)&&ludoPlayers.length?ludoPlayers.slice():ONLINE_LUDO_COLORS.slice(0,roomPlayerCount);ludoState=createLudoState(players,players.length);openGame('ludo',true);if(roomRole==='host')ludoBroadcastState()}
+ else if(game==='ludo'){ludoMode='online';gameDifficulty=ludoDifficulty||gameDifficulty||'medium';const players=Array.isArray(ludoPlayers)&&ludoPlayers.length===4?ludoPlayers.slice():ONLINE_LUDO_COLORS.slice();const humans=Math.max(1,Math.min(4,Number(playerCount)||1));ludoState=createLudoState(players,humans);if(Array.isArray(ludoControllers)&&ludoControllers.length===4)ludoState.controllers=ludoControllers.slice();openGame('ludo',true);if(roomRole==='host')ludoBroadcastState()}
  else{if(typeof window.Chess!=='function'){say('Chess engine did not load. Check your connection.');return}onlineChess=new Chess();onlineChessColor=roomPlayerIndex===0?'w':roomPlayerIndex===1?'b':'';openGame('chess',true)}
 }
 function leaveOnlineRoom(){
@@ -749,7 +749,7 @@ function restart(){
  }
  if(roomIsConnected()&&onlineGame==='tic'){resetOnlineBoard(true);return}
  if(roomConn&&roomConn.open&&onlineGame==='chess'&&onlineChess){sendRoomMessage({type:'chess-rematch'});onlineChess.reset();window.onlineChessSelected=null;renderOnlineChess();return}
- if(roomConn&&roomConn.open&&onlineGame==='ludo'&&ludoState){if(roomRole==='host'){ludoState=createLudoState(['red','yellow']);ludoBroadcastState();ludoRenderBoard();say('New online Ludo match. Red starts.')}else sendRoomMessage({type:'ludo-rematch-request'});return}
+ if(roomIsConnected()&&onlineGame==='ludo'&&ludoState){if(roomRole==='host')ludoResetOnlineMatch();else sendRoomMessage({type:'ludo-rematch-request'});return}
  if(activeGame==='ludo'&&ludoMode==='bots'&&ludoState){ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoState=createLudoState(['red','green','yellow','blue'],1);ludoRolling=false;ludoShowBoard();ludoScheduleCpu();say('New Ludo match. Red starts.');return}
  if(activeGame&&activeGame!=='room')openGame(activeGame,true);
 }
@@ -816,9 +816,20 @@ function ludoBroadcastState(){
  if(ludoMode==='friends'&&ludoPartyIsHost)ludoPartyConnections.forEach((conn,seat)=>{if(conn&&conn.open){try{conn.send({type:'ludo-party-state',state:snapshot,seat})}catch(e){}}});
  else if(ludoMode==='online'&&roomRole==='host'&&roomIsConnected())sendRoomMessage({type:'ludo-state',state:snapshot});
 }
+function ludoResetOnlineMatch(){
+ if(!ludoState)return;
+ const controllers=Array.isArray(ludoState.controllers)?ludoState.controllers.slice(0,4):ONLINE_LUDO_COLORS.map((_,seat)=>seat<roomPlayerCount?'human':'bot');
+ while(controllers.length<4)controllers.push('bot');
+ const players=ONLINE_LUDO_COLORS.slice();
+ ludoState=createLudoState(players,controllers.filter(x=>x==='human').length||1);
+ ludoState.controllers=controllers;
+ ludoRolling=false;if(ludoDieTimer){clearTimeout(ludoDieTimer);ludoDieTimer=null;}
+ ludoTimers.forEach(clearTimeout);ludoTimers=[];
+ ludoBroadcastState();ludoRenderBoard();say('New Ludo match. Player seats remain assigned.');ludoScheduleCpu();
+}
 function ludoHandleRoomMessage(msg,playerIndex){
  if(!msg||ludoMode!=='online'||roomRole!=='host'||activeGame!=='ludo'||!ludoState||playerIndex<1)return;
- if(msg.type==='ludo-rematch-request'){ludoState=createLudoState(ludoState.players.slice(),ludoState.players.length);ludoBroadcastState();ludoRenderBoard();say('New Ludo match. Player seats remain assigned.');return}
+ if(msg.type==='ludo-rematch-request'){ludoResetOnlineMatch();return}
  if(ludoState.turn!==playerIndex||ludoState.controllers?.[playerIndex]!=='human')return;
  if(msg.type==='ludo-roll-request'&&ludoState.dice===null&&!ludoRolling)ludoPerformRoll();
  if(msg.type==='ludo-move-request'&&Number.isInteger(msg.token)&&ludoLegalTokens().includes(msg.token))ludoPerformMove(msg.token);
@@ -1605,7 +1616,7 @@ function setupRoomGameEvents(conn,role){
  roomConn=conn;
  conn.on('data',msg=>{
   if(!msg||typeof msg!=='object')return;
-  if(msg.type==='game-selected'){startOnlineGame(msg.game,msg.playerIndex,msg.spectator,msg.playerCount,msg.ludoPlayers);return}
+  if(msg.type==='game-selected'){startOnlineGame(msg.game,msg.playerIndex,msg.spectator,msg.playerCount,msg.ludoPlayers,msg.ludoControllers,msg.ludoDifficulty);return}
   if(msg.type==='move')applyRemoteOnlineMove(msg);
   if(msg.type==='rematch')resetOnlineBoard(false);
   if(msg.type==='show-lobby')returnToOnlineLobby(false);
@@ -1623,11 +1634,11 @@ function assignLateRoomMember(conn){
  const max=(ONLINE_GAME_RULES[onlineGame]||{}).maxPlayers||1,used=new Set();
  roomGameSeats.forEach((seat,member)=>{if(member!==conn&&member&&member.open&&Number.isInteger(seat)&&seat>=1)used.add(seat)});
  let seat=-1;for(let i=1;i<max;i++)if(!used.has(i)){seat=i;break}
- if(onlineGame==='ludo'&&ludoState&&seat>=0){while(ludoState.players.length<=seat){const color=ONLINE_LUDO_COLORS[ludoState.players.length];if(!color)break;ludoState.players.push(color);ludoState.tokens.push([-1,-1,-1,-1]);ludoState.controllers.push('human')}if(seat>=ludoState.players.length)seat=-1}
+ if(onlineGame==='ludo'&&ludoState&&seat>=0){if(seat<ludoState.players.length){ludoState.controllers[seat]='human';roomPlayerCount=ludoState.controllers.filter(x=>x==='human').length;}else seat=-1}
  roomGameSeats.set(conn,seat);
- const packet={type:'game-selected',game:onlineGame,playerIndex:seat,spectator:seat<0,playerCount:onlineGame==='ludo'&&ludoState?ludoState.players.length:roomMemberCount(),ludoPlayers:onlineGame==='ludo'&&ludoState?ludoState.players.slice():null};
+ const packet={type:'game-selected',game:onlineGame,playerIndex:seat,spectator:seat<0,playerCount:onlineGame==='ludo'&&ludoState?ludoState.controllers.filter(x=>x==='human').length:roomMemberCount(),ludoPlayers:onlineGame==='ludo'&&ludoState?ludoState.players.slice():null,ludoControllers:onlineGame==='ludo'&&ludoState?ludoState.controllers.slice():null,ludoDifficulty:gameDifficulty||'medium'};
  try{conn.send(packet)}catch(e){}
- if(onlineGame==='ludo')ludoBroadcastState();else if(onlineGame==='tic')try{conn.send({type:'tic-state',board:onlineBoard.slice(),turn:onlineTurn,over:onlineOver})}catch(e){}else if(onlineGame==='chess'&&onlineChess)try{conn.send({type:'chess-state',fen:onlineChess.fen()})}catch(e){}
+ if(onlineGame==='ludo'){ludoBroadcastState();ludoRenderBoard();ludoScheduleCpu()}else if(onlineGame==='tic')try{conn.send({type:'tic-state',board:onlineBoard.slice(),turn:onlineTurn,over:onlineOver})}catch(e){}else if(onlineGame==='chess'&&onlineChess)try{conn.send({type:'chess-state',fen:onlineChess.fen()})}catch(e){}
  updateRoomLobbyStatus()
 }
 function handleIncomingRoomConnection(conn){
@@ -1647,7 +1658,7 @@ function handleIncomingRoomConnection(conn){
  });
  conn.on('close',()=>{
   const seat=roomGameSeats.has(conn)?roomGameSeats.get(conn):-1;clearPendingConnection(conn);roomConnections=roomConnections.filter(item=>item!==conn);roomGameSeats.delete(conn);if(roomConn===conn)roomConn=roomConnections.find(item=>item&&item.open)||null;
-  if(onlineGame==='ludo'&&ludoState&&seat>=1&&ludoState.controllers[seat]==='human'){ludoState.controllers[seat]='bot';ludoBroadcastState();ludoRenderBoard();ludoScheduleCpu()}
+  if(onlineGame==='ludo'&&ludoState&&seat>=1&&ludoState.controllers[seat]==='human'){ludoState.controllers[seat]='bot';roomPlayerCount=ludoState.controllers.filter(x=>x==='human').length;ludoBroadcastState();ludoRenderBoard();ludoScheduleCpu()}
   if(activeGame==='tic'||activeGame==='chess'||activeGame==='ludo'){setStatus('DISCONNECTED');say('A room member disconnected.')}
   updateRoomLobbyStatus()
  });
@@ -1715,9 +1726,10 @@ function launchRoomGame(game){
  const max=ONLINE_GAME_RULES[game].maxPlayers,conns=roomConnections.filter(conn=>conn&&conn.open);
  if(!conns.length){const wait=$('#roomLobbyWait');if(wait)wait.textContent='At least one other member must join before a multiplayer game can start.';return}
  roomGameSeats.clear();roomPlayerCount=Math.min(max,conns.length+1);
- const players=game==='ludo'?ONLINE_LUDO_COLORS.slice(0,roomPlayerCount):null;
- conns.forEach((conn,i)=>{const seat=i+1<max?i+1:-1;roomGameSeats.set(conn,seat);try{conn.send({type:'game-selected',game,playerIndex:seat,spectator:seat<0,playerCount:roomPlayerCount,ludoPlayers:players})}catch(e){}});
- startOnlineGame(game,0,false,roomPlayerCount,players);
+ const players=game==='ludo'?ONLINE_LUDO_COLORS.slice():null;
+ const controllers=game==='ludo'?players.map((_,seat)=>seat<roomPlayerCount?'human':'bot'):null;
+ conns.forEach((conn,i)=>{const seat=i+1<max?i+1:-1;roomGameSeats.set(conn,seat);try{conn.send({type:'game-selected',game,playerIndex:seat,spectator:seat<0,playerCount:roomPlayerCount,ludoPlayers:players,ludoControllers:controllers,ludoDifficulty:gameDifficulty||'medium'})}catch(e){}});
+ startOnlineGame(game,0,false,roomPlayerCount,players,controllers,gameDifficulty||'medium');
  if(game==='ludo')ludoBroadcastState();
  else if(game==='tic')sendRoomMessage({type:'tic-state',board:onlineBoard.slice(),turn:onlineTurn,over:onlineOver});
  else if(game==='chess'&&onlineChess)sendRoomMessage({type:'chess-state',fen:onlineChess.fen()});
@@ -2297,7 +2309,7 @@ advertiseForm.addEventListener('submit',async e=>{
 $$('[data-contact-placeholder]').forEach(link=>link.addEventListener('click',event=>event.preventDefault()));
 
 $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
-$('#createRoomBtn').addEventListener('click',()=>ludoPartyMode?makeLudoPartyRoom():makeRoom());$('#acceptRoomRequest').addEventListener('click',acceptRoomRequest);$('#rejectRoomRequest').addEventListener('click',rejectRoomRequest);$('#joinRoomBtn').addEventListener('click',()=>ludoPartyMode?joinLudoPartyRoom():joinRoom());$('#joinRoomInput').addEventListener('input',e=>{e.target.value=e.target.value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4)});$('#joinRoomInput').addEventListener('keydown',e=>{if(e.key==='Enter')(ludoPartyMode?joinLudoPartyRoom():joinRoom())});$('#copyRoomCode').addEventListener('click',async()=>{const code=ludoPartyMode?ludoPartyCode:roomCode;if(!code)return;try{await navigator.clipboard.writeText(code);if(ludoPartyMode)ludoPartyStatus('host','Ludo room code copied. Share it with your friends.','good');else roomStatus('host','Room code copied. Send it to your friend.','good')}catch(e){if(ludoPartyMode)ludoPartyStatus('host','Your code is '+code+'. Select and copy it.','good');else roomStatus('host','Your code is '+code+'. Select and copy it.','good')}});
+$('#createRoomBtn').addEventListener('click',makeRoom);$('#acceptRoomRequest').addEventListener('click',acceptRoomRequest);$('#rejectRoomRequest').addEventListener('click',rejectRoomRequest);$('#joinRoomBtn').addEventListener('click',joinRoom);$('#joinRoomInput').addEventListener('input',e=>{e.target.value=e.target.value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4)});$('#joinRoomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('#copyRoomCode').addEventListener('click',async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);roomStatus('host','Room code copied. Share it with your friends.','good')}catch(e){roomStatus('host','Your code is '+roomCode+'. Select and copy it.','good')}});
 window.addEventListener('popstate',function(){if(ludoPartyPeer)leaveLudoParty(true);else if(roomPeer||roomConn)leaveOnlineRoom()});
 window.addEventListener('pagehide',function(){if(ludoPartyPeer){try{if(ludoPartyGuestConn)ludoPartyGuestConn.close();ludoPartyConnections.forEach(conn=>conn.close());ludoPartyPeer.destroy()}catch(e){}}if(roomPeer){try{if(roomConn)roomConn.close();roomPeer.destroy()}catch(e){}}});
 document.addEventListener('click',e=>{if(window.innerWidth<=760&&$('#sidebar').classList.contains('open')&&!e.target.closest('#sidebar')&&!e.target.closest('#menuToggle'))$('#sidebar').classList.remove('open')});
