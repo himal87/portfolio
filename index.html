@@ -829,10 +829,10 @@ const ludoColors={
 const ludoStart={red:0,green:13,yellow:26,blue:39};
 const ludoSafe=[0,8,13,21,26,34,39,47];
 const ludoBases={
- red:[[2,2],[4,2],[2,4],[4,4]],
- blue:[[10,2],[12,2],[10,4],[12,4]],
- green:[[2,10],[4,10],[2,12],[4,12]],
- yellow:[[10,10],[12,10],[10,12],[12,12]]
+ red:[[1.5,1.5],[3.5,1.5],[1.5,3.5],[3.5,3.5]],
+ blue:[[10.5,1.5],[12.5,1.5],[10.5,3.5],[12.5,3.5]],
+ green:[[1.5,10.5],[3.5,10.5],[1.5,12.5],[3.5,12.5]],
+ yellow:[[10.5,10.5],[12.5,10.5],[10.5,12.5],[12.5,12.5]]
 };
 const ludoHomes={
  red:[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
@@ -1053,9 +1053,8 @@ function ludoDrawBoard(){
   ctx.fillStyle=meta.fill;ctx.fillRect(x,y,240,240);
   ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.strokeRect(x+2,y+2,236,236);
   // One circular white home bay per quadrant, with four matching color sockets.
-  ctx.beginPath();ctx.arc(x+140,y+140,87,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.strokeStyle=meta.dark;ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.arc(x+120,y+120,87,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.strokeStyle=meta.dark;ctx.lineWidth=3;ctx.stroke();
   ludoBases[z.c].forEach(cell=>{const cx=cell[0]*40+20,cy=cell[1]*40+20;ctx.beginPath();ctx.arc(cx,cy,19,0,Math.PI*2);ctx.fillStyle=meta.fill;ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.stroke();});
-  ctx.fillStyle='#ffffff';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(meta.name,x+140,y+32);
  });
  // Raised outer track with highlighted safe spaces.
  ludoTrack.forEach((cell,index)=>{
@@ -1089,8 +1088,7 @@ function ludoDrawBoard(){
  wedge([[360,240],[360,360],[300,300]],'blue');
  wedge([[360,360],[240,360],[300,300]],'yellow');
  wedge([[240,360],[240,240],[300,300]],'green');
- ctx.fillStyle='#202720';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('HOME',300,302);
- // Glossy, raised tokens. Their hit coordinates remain aligned with the track.
+ // Flat, clearly separated colored playing pieces, matching the supplied vector board.
  const occupied={};
  ludoState.players.forEach((color,playerIndex)=>{
   ludoState.tokens[playerIndex].forEach((progress,tokenIndex)=>{
@@ -1107,14 +1105,8 @@ function ludoDrawBoard(){
     ctx.save();ctx.shadowColor='rgba(255,245,185,.9)';ctx.shadowBlur=13;
     ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.strokeStyle='#fff6c6';ctx.lineWidth=3;ctx.stroke();ctx.restore();
    }
-   ctx.save();ctx.fillStyle='rgba(13,23,17,.28)';ctx.beginPath();ctx.ellipse(x+1,y+5,12,6,0,0,Math.PI*2);ctx.fill();ctx.restore();
-   ctx.save();ctx.shadowColor='rgba(12,20,14,.4)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
-   ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);
-   const sphere=ctx.createRadialGradient(x-5,y-6,1,x,y,15);
-   sphere.addColorStop(0,'#fff');sphere.addColorStop(.17,ludoColors[color].light);sphere.addColorStop(.55,ludoColors[color].fill);sphere.addColorStop(1,ludoColors[color].dark);
-   ctx.fillStyle=sphere;ctx.fill();ctx.restore();
-   ctx.beginPath();ctx.arc(x-4,y-5,3.2,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.82)';ctx.fill();
-   ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,12.5,0,Math.PI*2);ctx.stroke();
+   ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fillStyle=ludoColors[color].fill;ctx.fill();ctx.strokeStyle=ludoColors[color].dark;ctx.lineWidth=2;ctx.stroke();
+   ctx.beginPath();ctx.arc(x-3,y-3,4,0,Math.PI*2);ctx.fillStyle=ludoColors[color].light;ctx.fill();
    ludoHitTargets.push({x,y,player:playerIndex,token:tokenIndex,r:18});
   });
  });
