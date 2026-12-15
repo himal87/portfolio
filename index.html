@@ -358,7 +358,7 @@ function destroyRoom(){
 }
 function setupRoomGameEvents(conn,role){
  roomConn=conn;roomRole=role;
- conn.on('data',function(msg){
+ if(role!=='host')conn.on('data',function(msg){
   if(!msg||typeof msg!=='object')return;
   if(msg.type==='move')applyRemoteOnlineMove(msg);
   if(msg.type==='rematch')resetOnlineBoard(false);
@@ -423,7 +423,7 @@ function makeRoom(){
 function joinRoom(){
  const code=$('#joinRoomInput').value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4);
  $('#joinRoomInput').value=code;
- if(!/^\\d{4}$/.test(code)){roomStatus('join','Enter all four digits of your friend’s code.','bad');return}
+ if(!/^[0-9]{4}$/.test(code)){roomStatus('join','Enter all four digits of your friend’s code.','bad');return}
  if(!window.Peer){roomStatus('join','PeerJS could not load. Refresh and try again.','bad');return}
  destroyRoom();$('#joinRoomBtn').disabled=true;roomStatus('join','Connecting to the room service…');
  let peer;
