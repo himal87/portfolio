@@ -1242,7 +1242,7 @@ function openFriendRoomSection(game){
  $('#hostRoomStatus').textContent='Create a private '+title+' room. Your four-digit code will appear here.';
  $('#joinRoomStatus').textContent='Enter your friend’s four-digit '+title+' room code.';
  $('#friendGameStatus').textContent='Selected game: '+title+'. Generate a room code and share it, or enter your friend’s code. Once the host accepts the player, '+title+' will start automatically.';
- $('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
+ $$('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';
  section.scrollIntoView({behavior:'smooth',block:'start'});
  try{history.replaceState(history.state,'',location.pathname+location.search+'#friendPlay')}catch(e){}
