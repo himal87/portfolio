@@ -473,7 +473,37 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .ludo-front{box-shadow:inset 4px 4px 9px rgba(255,255,255,.98),inset -6px -7px 11px rgba(22,34,25,.22),0 3px 0 rgba(20,29,22,.55)}
 .ludo-die-face i{width:13px;height:13px;background:radial-gradient(circle at 30% 25%,#667b67 0%,#263b2b 42%,#09130c 82%);box-shadow:inset 0 2px 2px rgba(255,255,255,.3),0 2px 3px rgba(0,0,0,.5)}
 </style>
-</head>
+<style id="unified-game-control-layout">
+/* Keep every shared game action in one rail beneath Restart Game. */
+.game-window{width:min(1600px,99vw)!important;max-height:99vh!important}
+.game-window-body{grid-template-columns:minmax(0,1fr) 154px!important;gap:10px!important;padding:10px!important;align-items:stretch!important}
+.play-area{min-width:0;display:flex;flex-direction:column}
+.game-content{width:100%;min-height:min(76vh,760px)!important;height:min(76vh,760px);padding:10px!important;overflow:auto!important}
+.game-content:has(.game-canvas){min-height:0!important;height:min(76vh,760px)}
+.game-canvas{max-height:74vh!important;max-width:100%;object-fit:contain}
+.game-help{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;padding:9px!important;min-width:0}
+.game-help h3[hidden],#gameInstructions[hidden],#gameKeys[hidden],#gameMessage[hidden]{display:none!important}
+.game-help h3,.game-help p,.key-list,.game-message{display:none!important}
+#restartGame{order:0;margin:0}
+#changeGameDifficulty{order:1;margin:0}
+#snakeControls{order:2;margin:0}
+#changeOnlineGame{order:3;margin:0}
+#endOnlineRoom{order:4;margin:0}
+.snake-controls{padding:8px 4px!important}
+.snake-controls-label{display:none!important}
+.snake-controls .dpad{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%;gap:4px!important}
+.snake-controls .dpad button{height:38px!important}
+.game-reviews{order:5;width:100%;max-height:35vh;overflow:auto}
+.grid2048{width:min(100%,560px)!important}
+@media(max-width:760px){
+ .game-window-body{grid-template-columns:minmax(0,1fr)!important;padding:8px!important;gap:8px!important}
+ .game-content,.game-content:has(.game-canvas){height:auto;min-height:min(58vh,620px)!important}
+ .game-canvas{max-height:58vh!important}
+ .game-help{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important}
+ #restartGame,#changeGameDifficulty,#snakeControls,#changeOnlineGame,#endOnlineRoom,.game-reviews{grid-column:1/-1}
+ .game-reviews{max-height:none}
+}
+</style></head>
 <body>
 <header class="site-header"><div class="header-inner">
  <a class="brand" href="#home"><span class="brand-mark">H</span><span>ONLINE <em>GAMES</em></span></a>
@@ -597,7 +627,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 <div class="game-modal" id="gameModal" aria-hidden="true"><div class="game-window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
  <div class="game-window-head"><div class="game-window-title"><div class="mini-icon" id="modalIcon">NS</div><div><h2 id="modalTitle">Game title</h2><p id="modalSub">ONLINE GAMES / NOW PLAYING</p></div></div><div class="game-window-actions"><button class="fullscreen-game" id="toggleGameFullscreen" type="button" aria-label="Enter full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="close-game" id="closeGame" aria-label="Close game">×</button></div></div>
  <div class="game-window-body"><section class="play-area"><div class="game-hud"><div class="hud-box"><div class="hud-label" id="hudLabel">SCORE</div><div class="hud-value" id="hudScore">0</div></div><div class="hud-box"><div class="hud-label" id="bestLabel">PERSONAL BEST</div><div class="hud-value" id="hudBest">0</div></div><div class="hud-box"><div class="hud-label">STATUS</div><div class="hud-value" id="hudStatus">READY</div></div></div><div class="game-content" id="gameContent"></div></section>
- <aside class="game-help"><h3>HOW TO PLAY</h3><p id="gameInstructions">Instructions will appear here.</p><div class="key-list" id="gameKeys"></div><div class="game-message" id="gameMessage" aria-live="polite"></div><button class="restart-btn" id="restartGame">↻ RESTART GAME</button><button class="restart-btn" id="changeGameDifficulty" hidden>CHANGE LEVEL</button><div class="snake-controls" id="snakeControls" hidden><div class="snake-controls-label">ON-SCREEN CONTROLS</div><div class="dpad"><span class="empty"></span><button type="button" data-dir="up" aria-label="Move up">▲</button><span class="empty"></span><button type="button" data-dir="left" aria-label="Move left">◀</button><button type="button" data-dir="down" aria-label="Move down">▼</button><button type="button" data-dir="right" aria-label="Move right">▶</button></div></div><button class="restart-btn" id="changeOnlineGame" hidden>↶ CHANGE GAME</button><button class="restart-btn" id="endOnlineRoom" hidden>END ROOM</button></aside></div>
+ <aside class="game-help"><h3 hidden>GAME CONTROLS</h3><p id="gameInstructions" hidden>Instructions will appear here.</p><div class="key-list" id="gameKeys" hidden></div><div class="game-message" id="gameMessage" aria-live="polite" hidden></div><button class="restart-btn" id="restartGame">↻ RESTART GAME</button><button class="restart-btn" id="changeGameDifficulty" hidden>CHANGE LEVEL</button><div class="snake-controls" id="snakeControls" hidden><div class="snake-controls-label">ON-SCREEN CONTROLS</div><div class="dpad"><span class="empty"></span><button type="button" data-dir="up" aria-label="Move up">▲</button><span class="empty"></span><button type="button" data-dir="left" aria-label="Move left">◀</button><button type="button" data-dir="down" aria-label="Move down">▼</button><button type="button" data-dir="right" aria-label="Move right">▶</button></div></div><button class="restart-btn" id="changeOnlineGame" hidden>↶ CHANGE GAME</button><button class="restart-btn" id="endOnlineRoom" hidden>END ROOM</button></aside></div>
 </div></div>
 <div class="game-modal" id="communityGameModal" role="dialog" aria-modal="true" aria-label="Community game" aria-hidden="true">
  <div class="game-window">
