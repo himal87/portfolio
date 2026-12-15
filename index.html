@@ -166,7 +166,7 @@ function openGame(id,keepChessMode){
  renderers[id]();
  if(!onlineRoomGame&&id!=='chess'){
   const levelButton=document.createElement('button');levelButton.className='restart-btn';levelButton.textContent='CHANGE DIFFICULTY';
-  levelButton.addEventListener('click',()=>{gameDifficulty=null;cancelAutoRestart();renderDifficultyPicker(id)});
+  levelButton.addEventListener('click',()=>{cancelAutoRestart();cleanupGame();cleanupGame=function(){};gameDifficulty=null;renderDifficultyPicker(id)});
   content.appendChild(levelButton);
  }
 }
