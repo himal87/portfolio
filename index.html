@@ -246,12 +246,12 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 .game-reviews{width:100%;margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.15);color:var(--ink)}.game-reviews h3{font:700 10px 'IBM Plex Mono',monospace;margin-bottom:8px}.game-review-summary{font-size:10px;color:var(--muted);margin-bottom:10px}.game-review-item{background:#f5f2e9;border:1px solid #d6d0c1;padding:8px 10px;margin-top:6px}.game-review-stars{color:#b27b21;letter-spacing:.12em}.game-review-item p{font-size:10px;line-height:1.6;margin-top:3px}.game-review-item small{font:8px 'IBM Plex Mono',monospace;color:var(--muted)}.game-review-form{display:grid;grid-template-columns:110px 1fr;gap:7px;margin-top:10px}.game-review-form textarea{grid-column:1/-1;min-height:58px}.game-review-form button{grid-column:1/-1;justify-self:start;border:0;background:var(--ink);color:white;padding:10px 13px;font:700 8px 'IBM Plex Mono',monospace}.game-review-signin{border:1px solid #bdb8a9;background:transparent;padding:9px 12px;font:700 8px 'IBM Plex Mono',monospace}.community-modal-reviews{padding:15px 18px 20px;background:#f2efe6}@media(max-width:650px){.community-head{display:block}.community-compose-actions{margin-top:14px}.community-post{padding:14px}.community-comment-form{flex-direction:column}.community-comment-form button{padding:10px}.game-review-form{grid-template-columns:1fr}.game-review-form textarea,.game-review-form button{grid-column:1}.member-auth-card{padding:20px}}
 
 /* Dark mode */
-.header-inner>.theme-toggle{margin-left:14px;flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--ink);border-radius:50%;background:var(--ink);color:var(--paper);font-size:20px;line-height:1;cursor:pointer;transition:opacity .18s,transform .18s}
-.header-inner>.theme-toggle:hover{opacity:.84;transform:rotate(-8deg)}
+.header-inner>.theme-toggle{position:absolute;right:12px;top:50%;margin:0;flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--ink);border-radius:50%;background:var(--ink);color:var(--paper);font-size:20px;line-height:1;cursor:pointer;transform:translateY(-50%);transition:opacity .18s,transform .18s}
+.header-inner>.theme-toggle:hover{opacity:.84;transform:translateY(-50%) rotate(-8deg)}
 .header-inner>.theme-toggle:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 :root[data-theme="dark"] .header-inner>.theme-toggle{background:#f4f1e8;color:#17251f;border-color:#f4f1e8}
-@media(max-width:650px){.header-inner>.theme-toggle{margin-left:8px;flex-basis:31px;width:31px;height:31px;font-size:18px}.header-right{gap:7px}}
-@media(max-width:420px){.header-inner>.theme-toggle{margin-left:6px;flex-basis:29px;width:29px;height:29px}.header-right{gap:5px}}
+@media(max-width:650px){.header-inner>.theme-toggle{right:8px;flex-basis:31px;width:31px;height:31px;font-size:18px}.header-right{gap:7px;margin-right:44px}}
+@media(max-width:420px){.header-inner>.theme-toggle{right:7px;flex-basis:29px;width:29px;height:29px}.header-right{gap:5px;margin-right:40px}}
 :root[data-theme="dark"]{
  color-scheme:dark;
  --paper:#151b18;
