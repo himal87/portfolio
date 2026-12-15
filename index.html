@@ -446,6 +446,17 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 }
 
 </style>
+<style>
+/* Game layout: keep the playable surface large and move secondary actions out of it. */
+.game-window{width:min(1240px,98vw)!important;max-height:98vh!important}
+.game-window-body{grid-template-columns:minmax(0,1fr) 270px!important;gap:18px!important;padding:18px!important;align-items:start!important}
+.game-content{width:100%;min-height:440px!important;padding:16px!important;overflow:auto!important}
+.game-help{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;min-width:0}
+#changeGameDifficulty{margin-top:-4px}
+.game-reviews{width:100%;max-height:44vh;overflow:auto;margin-top:8px;padding-top:12px}
+.game-reviews[hidden]{display:none!important}
+@media(max-width:760px){.game-window-body{grid-template-columns:minmax(0,1fr)!important;padding:10px!important;gap:10px!important}.game-content{min-height:360px!important}.game-help{display:flex!important}.game-reviews{max-height:none}}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="header-inner">
@@ -570,7 +581,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 <div class="game-modal" id="gameModal" aria-hidden="true"><div class="game-window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
  <div class="game-window-head"><div class="game-window-title"><div class="mini-icon" id="modalIcon">NS</div><div><h2 id="modalTitle">Game title</h2><p id="modalSub">ONLINE GAMES / NOW PLAYING</p></div></div><div class="game-window-actions"><button class="fullscreen-game" id="toggleGameFullscreen" type="button" aria-label="Enter full screen" title="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="close-game" id="closeGame" aria-label="Close game">×</button></div></div>
  <div class="game-window-body"><section class="play-area"><div class="game-hud"><div class="hud-box"><div class="hud-label" id="hudLabel">SCORE</div><div class="hud-value" id="hudScore">0</div></div><div class="hud-box"><div class="hud-label" id="bestLabel">PERSONAL BEST</div><div class="hud-value" id="hudBest">0</div></div><div class="hud-box"><div class="hud-label">STATUS</div><div class="hud-value" id="hudStatus">READY</div></div></div><div class="game-content" id="gameContent"></div></section>
- <aside class="game-help"><h3>HOW TO PLAY</h3><p id="gameInstructions">Instructions will appear here.</p><div class="key-list" id="gameKeys"></div><div class="game-message" id="gameMessage" aria-live="polite"></div><button class="restart-btn" id="restartGame">↻ RESTART GAME</button><div class="snake-controls" id="snakeControls" hidden><div class="snake-controls-label">ON-SCREEN CONTROLS</div><div class="dpad"><span class="empty"></span><button type="button" data-dir="up" aria-label="Move up">▲</button><span class="empty"></span><button type="button" data-dir="left" aria-label="Move left">◀</button><button type="button" data-dir="down" aria-label="Move down">▼</button><button type="button" data-dir="right" aria-label="Move right">▶</button></div></div><button class="restart-btn" id="changeOnlineGame" hidden>↶ CHANGE GAME</button><button class="restart-btn" id="endOnlineRoom" hidden>END ROOM</button></aside></div>
+ <aside class="game-help"><h3>HOW TO PLAY</h3><p id="gameInstructions">Instructions will appear here.</p><div class="key-list" id="gameKeys"></div><div class="game-message" id="gameMessage" aria-live="polite"></div><button class="restart-btn" id="restartGame">↻ RESTART GAME</button><button class="restart-btn" id="changeGameDifficulty" hidden>CHANGE LEVEL</button><div class="snake-controls" id="snakeControls" hidden><div class="snake-controls-label">ON-SCREEN CONTROLS</div><div class="dpad"><span class="empty"></span><button type="button" data-dir="up" aria-label="Move up">▲</button><span class="empty"></span><button type="button" data-dir="left" aria-label="Move left">◀</button><button type="button" data-dir="down" aria-label="Move down">▼</button><button type="button" data-dir="right" aria-label="Move right">▶</button></div></div><button class="restart-btn" id="changeOnlineGame" hidden>↶ CHANGE GAME</button><button class="restart-btn" id="endOnlineRoom" hidden>END ROOM</button></aside></div>
 </div></div>
 <div class="game-modal" id="communityGameModal" role="dialog" aria-modal="true" aria-label="Community game" aria-hidden="true">
  <div class="game-window">
@@ -764,7 +775,7 @@ document.addEventListener('fullscreenchange',syncGameFullscreenButton);
 let autoRestartTimer=null;
 function ludoCancelMoveAnimation(){ludoMoveSequence++;if(ludoMoveTimer){clearTimeout(ludoMoveTimer);ludoMoveTimer=null;}ludoMoving=false;if(ludoState)ludoState.moving=false;}
 function cancelAutoRestart(){if(autoRestartTimer){clearTimeout(autoRestartTimer);autoRestartTimer=null}}
-function scheduleAutoRestart(note){cancelAutoRestart();const gameAtEnd=activeGame;if(!gameAtEnd||!modal.classList.contains('open'))return;say((note?note+' ':'')+'Restarting automatically in 3 seconds. Use Restart to start immediately.');autoRestartTimer=setTimeout(()=>{autoRestartTimer=null;if(activeGame===gameAtEnd&&modal.classList.contains('open'))restart()},3000)}
+function scheduleAutoRestart(note){cancelAutoRestart();if(!activeGame||!modal.classList.contains('open'))return;say((note?note+' ':'')+'Game finished. Rate your game below or restart when ready.');const panel=$('#gameReviewPanel');if(panel)panel.hidden=false;}
 function setHelp(keys,txt){$('#gameInstructions').textContent=txt||gameInfo[activeGame].help;$('#gameKeys').innerHTML=(keys||gameInfo[activeGame].keys).map(k=>'<span class="key">'+k+'</span>').join('')}
 function markPlay(){plays++;try{localStorage.setItem('himalArcadePlays',String(plays))}catch(e){}$('#playsStat').textContent=plays}
 function renderDifficultyPicker(id){
@@ -814,6 +825,8 @@ function openGame(id,keepChessMode){
  else if(onlineRoomGame&&id==='ludo')setHelp(['LUDO FRIEND ROOM',roomSpectator?'SPECTATOR':'YOU ARE '+(ludoColors[ONLINE_LUDO_COLORS[roomPlayerIndex]]?.name||'PLAYER'),'BOTS FILL EMPTY SEATS'],'Roll a six to leave the yard, capture opponents and bring all four tokens home. The room host validates actions and controls bot seats.');
  else setHelp();
  $('#restartGame').hidden=false;
+ $('#changeGameDifficulty').hidden=true;
+ const previousReview=$('#gameReviewPanel');if(previousReview)previousReview.remove();
  $('#changeOnlineGame').hidden=!(roomIsConnected()&&onlineGame);
  $('#endOnlineRoom').hidden=!(roomPeer||roomConn||ludoMode==='friends');
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
@@ -823,13 +836,17 @@ function openGame(id,keepChessMode){
  if(!onlineRoomGame&&id!=='chess'&&!gameDifficulty){renderDifficultyPicker(id);return;}
  if(onlineRoomGame||id!=='chess')markPlay();
  renderers[id]();
-  const reviewPanel=document.createElement('section');reviewPanel.className='game-reviews';reviewPanel.id='gameReviewPanel';content.appendChild(reviewPanel);renderGameReviews(id,reviewPanel);
+  const reviewPanel=document.createElement('section');reviewPanel.className='game-reviews';reviewPanel.id='gameReviewPanel';reviewPanel.hidden=true;$('#gameModal .game-help').appendChild(reviewPanel);renderGameReviews(id,reviewPanel);
+  const levelButton=$('#changeGameDifficulty');
+  const canChangeLevel=!onlineRoomGame&&(id==='chess'?chessModeChoice==='bot'&&!!chessDifficulty:!!gameDifficulty);
+  levelButton.hidden=!canChangeLevel;
+  levelButton.onclick=()=>{
+   cancelAutoRestart();cleanupGame();cleanupGame=function(){};
+   const panel=$('#gameReviewPanel');if(panel)panel.hidden=true;
+   if(id==='chess'){chessDifficulty=null;renderChess();return;}
+   gameDifficulty=null;renderDifficultyPicker(id);
+  };
   if(onlineRoomGame)mountRoomChatPanel();
- if(!onlineRoomGame&&id!=='chess'&&id!=='ludo'){
-  const levelButton=document.createElement('button');levelButton.className='restart-btn';levelButton.textContent='CHANGE DIFFICULTY';
-  levelButton.addEventListener('click',()=>{cancelAutoRestart();cleanupGame();cleanupGame=function(){};gameDifficulty=null;renderDifficultyPicker(id)});
-  content.appendChild(levelButton);
- }
 }
 function openRoomLobby(){
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};activeGame='room';chessModeChoice=null;window.onlineChessSelected=null;
@@ -881,7 +898,7 @@ function closeGame(){
  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';activeGame=null;
 }
 function restart(){
- cancelAutoRestart();if(activeGame==='ludo')ludoCancelMoveAnimation();
+ cancelAutoRestart();const reviewPanel=$('#gameReviewPanel');if(reviewPanel)reviewPanel.hidden=true;if(activeGame==='ludo')ludoCancelMoveAnimation();
  if(ludoMode==='friends'&&ludoState){
   if(ludoPartyIsHost){ludoState=createLudoState(['red','green','yellow','blue'],1);ludoState.controllers=['red','green','yellow','blue'].map((_,seat)=>seat===0||ludoPartyConnections.has(seat)?'human':'bot');ludoBroadcastState();ludoRenderBoard();say('New Ludo match. Red starts.');ludoScheduleCpu();}
   else if(ludoPartyGuestConn&&ludoPartyGuestConn.open)ludoPartyGuestConn.send({type:'ludo-party-rematch',seat:ludoHumanSeat});
