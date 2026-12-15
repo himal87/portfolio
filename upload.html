@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2efe6">
+<meta name="description" content="Sign in to Online Games and keep your own HTML games in your private library.">
+<title>Upload Your Game — Online Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f2efe6;--white:#fbfaf6;--ink:#202720;--muted:#74766d;--line:#d7d2c5;--red:#c84e36;--green:#526c58;--dark:#17251f;--yellow:#e5c66e}
+*{box-sizing:border-box}html{min-height:100%;background:var(--paper)}body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:Archivo,Arial,sans-serif;-webkit-font-smoothing:antialiased}button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.topbar{height:74px;border-bottom:1px solid var(--line);display:flex;align-items:center;background:var(--paper)}.topbar-inner{width:min(1160px,calc(100% - 48px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;letter-spacing:.07em}.brand-mark{height:31px;width:31px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:17px}.brand em{font-style:normal;color:var(--red)}.back-link{font-size:12px;font-weight:700;color:#5f665d}.back-link:hover{color:var(--red)}
+.page{width:min(1160px,calc(100% - 48px));margin:0 auto;padding:42px 0 64px}.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:26px}.eyebrow{font:10px 'IBM Plex Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--red)}h1{font-size:clamp(36px,5vw,58px);line-height:.98;letter-spacing:-.07em;margin:12px 0 10px}.intro p{font-size:14px;line-height:1.75;color:#676d63;max-width:590px;margin:0}.private-note{font:9px 'IBM Plex Mono',monospace;color:#647262;letter-spacing:.08em;white-space:nowrap;border:1px solid #c8d0c2;padding:10px 12px;background:#e9ede4}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.76fr);gap:18px;align-items:start}.panel{background:var(--white);border:1px solid var(--line);padding:26px;min-width:0}.panel-kicker{font:9px 'IBM Plex Mono',monospace;letter-spacing:.13em;color:var(--red);text-transform:uppercase}.panel h2{font-size:25px;letter-spacing:-.055em;line-height:1.05;margin:11px 0 8px}.panel-copy{color:#74766d;font-size:12px;line-height:1.7;margin:0 0 20px}
+.method-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:17px}.method-tab{border:1px solid var(--line);background:#f1eee6;color:#666b61;padding:11px 10px;font-size:11px;font-weight:700}.method-tab.active{background:var(--dark);color:#f6f2e8;border-color:var(--dark)}
+.mode-switch{display:flex;align-items:center;gap:7px;font-size:11px;color:#6d7168;margin:0 0 18px}.mode-switch button{border:0;background:none;color:var(--red);font-weight:800;padding:0;text-decoration:underline;text-underline-offset:3px}
+.field{display:block;margin:0 0 13px}.field label{display:block;font-size:10px;font-weight:800;color:#4d554b;margin:0 0 6px}.field input,.field textarea{width:100%;border:1px solid #cecabc;background:#fffefa;color:var(--ink);padding:12px 13px;font-size:13px;border-radius:0}.field input:focus,.field textarea:focus{outline:2px solid rgba(200,78,54,.28);border-color:var(--red)}.field input::placeholder,.field textarea::placeholder{color:#a09d91}.field textarea{resize:vertical;min-height:76px}
+.password-wrap{display:flex;gap:8px}.password-wrap input{min-width:0;flex:1}.show-pass{border:1px solid var(--line);background:#f1eee6;color:#555d53;padding:0 10px;font-size:10px;font-weight:700}.helper-row{display:flex;justify-content:flex-end;margin:-5px 0 14px}.quiet-link{border:0;background:transparent;color:var(--red);font-size:10px;font-weight:700;padding:3px 0}
+.primary{width:100%;border:0;background:var(--red);color:#fff;padding:14px 16px;font-size:11px;font-weight:800;letter-spacing:.04em}.primary:hover{background:#a93c29}.primary:disabled,.google-btn:disabled{opacity:.48;cursor:not-allowed}.or{display:flex;align-items:center;gap:11px;color:#969589;font:9px 'IBM Plex Mono',monospace;letter-spacing:.1em;margin:17px 0}.or:before,.or:after{content:"";height:1px;background:var(--line);flex:1}
+.google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;background:#fffefa;border:1px solid #cfcabc;color:#30372f;padding:12px;font-size:11px;font-weight:800}.google-btn svg{width:17px;height:17px}.notice{display:none;padding:11px 12px;margin:0 0 14px;font-size:11px;line-height:1.55;border:1px solid #c8d0c2;background:#edf1e8;color:#425342}.notice.show{display:block}.notice.error{border-color:#e0b7aa;background:#f6e8e2;color:#8d3928}.notice.warning{border-color:#e2d4a7;background:#f7f0d9;color:#725c24}
+.config-box{margin-top:15px;padding:13px;border:1px solid #e0d4ae;background:#f7f1df;color:#67582d;font-size:10px;line-height:1.65}.config-box strong{display:block;font-size:10px;margin-bottom:3px}.config-box code{font-family:'IBM Plex Mono',monospace;font-size:9px}
+aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px;margin-top:22px}.step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}.step-num{width:31px;height:31px;display:grid;place-items:center;background:var(--dark);color:#f4f1e8;font:10px 'IBM Plex Mono',monospace}.step strong{display:block;font-size:12px;margin:2px 0 4px}.step p{font-size:11px;line-height:1.6;color:#697165;margin:0}.file-rule{border-top:1px solid #cbd2c4;padding-top:15px;margin-top:21px;color:#64705f;font-size:10px;line-height:1.7}
+#libraryPanel{display:none;margin-top:18px}.user-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:15px;border-bottom:1px solid var(--line);margin-bottom:17px}.user-email{font-size:11px;color:#6c7168;overflow-wrap:anywhere}.small-btn{border:1px solid #bdb9ad;background:transparent;color:#4a544a;padding:8px 11px;font-size:9px;font-weight:800;letter-spacing:.04em}.small-btn:hover{border-color:var(--red);color:var(--red)}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload-grid .wide{grid-column:1/-1}.dropzone{position:relative;border:1px dashed #9ba596;background:#f4f5ee;padding:22px 16px;text-align:center;cursor:pointer}.dropzone:hover{border-color:var(--red);background:#f8f3e9}.dropzone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.dropzone strong{display:block;font-size:12px;margin:8px 0 4px}.dropzone small{font-size:10px;color:#74766d;line-height:1.5}.drop-icon{font-size:25px;color:var(--green)}.upload-help{font-size:10px;color:#77786e;line-height:1.55;margin:7px 0 15px}
+.games-list{display:grid;gap:8px;margin-top:17px}.empty-state{border:1px dashed #d1cdbf;padding:18px;text-align:center;color:#818175;font-size:11px}.game-row{border:1px solid var(--line);background:#fffefa;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}.game-row-main{min-width:0}.game-row-main strong{display:block;font-size:12px;overflow-wrap:anywhere}.game-row-main small{display:block;margin-top:4px;color:#858477;font:9px 'IBM Plex Mono',monospace}.game-row-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}.status-line{min-height:18px;font-size:10px;line-height:1.5;color:#6e7468;margin:10px 0 0}.status-line.error{color:#a13e2b}.status-line.success{color:#416348}
+.modal{position:fixed;inset:0;background:rgba(16,24,19,.84);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-card{width:min(1000px,100%);height:min(750px,88vh);background:#0f1713;border:1px solid #566454;display:flex;flex-direction:column}.modal-head{display:flex;align-items:center;justify-content:space-between;color:#f5f1e7;padding:12px 16px;font-size:11px}.modal-head button{border:1px solid #566454;background:#26372c;color:#fff;padding:8px 11px;font-size:10px}.modal iframe{width:100%;height:100%;border:0;background:#fff}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.private-note{white-space:normal}.topbar-inner,.page{width:calc(100% - 32px)}}
+@media(max-width:520px){.topbar{height:64px}.page{padding-top:30px}.panel{padding:19px}.upload-grid{grid-template-columns:1fr}.upload-grid .wide{grid-column:auto}.game-row{align-items:flex-start;flex-direction:column}.game-row-actions{justify-content:flex-start}.brand{font-size:11px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+<a class="brand" href="index.html"><span class="brand-mark">O</span><span>ONLINE <em>GAMES</em></span></a>
+<a class="back-link" href="index.html">← Back to games</a>
+</div></header>
+<main class="page">
+<section class="intro"><div><div class="eyebrow">YOUR PERSONAL GAME SPACE</div><h1>Keep your games.<br>Play them anywhere.</h1><p>Sign in to save your own browser games in a private library. Upload a single self-contained HTML game, then open it whenever you return.</p></div><div class="private-note">PRIVATE LIBRARY / YOUR ACCOUNT ONLY</div></section>
+
+<div class="layout" id="authLayout">
+<section class="panel" id="authPanel">
+<div class="panel-kicker">MEMBER ACCESS</div><h2 id="authHeading">Sign in to your space</h2><p class="panel-copy" id="authCopy">Use your email address or mobile number and password. You can also continue with Google.</p>
+<div class="notice" id="authNotice" role="status" aria-live="polite"></div>
+<div class="method-tabs" role="group" aria-label="Sign-in method"><button class="method-tab active" type="button" data-method="email">Email and password</button><button class="method-tab" type="button" data-method="phone">Mobile and password</button></div>
+<p class="mode-switch"><span id="modePrompt">New here?</span><button id="modeToggle" type="button">Create an account</button></p>
+<form id="authForm">
+<div class="field"><label id="identityLabel" for="identityInput">Email address</label><input id="identityInput" type="email" autocomplete="username" placeholder="you@example.com" required></div>
+<div class="field"><label for="passwordInput">Password</label><div class="password-wrap"><input id="passwordInput" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="8"><button class="show-pass" id="togglePassword" type="button">SHOW</button></div></div>
+<div class="field" id="confirmWrap" hidden><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Enter the password again" minlength="8"></div>
+<div class="helper-row" id="forgotRow"><button type="button" class="quiet-link" id="forgotBtn">Forgot password?</button></div>
+<div class="field" id="otpWrap" hidden><label for="otpInput">SMS verification code</label><input id="otpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div>
+<button class="primary" id="submitAuth" type="submit">SIGN IN</button>
+</form>
+<div class="or">OR</div>
+<button class="google-btn" type="button" id="googleBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.72-.06-1.25-.19-1.8H12v3.42h5.52a4.73 4.73 0 0 1-2.05 3.1v2.22h3.32c1.94-1.79 2.81-4.43 2.81-6.94Z"/><path fill="#34A853" d="M12 22c2.76 0 5.08-.91 6.78-2.48l-3.32-2.22c-.91.61-2.07.98-3.46.98-2.66 0-4.92-1.8-5.73-4.22H2.84v2.29A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.27 14.06a6 6 0 0 1 0-3.82V7.95H2.84a10 10 0 0 0 0 8.4l3.43-2.29Z"/><path fill="#EA4335" d="M12 5.98c1.5 0 2.83.52 3.89 1.54l2.92-2.92A9.78 9.78 0 0 0 12 2a10 10 0 0 0-9.16 5.95l3.43 2.29C7.08 7.78 9.34 5.98 12 5.98Z"/></svg>Continue with Google</button>
+<div class="config-box" id="configNotice"><strong>One-time connection setup required</strong>This page is ready, but account and upload services need the Supabase project URL and publishable key in <code>supabase-config.js</code>, plus the database/storage rules in <code>upload-setup.sql</code>. The sign-in buttons will activate after that connection is added.</div>
+<div class="status-line" id="authStatus" aria-live="polite"></div>
+</section>
+
+<aside class="panel">
+<div class="panel-kicker">HOW IT WORKS</div><h2>Your games, in one place.</h2><p class="panel-copy">A private space for the little games you make or collect.</p>
+<div class="steps">
+<div class="step"><span class="step-num">01</span><div><strong>Create your account</strong><p>Sign in with email, phone number, or your Google account.</p></div></div>
+<div class="step"><span class="step-num">02</span><div><strong>Upload your game</strong><p>Add a title and choose a self-contained HTML game file.</p></div></div>
+<div class="step"><span class="step-num">03</span><div><strong>Open it whenever you like</strong><p>Your uploads stay in your account's private game library.</p></div></div>
+</div>
+<div class="file-rule"><strong>FILE REQUIREMENTS</strong><br>Single-file HTML games (.html or .htm), up to 5 MB each. Games run in an isolated preview frame and cannot read this website's page or account session.</div>
+</aside>
+</div>
+
+<section class="panel" id="libraryPanel">
+<div class="user-row"><div><div class="panel-kicker">SIGNED IN</div><div class="user-email" id="userIdentity"></div></div><button class="small-btn" id="signOutBtn" type="button">SIGN OUT</button></div>
+<div class="panel-kicker">YOUR PRIVATE LIBRARY</div><h2>Upload a game</h2><p class="panel-copy">Save a self-contained HTML game to your account.</p>
+<form id="uploadForm">
+<div class="upload-grid">
+<div class="field"><label for="gameTitle">Game title</label><input id="gameTitle" maxlength="60" required placeholder="My arcade game"></div>
+<div class="field"><label for="gameFile">Game file</label><label class="dropzone" for="gameFile"><input id="gameFile" type="file" accept=".html,.htm,text/html" required><span class="drop-icon">↑</span><strong id="fileLabel">Choose an HTML file</strong><small>Click to browse · Maximum 5 MB</small></label></div>
+<div class="field wide"><label for="gameDescription">Description (optional)</label><textarea id="gameDescription" maxlength="240" placeholder="What is this game about?"></textarea></div>
+<div class="wide"><button class="primary" id="uploadButton" type="submit">UPLOAD TO MY LIBRARY</button></div>
+</div>
+</form>
+<div class="status-line" id="uploadStatus" aria-live="polite"></div>
+<div class="user-row" style="margin-top:26px"><div><div class="panel-kicker">SAVED FILES</div><div class="user-email">Games uploaded to this account</div></div><button class="small-btn" id="refreshGames" type="button">REFRESH</button></div>
+<div class="games-list" id="gamesList"><div class="empty-state">Your uploaded games will appear here.</div></div>
+</section>
+</main>
+
+<div class="modal" id="previewModal" role="dialog" aria-modal="true" aria-label="Game preview">
+<div class="modal-card"><div class="modal-head"><strong id="previewTitle">GAME PREVIEW</strong><button id="closePreview" type="button">CLOSE ×</button></div><iframe id="gameFrame" title="Uploaded game preview" sandbox="allow-scripts allow-forms allow-pointer-lock" referrerpolicy="no-referrer"></iframe></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const cfg=window.ONLINE_GAMES_SUPABASE||{};
+const configured=!!(window.supabase&&cfg.url&&cfg.publishableKey&&!cfg.url.includes('YOUR_')&&!cfg.publishableKey.includes('YOUR_'));
+const client=configured?window.supabase.createClient(cfg.url,cfg.publishableKey):null;
+let method='email',mode='signin',pendingPhone=null,currentUser=null;
+const authNotice=$('#authNotice'),authStatus=$('#authStatus'),uploadStatus=$('#uploadStatus');
+function message(el,text,type){el.textContent=text;el.className=(el.id==='authNotice'?'notice':'status-line')+(text?' show':'')+(type?' '+type:'')}
+function normalisePhone(value){return value.trim().replace(/[()\s-]/g,'')}
+function setBusy(button,busy,label){button.disabled=busy;button.dataset.label=button.dataset.label||button.textContent;button.textContent=busy?'PLEASE WAIT…':(label||button.dataset.label)}
+function showMode(){
+ $('#authHeading').textContent=mode==='signin'?'Sign in to your space':'Create your account';
+ $('#authCopy').textContent=mode==='signin'?'Use your email address or mobile number and password. You can also continue with Google.':'Create a private account to keep your uploaded games together.';
+ $('#modePrompt').textContent=mode==='signin'?'New here?':'Already have an account?';
+ $('#modeToggle').textContent=mode==='signin'?'Create an account':'Sign in instead';
+ $('#submitAuth').textContent=mode==='signin'?'SIGN IN':'CREATE ACCOUNT';
+ $('#confirmWrap').hidden=mode==='signin';
+ $('#forgotRow').hidden=mode!=='signin'||method!=='email';
+ $('#passwordInput').autocomplete=mode==='signin'?'current-password':'new-password';
+ $('#confirmPassword').required=mode==='signup';
+}
+function showMethod(){
+ const phone=method==='phone';
+ $('#identityLabel').textContent=phone?'Mobile number (include country code)':'Email address';
+ $('#identityInput').type=phone?'tel':'email';
+ $('#identityInput').inputMode=phone?'tel':'email';
+ $('#identityInput').autocomplete=phone?'tel':'username';
+ $('#identityInput').placeholder=phone?'+977 98XXXXXXXX':'you@example.com';
+ $('#identityInput').value='';
+ $('#forgotRow').hidden=mode!=='signin'||phone;
+ document.querySelectorAll('[data-method]').forEach(b=>b.classList.toggle('active',b.dataset.method===method));
+}
+function showOtp(){
+ $('#otpWrap').hidden=false;$('#identityInput').readOnly=true;$('#passwordInput').closest('.field').hidden=true;$('#confirmWrap').hidden=true;$('#forgotRow').hidden=true;$('#submitAuth').textContent='VERIFY PHONE';$('#authHeading').textContent='Verify your number';$('#authCopy').textContent='Enter the 6-digit code sent to '+pendingPhone+'.';
+}
+function restoreAuthForm(){
+ $('#otpWrap').hidden=true;$('#identityInput').readOnly=false;$('#passwordInput').closest('.field').hidden=false;showMode();
+}
+function showAuth(){
+ $('#authLayout').style.display='grid';$('#authPanel').style.display='block';$('#libraryPanel').style.display='none';
+ $('#configNotice').style.display=configured?'none':'block';
+ $('#submitAuth').disabled=!configured;$('#googleBtn').disabled=!configured;
+ if(!configured)message(authStatus,'Add your Supabase project URL and publishable key, then run upload-setup.sql to activate accounts and uploads.','warning');
+}
+async function loadGames(){
+ const host=$('#gamesList');host.innerHTML='<div class="empty-state">Loading your saved games…</div>';
+ const {data,error}=await client.from('user_games').select('id,title,description,storage_path,file_size,created_at').order('created_at',{ascending:false});
+ if(error){host.innerHTML='<div class="empty-state">Could not load your library: '+escapeHtml(error.message)+'</div>';return}
+ if(!data||!data.length){host.innerHTML='<div class="empty-state">No games saved yet. Upload your first HTML game above.</div>';return}
+ host.innerHTML='';
+ data.forEach(game=>{
+  const row=document.createElement('div');row.className='game-row';
+  const main=document.createElement('div');main.className='game-row-main';
+  const title=document.createElement('strong');title.textContent=game.title;
+  const meta=document.createElement('small');meta.textContent=formatBytes(game.file_size)+' · '+new Date(game.created_at).toLocaleDateString();
+  main.append(title,meta);
+  const actions=document.createElement('div');actions.className='game-row-actions';
+  const play=document.createElement('button');play.type='button';play.className='small-btn';play.textContent='PLAY';play.addEventListener('click',()=>previewGame(game));
+  const del=document.createElement('button');del.type='button';del.className='small-btn';del.textContent='DELETE';del.addEventListener('click',()=>deleteGame(game,del));
+  actions.append(play,del);row.append(main,actions);host.appendChild(row);
+ });
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function formatBytes(bytes){return bytes<1024?bytes+' B':(bytes/1048576).toFixed(2)+' MB'}
+async function previewGame(game){
+ message(uploadStatus,'Preparing a private preview…');
+ const {data,error}=await client.storage.from('user-games').createSignedUrl(game.storage_path,90);
+ if(error){message(uploadStatus,error.message,'error');return}
+ $('#previewTitle').textContent=game.title.toUpperCase();
+ $('#gameFrame').src=data.signedUrl;$('#previewModal').classList.add('open');message(uploadStatus,'');
+}
+function closePreview(){$('#previewModal').classList.remove('open');$('#gameFrame').src='about:blank'}
+async function deleteGame(game,button){
+ if(!confirm('Delete "'+game.title.replace(/"/g,'')+'" from your library?'))return;
+ button.disabled=true;
+ const removed=await client.storage.from('user-games').remove([game.storage_path]);
+ if(removed.error){button.disabled=false;message(uploadStatus,removed.error.message,'error');return}
+ const result=await client.from('user_games').delete().eq('id',game.id);
+ if(result.error){message(uploadStatus,'File removed, but its library entry could not be deleted: '+result.error.message,'error');}
+ else message(uploadStatus,'Game deleted from your library.','success');
+ await loadGames();
+}
+function showLibrary(user){
+ currentUser=user;$('#authLayout').style.display='none';$('#libraryPanel').style.display='block';
+ $('#userIdentity').textContent=user.email||user.phone||'Signed-in account';
+ $('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#fileLabel').textContent='Choose an HTML file';
+ message(uploadStatus,'');loadGames();
+}
+function renderSession(session){
+ if(session&&session.user)showLibrary(session.user);else{currentUser=null;showAuth()}
+}
+if(!configured){showAuth()}else{
+ client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>renderSession(session),0)});
+ client.auth.getSession().then(({data,error})=>{if(error)message(authStatus,error.message,'error');renderSession(data.session)});
+}
+document.querySelectorAll('[data-method]').forEach(button=>button.addEventListener('click',()=>{method=button.dataset.method;restoreAuthForm();showMethod();message(authNotice,'')}));
+$('#modeToggle').addEventListener('click',()=>{mode=mode==='signin'?'signup':'signin';restoreAuthForm();showMode();message(authNotice,'')});
+$('#togglePassword').addEventListener('click',()=>{const input=$('#passwordInput');input.type=input.type==='password'?'text':'password';$('#togglePassword').textContent=input.type==='password'?'SHOW':'HIDE'});
+$('#authForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!client)return;
+ const identity=method==='phone'?normalisePhone($('#identityInput').value):$('#identityInput').value.trim();
+ const password=$('#passwordInput').value;
+ if($('#otpWrap').hidden===false){
+  const token=$('#otpInput').value.trim();
+  if(!/^\d{6}$/.test(token)){message(authNotice,'Enter the 6-digit SMS code.','error');return}
+  setBusy($('#submitAuth'),true);
+  const {data,error}=await client.auth.verifyOtp({phone:pendingPhone,token,type:'sms'});
+  setBusy($('#submitAuth'),false,'VERIFY PHONE');
+  if(error){message(authNotice,error.message,'error');return}
+  if(data.session)renderSession(data.session);
+  else message(authNotice,'Phone verified. Sign in with your phone number and password.','success');
+  restoreAuthForm();$('#otpInput').value='';return;
+ }
+ if(method==='phone'&&!/^\+[1-9]\d{7,14}$/.test(identity)){message(authNotice,'Enter the full mobile number with country code, for example +97798XXXXXXXX.','error');return}
+ if(mode==='signup'&&password!==$('#confirmPassword').value){message(authNotice,'The passwords do not match.','error');return}
+ if(password.length<8){message(authNotice,'Use a password with at least 8 characters.','error');return}
+ setBusy($('#submitAuth'),true);
+ let result;
+ if(mode==='signin')result=await client.auth.signInWithPassword(method==='email'?{email:identity,password}:{phone:identity,password});
+ else if(method==='email')result=await client.auth.signUp({email:identity,password,options:{emailRedirectTo:window.location.href}});
+ else result=await client.auth.signUp({phone:identity,password});
+ setBusy($('#submitAuth'),false);
+ if(result.error){message(authNotice,result.error.message,'error');return}
+ if(mode==='signup'){
+  if(result.data.session){renderSession(result.data.session);return}
+  if(method==='phone'&&result.data.user){pendingPhone=identity;showOtp();message(authNotice,'A verification code has been sent by SMS.','success');return}
+  message(authNotice,'Check your email for the confirmation link, then return here to sign in.','success');return;
+ }
+ if(result.data.session)renderSession(result.data.session);
+});
+$('#googleBtn').addEventListener('click',async()=>{
+ if(!client)return;setBusy($('#googleBtn'),true);
+ const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href}});
+ if(error){setBusy($('#googleBtn'),false,'Continue with Google');message(authNotice,error.message,'error')}
+});
+$('#forgotBtn').addEventListener('click',async()=>{
+ if(!client||method!=='email')return;
+ const email=$('#identityInput').value.trim();if(!email){message(authNotice,'Enter your email address first.','error');return}
+ const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
+ message(authNotice,error?error.message:'If an account exists for that address, a password reset email has been sent.',error?'error':'success');
+});
+$('#signOutBtn').addEventListener('click',async()=>{
+ if(!client)return;const {error}=await client.auth.signOut();if(error)message(uploadStatus,error.message,'error');
+});
+$('#gameFile').addEventListener('change',()=>{
+ const file=$('#gameFile').files[0];$('#fileLabel').textContent=file?file.name:'Choose an HTML file';
+});
+$('#uploadForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!client||!currentUser)return;
+ const file=$('#gameFile').files[0],title=$('#gameTitle').value.trim(),description=$('#gameDescription').value.trim();
+ if(!file){message(uploadStatus,'Choose an HTML file first.','error');return}
+ if(!/\.html?$/i.test(file.name)){message(uploadStatus,'Only .html or .htm files are accepted.','error');return}
+ if(file.size>5*1024*1024){message(uploadStatus,'The file is larger than 5 MB.','error');return}
+ if(!title){message(uploadStatus,'Enter a title for your game.','error');return}
+ setBusy($('#uploadButton'),true);
+ const path=currentUser.id+'/'+crypto.randomUUID()+'.html';
+ const upload=await client.storage.from('user-games').upload(path,file,{contentType:'text/html',cacheControl:'3600',upsert:false});
+ if(upload.error){setBusy($('#uploadButton'),false,'UPLOAD TO MY LIBRARY');message(uploadStatus,upload.error.message,'error');return}
+ const saved=await client.from('user_games').insert({user_id:currentUser.id,title,description,storage_path:path,original_file_name:file.name,file_size:file.size});
+ if(saved.error){
+  await client.storage.from('user-games').remove([path]);
+  setBusy($('#uploadButton'),false,'UPLOAD TO MY LIBRARY');message(uploadStatus,saved.error.message,'error');return;
+ }
+ setBusy($('#uploadButton'),false,'UPLOAD TO MY LIBRARY');$('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#fileLabel').textContent='Choose an HTML file';
+ message(uploadStatus,'Your game has been saved to your private library.','success');loadGames();
+});
+$('#refreshGames').addEventListener('click',loadGames);
+$('#closePreview').addEventListener('click',closePreview);
+$('#previewModal').addEventListener('click',e=>{if(e.target===$('#previewModal'))closePreview()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()});
+showMode();showMethod();
+})();
+</script>
+</body>
+</html>
