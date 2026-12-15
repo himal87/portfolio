@@ -1764,6 +1764,7 @@ function ludoRenderBoard(){
  const complete=ludoState.tokens.reduce((n,row)=>n+row.filter(p=>p===58).length,0);
  $('#hudLabel').textContent='TOKENS HOME';$('#hudScore').textContent=complete+'/16';$('#hudBest').textContent=String(bestFor('ludo'));
  setStatus(ludoState.winner?'MATCH COMPLETE':'IN PROGRESS');
+ if(!ludoState.winner&&gameResultOutcome!==null)resetGameResult();
  if(ludoState.winner){
   const localIndex=ludoLocalPlayerIndex();
   if(localIndex>=0)showGameResult(ludoState.players[localIndex]===ludoState.winner?'win':'lose');
@@ -2072,7 +2073,7 @@ function renderReaction(){
  const zone=$('#reactionZone');
  function begin(){phase='waiting';zone.className='reaction-zone waiting';zone.innerHTML='WAIT FOR GREEN...';setStatus('WAIT');const delay=waitMin+Math.random()*waitRange;timer=setTimeout(()=>{if(phase!=='waiting')return;phase='ready';start=performance.now();zone.className='reaction-zone ready';zone.textContent='NOW!';setStatus('GO')},delay)}
  zone.addEventListener('click',()=>{
-  if(phase==='idle'||phase==='early'||phase==='done'){tries=[];setStats('—','BEST TIME',true);begin();return}
+  if(phase==='idle'||phase==='early'||phase==='done'){resetGameResult();tries=[];setStats('—','BEST TIME',true);begin();return}
   if(phase==='waiting'){clearTimeout(timer);phase='early';zone.className='reaction-zone early';zone.innerHTML='TOO SOON!<br><small style="display:block;font-size:10px;font-weight:400;margin-top:10px">Tap to try again.</small>';setStatus('FALSE START');say('Wait until the screen turns green.');return}
   if(phase==='ready'){const ms=Math.round(performance.now()-start);tries.push(ms);if(!best||ms<best)best=ms;zone.className='reaction-zone';if(tries.length<rounds){zone.innerHTML=ms+' ms<br><small style="display:block;font-size:10px;font-weight:400;margin-top:10px">Round '+tries.length+'/'+rounds+' · Tap for the next round</small>';phase='done';setStats(ms,'LAST TIME',true);saveBest('reaction',ms,true);setStatus('NICE')}else{const avg=Math.round(tries.reduce((a,b)=>a+b,0)/tries.length);zone.innerHTML='AVERAGE: '+avg+' ms<br><small style="display:block;font-size:10px;font-weight:400;margin-top:10px">Tap to start a fresh set.</small>';phase='done';setStats(avg,'AVERAGE MS',true);saveBest('reaction',avg,true);setStatus('COMPLETE');say('Your '+rounds+'-round average is '+avg+' milliseconds.');scheduleAutoRestart('Five rounds complete.')}}});
  setStats('—','BEST TIME',true);setStatus('READY');cleanupGame=function(){clearTimeout(timer)};
@@ -2309,11 +2310,12 @@ function renderChess(){
  });
  promoEl.addEventListener('click',e=>{const b=e.target.closest('[data-promo]');if(!b||!pendingPromotion)return;attemptMove(pendingPromotion.from,pendingPromotion.to,b.dataset.promo)});
  $('#chessUndo').addEventListener('click',()=>{
+  resetGameResult();
   if(botTimer){clearTimeout(botTimer);botTimer=null;botThinking=false}
   if(game.undo()&&mode==='bot'&&game.history().length)game.undo();
   selected=null;pendingPromotion=null;promoEl.hidden=true;cancelAutoRestart();draw();
  });
- $('#chessNew').addEventListener('click',()=>{game.reset();selected=null;pendingPromotion=null;botThinking=false;clearTimeout(botTimer);botTimer=null;promoEl.hidden=true;cancelAutoRestart();draw()});
+ $('#chessNew').addEventListener('click',()=>{resetGameResult();game.reset();selected=null;pendingPromotion=null;botThinking=false;clearTimeout(botTimer);botTimer=null;promoEl.hidden=true;cancelAutoRestart();draw()});
  $('#chessMode').addEventListener('click',()=>{clearTimeout(botTimer);botTimer=null;botThinking=false;cancelAutoRestart();chessModeChoice=null;chessDifficulty=null;renderChess()});
  draw();if(mode==='bot'&&game.turn()==='b')scheduleBotMove();setStats(0,'MOVES');
  cleanupGame=function(){clearTimeout(botTimer)};
@@ -2327,7 +2329,7 @@ function renderSimon(){
  function addLevel(){seq.push(Math.floor(Math.random()*4));level=seq.length;setStats(level,'LEVEL');saveBest('simon',level);playSequence()}
  function fail(){busy=true;$('#simonNote').textContent='WRONG SEQUENCE — TRY AGAIN';setStatus('TRY AGAIN');say('You reached level '+level+'. Press restart to begin a new sequence.');started=false;$('#simonStart').textContent='TRY AGAIN';scheduleAutoRestart('Sequence failed.');}
  pads.forEach(p=>p.addEventListener('click',()=>{if(busy||!started)return;const n=Number(p.dataset.pad);light(n,170);if(n!==seq[index]){fail();return}index++;if(index===seq.length){busy=true;$('#simonNote').textContent='NICE! NEXT LEVEL...';setStatus('NICE');later(addLevel,850)}}));
- $('#simonStart').addEventListener('click',()=>{seq.length=0;level=0;index=0;started=true;busy=true;$('#simonStart').textContent='SEQUENCE RUNNING';say('Repeat each sequence in order.');addLevel()});
+ $('#simonStart').addEventListener('click',()=>{resetGameResult();seq.length=0;level=0;index=0;started=true;busy=true;$('#simonStart').textContent='SEQUENCE RUNNING';say('Repeat each sequence in order.');addLevel()});
  setStats(0,'LEVEL');cleanupGame=function(){timers.forEach(clearTimeout)};
 }
 /* Metered TURN credentials let browsers connect across different NATs and countries.
@@ -2806,6 +2808,7 @@ function chessPieceSvg(color,type){
  return '<svg class="chess-piece-svg" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="'+uid+'-body" x1="0" y1="0" x2="1" y2="0">'+bodyStops+'</linearGradient><linearGradient id="'+uid+'-edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="'+(white?'#695637':'#d8dce4')+'"/><stop offset=".28" stop-color="'+(white?'#fff8e3':'#50545e')+'"/><stop offset=".56" stop-color="'+edge+'"/><stop offset="1" stop-color="'+(white?'#5e4c2f':'#e9ecf2')+'"/></linearGradient></defs><g>'+base+collar+form+'<path d="M27 82 C29 78 32 76 35 75" fill="none" stroke="'+(white?'#fff':'#e8ebf1')+'" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g></svg>';
 }
 function renderOnlineChess(initialMotion){
+ resetGameResult();
  const game=onlineChess;if(!game)return;
  content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"><div id="onlineChessStatus" style="font:11px IBM Plex Mono;color:#e3e8d9;text-align:center"></div><div class="chess-board" id="onlineChessBoard" role="grid" aria-label="Online chess board"></div><div class="chess-controls"><button id="onlineChessNew">NEW MATCH</button></div><div class="chess-moves" id="onlineChessMoves">Moves will appear here.</div></div>';
  const boardEl=$('#onlineChessBoard');
@@ -2884,7 +2887,7 @@ function applyRemoteOnlineMove(msg){
  if(!finishOnlineBoard()){setStatus(onlineSymbol&&onlineTurn===onlineSymbol?'YOUR TURN':roomSpectator?'SPECTATING':'THEIR TURN');say(roomSpectator?'A player made a move.':onlineSymbol&&onlineTurn===onlineSymbol?'Your friend moved. Your turn.':'A move was made.');drawOnlineBoard()}
 }
 function resetOnlineBoard(send){
- cancelAutoRestart();onlineBoard=Array(9).fill('');onlineTurn='X';onlineOver=false;
+ resetGameResult();cancelAutoRestart();onlineBoard=Array(9).fill('');onlineTurn='X';onlineOver=false;
  if(send&&roomConn&&roomConn.open)sendRoomMessage({type:'rematch'});
  if(activeGame==='tic'){setStatus(onlineTurn===onlineSymbol?'YOUR TURN':'THEIR TURN');say('New match. X starts.');drawOnlineBoard()}
 }
