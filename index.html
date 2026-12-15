@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2efe6"><meta name="description" content="A small collection of free browser games. No sign-up or downloads.">
-<title>Himal Arcade — Small games. Good breaks.</title>
+<title>Online Games — Small games. Good breaks.</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -56,7 +56,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 </head>
 <body>
 <header class="site-header"><div class="header-inner">
- <a class="brand" href="#home"><span class="brand-mark">H</span><span>HIMAL <em>ARCADE</em></span></a>
+ <a class="brand" href="#home"><span class="brand-mark">H</span><span>ONLINE <em>GAMES</em></span></a>
  <nav class="site-nav" id="sidebar" aria-label="Main navigation"><button class="nav-link active" data-nav="home">Home</button><button class="nav-link" data-nav="games">All games</button><button class="nav-link" data-nav="friend">Play a friend</button><button class="nav-link" data-filter-nav="Arcade">Arcade</button><button class="nav-link" data-filter-nav="Puzzle">Puzzles</button><button class="nav-link" data-nav="about">About</button><button class="nav-link" id="randomNav">Pick for me ↗</button></nav>
  <div class="header-right"><span class="header-count"><strong id="headerGameCount">11</strong> GAMES / FREE TO PLAY</span><button class="menu-toggle" id="menuToggle" aria-label="Open menu">MENU</button></div>
 </div></header>
@@ -89,8 +89,8 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
    <article class="game-card" data-id="chess" data-category="Strategy" data-name="Chess"><div class="game-art art-chess"><span class="art-badge">11 / STRATEGY</span><svg viewBox="0 0 220 130"><g fill="#34483c"><path d="M66 102H154L146 91H74Z"/><path d="M76 87H144L138 77H82Z"/><path d="M91 75L86 54L101 60L110 35L119 60L134 54L129 75Z"/><circle cx="110" cy="27" r="8"/></g><path d="M56 108H164" stroke="#9b7654" stroke-width="4"/></svg><span class="art-play">OPEN ↗</span></div><div class="game-info"><div class="game-title-row"><span class="game-title">Chess</span><span class="game-type">CLASSIC</span></div><p class="game-desc">A full legal chess game with undo and promotion.</p><div class="game-meta"><span class="difficulty">STRATEGY</span><span class="launch">PLAY ↗</span></div></div></article>
   </div><div class="no-results" id="noResults">Nothing in the collection matches that search.</div>
  </section>
- <section class="about-strip" id="about"><div><strong>Made for the pause between things.</strong><p>A personal collection of small browser games, built to load quickly and play without an account.</p></div><span class="tiny-label">HIMAL ARCADE / 2026</span></section>
- <footer><span>© <span id="year"></span> HIMAL ARCADE</span><span>NO DOWNLOADS. NO SIGN-UP. <a href="https://himalkoirala.com.np">HIMAL KOIRALA.COM.NP ↗</a></span></footer>
+ <section class="about-strip" id="about"><div><strong>Made for the pause between things.</strong><p>A personal collection of small browser games, built to load quickly and play without an account.</p></div><span class="tiny-label">ONLINE GAMES / 2026</span></section>
+ <footer><span>© <span id="year"></span> ONLINE GAMES</span><span>NO DOWNLOADS. NO SIGN-UP. <a href="https://himalkoirala.com.np">HIMAL KOIRALA.COM.NP ↗</a></span></footer>
 </div></main>
 
 <div class="room-request-backdrop" id="roomRequestModal" aria-hidden="true">
@@ -104,7 +104,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 </div>
 
 <div class="game-modal" id="gameModal" aria-hidden="true"><div class="game-window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
- <div class="game-window-head"><div class="game-window-title"><div class="mini-icon" id="modalIcon">NS</div><div><h2 id="modalTitle">Game title</h2><p id="modalSub">HIMAL ARCADE / NOW PLAYING</p></div></div><button class="close-game" id="closeGame" aria-label="Close game">×</button></div>
+ <div class="game-window-head"><div class="game-window-title"><div class="mini-icon" id="modalIcon">NS</div><div><h2 id="modalTitle">Game title</h2><p id="modalSub">ONLINE GAMES / NOW PLAYING</p></div></div><button class="close-game" id="closeGame" aria-label="Close game">×</button></div>
  <div class="game-window-body"><section class="play-area"><div class="game-hud"><div class="hud-box"><div class="hud-label" id="hudLabel">SCORE</div><div class="hud-value" id="hudScore">0</div></div><div class="hud-box"><div class="hud-label" id="bestLabel">PERSONAL BEST</div><div class="hud-value" id="hudBest">0</div></div><div class="hud-box"><div class="hud-label">STATUS</div><div class="hud-value" id="hudStatus">READY</div></div></div><div class="game-content" id="gameContent"></div></section>
  <aside class="game-help"><h3>HOW TO PLAY</h3><p id="gameInstructions">Instructions will appear here.</p><div class="key-list" id="gameKeys"></div><div class="game-message" id="gameMessage" aria-live="polite"></div><button class="restart-btn" id="restartGame">↻ RESTART GAME</button><button class="restart-btn" id="changeOnlineGame" hidden>↶ CHANGE GAME</button><button class="restart-btn" id="endOnlineRoom" hidden>END ROOM</button></aside></div>
 </div></div>
@@ -150,7 +150,7 @@ function scheduleAutoRestart(note){cancelAutoRestart();const gameAtEnd=activeGam
 function setHelp(keys,txt){$('#gameInstructions').textContent=txt||gameInfo[activeGame].help;$('#gameKeys').innerHTML=(keys||gameInfo[activeGame].keys).map(k=>'<span class="key">'+k+'</span>').join('')}
 function markPlay(){plays++;try{localStorage.setItem('himalArcadePlays',String(plays))}catch(e){}$('#playsStat').textContent=plays}
 function renderDifficultyPicker(id){
- content.innerHTML='<div class="chess-mode-select difficulty-select"><div class="chess-mode-kicker">HIMAL ARCADE / '+gameInfo[id].title.toUpperCase()+'</div><h3>Select difficulty</h3><p>Choose your level before the game begins.</p><div class="difficulty-options"><button class="difficulty-option" data-level="easy" aria-label="Easy difficulty"><span class="difficulty-copy"><strong>EASY</strong></span><span class="difficulty-bars"><i></i></span></button><button class="difficulty-option" data-level="medium" aria-label="Medium difficulty"><span class="difficulty-copy"><strong>MEDIUM</strong></span><span class="difficulty-bars"><i></i><i></i></span></button><button class="difficulty-option" data-level="hard" aria-label="Hard difficulty"><span class="difficulty-copy"><strong>HARD</strong></span><span class="difficulty-bars"><i></i><i></i><i></i></span></button></div></div>';
+ content.innerHTML='<div class="chess-mode-select difficulty-select"><div class="chess-mode-kicker">ONLINE GAMES / '+gameInfo[id].title.toUpperCase()+'</div><h3>Select difficulty</h3><p>Choose your level before the game begins.</p><div class="difficulty-options"><button class="difficulty-option" data-level="easy" aria-label="Easy difficulty"><span class="difficulty-copy"><strong>EASY</strong></span><span class="difficulty-bars"><i></i></span></button><button class="difficulty-option" data-level="medium" aria-label="Medium difficulty"><span class="difficulty-copy"><strong>MEDIUM</strong></span><span class="difficulty-bars"><i></i><i></i></span></button><button class="difficulty-option" data-level="hard" aria-label="Hard difficulty"><span class="difficulty-copy"><strong>HARD</strong></span><span class="difficulty-bars"><i></i><i></i><i></i></span></button></div></div>';
  setStatus('SELECT DIFFICULTY');setHelp(['EASY','MEDIUM','HARD'],'Choose a level to begin. You can change it at any time from the game screen.');
  Array.from(content.querySelectorAll('[data-level]')).forEach(option=>option.addEventListener('click',()=>{gameDifficulty=option.dataset.level;openGame(id,true)}));
  cleanupGame=function(){};
@@ -163,7 +163,7 @@ function openGame(id,keepChessMode){
  activeGame=id;const info=gameInfo[id];
  content.removeAttribute('style');
  const onlineRoomGame=!!(roomPeer&&roomConn&&roomConn.open&&onlineGame===id);
- $('#modalIcon').textContent=info.icon;$('#modalTitle').textContent=info.title;$('#modalSub').textContent=onlineRoomGame?'HIMAL ARCADE / MULTIPLAYER ONLINE':'HIMAL ARCADE / '+info.sub+(id!=='chess'&&gameDifficulty?' / '+gameDifficulty.toUpperCase():'');
+ $('#modalIcon').textContent=info.icon;$('#modalTitle').textContent=info.title;$('#modalSub').textContent=onlineRoomGame?'ONLINE GAMES / MULTIPLAYER ONLINE':'ONLINE GAMES / '+info.sub+(id!=='chess'&&gameDifficulty?' / '+gameDifficulty.toUpperCase():'');
  $('#hudLabel').textContent=info.score;$('#hudScore').textContent='0';$('#hudBest').textContent=String(bestFor(id));$('#bestLabel').textContent='PERSONAL BEST';setStatus('PLAYING');say('');
  $('#gameModal .game-help h3').textContent=onlineRoomGame?'ROOM CONTROLS':'HOW TO PLAY';
  if(onlineRoomGame&&id==='tic')setHelp(['ONLINE MATCH','YOU ARE '+onlineSymbol],'Take turns placing X and O. Your move is sent to the other player automatically. Use Change Game to return to the multiplayer cards.');
@@ -538,14 +538,14 @@ function renderChess(){
   content.innerHTML='<div style="color:#f2efe6;text-align:center;padding:30px">Chess rules engine could not load. Check your internet connection and reopen Chess.</div>';setStatus('LOAD ERROR');return;
  }
  if(!chessModeChoice){
-  content.innerHTML='<div class="chess-mode-select"><div class="chess-mode-kicker">HIMAL ARCADE / CHESS</div><h3>Choose your game mode</h3><p>Select how you want to play.</p><div class="chess-mode-options"><button class="chess-mode-option" id="chessVsBot"><span class="mode-option-copy"><strong>PLAY AGAINST BOT</strong><span>You play White. The computer plays Black.</span></span></button><button class="chess-mode-option" id="chessLocalTwo"><span class="mode-option-copy"><strong>TWO PLAYERS</strong><span>Two people take turns on this device.</span></span></button></div></div>';
+  content.innerHTML='<div class="chess-mode-select"><div class="chess-mode-kicker">ONLINE GAMES / CHESS</div><h3>Choose your game mode</h3><p>Select how you want to play.</p><div class="chess-mode-options"><button class="chess-mode-option" id="chessVsBot"><span class="mode-option-copy"><strong>PLAY AGAINST BOT</strong><span>You play White. The computer plays Black.</span></span></button><button class="chess-mode-option" id="chessLocalTwo"><span class="mode-option-copy"><strong>TWO PLAYERS</strong><span>Two people take turns on this device.</span></span></button></div></div>';
   setStatus('CHOOSE MODE');say('Choose a mode to start Chess.');
   $('#chessVsBot').addEventListener('click',()=>{chessModeChoice='bot';renderChess()});
   $('#chessLocalTwo').addEventListener('click',()=>{chessModeChoice='local';renderChess()});
   cleanupGame=function(){};return;
  }
  if(chessModeChoice==='bot'&&!chessDifficulty){
-  content.innerHTML='<div class="chess-mode-select difficulty-select"><div class="chess-mode-kicker">HIMAL ARCADE / CHESS</div><h3>Select difficulty</h3><p>Choose the strength of the computer opponent.</p><div class="difficulty-options"><button class="difficulty-option" data-chess-difficulty="easy" aria-label="Easy difficulty"><span class="difficulty-copy"><strong>EASY</strong></span><span class="difficulty-bars"><i></i></span></button><button class="difficulty-option" data-chess-difficulty="medium" aria-label="Medium difficulty"><span class="difficulty-copy"><strong>MEDIUM</strong></span><span class="difficulty-bars"><i></i><i></i></span></button><button class="difficulty-option" data-chess-difficulty="hard" aria-label="Hard difficulty"><span class="difficulty-copy"><strong>HARD</strong></span><span class="difficulty-bars"><i></i><i></i><i></i></span></button></div><button id="chessBackMode" class="restart-btn" style="margin-top:12px">BACK TO GAME MODE</button></div>';
+  content.innerHTML='<div class="chess-mode-select difficulty-select"><div class="chess-mode-kicker">ONLINE GAMES / CHESS</div><h3>Select difficulty</h3><p>Choose the strength of the computer opponent.</p><div class="difficulty-options"><button class="difficulty-option" data-chess-difficulty="easy" aria-label="Easy difficulty"><span class="difficulty-copy"><strong>EASY</strong></span><span class="difficulty-bars"><i></i></span></button><button class="difficulty-option" data-chess-difficulty="medium" aria-label="Medium difficulty"><span class="difficulty-copy"><strong>MEDIUM</strong></span><span class="difficulty-bars"><i></i><i></i></span></button><button class="difficulty-option" data-chess-difficulty="hard" aria-label="Hard difficulty"><span class="difficulty-copy"><strong>HARD</strong></span><span class="difficulty-bars"><i></i><i></i><i></i></span></button></div><button id="chessBackMode" class="restart-btn" style="margin-top:12px">BACK TO GAME MODE</button></div>';
   setStatus('SELECT DIFFICULTY');setHelp(['EASY','MEDIUM','HARD'],'Choose a level. The chess match starts immediately after selection.');
   Array.from(content.querySelectorAll('[data-chess-difficulty]')).forEach(option=>option.addEventListener('click',()=>{chessDifficulty=option.dataset.chessDifficulty;renderChess()}));
   $('#chessBackMode').addEventListener('click',()=>{chessModeChoice=null;chessDifficulty=null;renderChess()});
