@@ -43,6 +43,7 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 <section class="panel" id="authPanel">
 <div class="panel-kicker">MEMBER ACCESS</div><h2 id="authHeading">Sign in to your space</h2><p class="panel-copy" id="authCopy">Use your email address or mobile number and password. You can also continue with Google.</p>
 <div class="notice" id="authNotice" role="status" aria-live="polite"></div>
+<div class="notice warning" id="providerNotice" role="status" aria-live="polite"></div>
 <div class="method-tabs" role="group" aria-label="Sign-in method"><button class="method-tab active" type="button" data-method="email">Email and password</button><button class="method-tab" type="button" data-method="phone">Mobile and password</button></div>
 <p class="mode-switch"><span id="modePrompt">New here?</span><button id="modeToggle" type="button">Create an account</button></p>
 <form id="authForm">
@@ -149,6 +150,32 @@ function showAuth(){
  $('#submitAuth').disabled=!configured;$('#googleBtn').disabled=!configured;
  if(!configured)message(authStatus,'Add your Supabase project URL and publishable key, then run upload-setup.sql to activate accounts and uploads.','warning');
 }
+async function syncProviderAvailability(){
+ if(!configured)return;
+ const notice=$('#providerNotice');
+ try{
+  const response=await fetch(cfg.url.replace(/\\/+$/,'')+'/auth/v1/settings',{headers:{apikey:cfg.publishableKey}});
+  if(!response.ok)throw new Error('Provider settings could not be checked.');
+  const settings=await response.json();
+  const external=settings.external||{};
+  const phoneEnabled=external.phone===true;
+  const googleEnabled=external.google===true;
+  const phoneTab=document.querySelector('[data-method="phone"]');
+  if(phoneTab)phoneTab.hidden=!phoneEnabled;
+  $('#googleBtn').hidden=!googleEnabled;
+  const tabs=document.querySelector('.method-tabs');
+  if(tabs)tabs.style.gridTemplateColumns=phoneEnabled?'1fr 1fr':'1fr';
+  if(method==='phone'&&!phoneEnabled){method='email';restoreAuthForm();showMethod();}
+  const unavailable=[];
+  if(!googleEnabled)unavailable.push('Google sign-in is not enabled yet; it requires a Google OAuth Client ID and Client Secret.');
+  if(!phoneEnabled)unavailable.push('Phone sign-in is not enabled yet; it requires an SMS provider.');
+  notice.textContent=unavailable.length?'Email and password sign-in is available. '+unavailable.join(' '):'Email, Google, and phone sign-in are available.';
+  notice.className='notice'+(unavailable.length?' warning show':' show');
+ }catch(error){
+  notice.textContent='Email and password sign-in is available. Availability of Google and phone sign-in could not be checked.';
+  notice.className='notice warning show';
+ }
+}
 async function loadGames(){
  const host=$('#gamesList');host.innerHTML='<div class="empty-state">Loading your saved games…</div>';
  const {data,error}=await client.from('user_games').select('id,title,description,storage_path,file_size,created_at').order('created_at',{ascending:false});
@@ -238,7 +265,13 @@ $('#authForm').addEventListener('submit',async e=>{
 $('#googleBtn').addEventListener('click',async()=>{
  if(!client)return;setBusy($('#googleBtn'),true);
  const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href}});
- if(error){setBusy($('#googleBtn'),false,'Continue with Google');message(authNotice,error.message,'error')}
+ if(error){
+  setBusy($('#googleBtn'),false,'Continue with Google');
+  const detail=String(error.message||'');
+  if(/unsupported provider|provider is not enabled/i.test(detail)){
+   message(authNotice,'Google sign-in is not enabled in this Supabase project yet. Use Email and password for now. Google activation requires a Google OAuth Client ID and Client Secret.','warning');
+  }else message(authNotice,detail,'error');
+ }
 });
 $('#forgotBtn').addEventListener('click',async()=>{
  if(!client||method!=='email')return;
@@ -288,6 +321,7 @@ $('#closePreview').addEventListener('click',closePreview);
 $('#previewModal').addEventListener('click',e=>{if(e.target===$('#previewModal'))closePreview()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePreview()});
 showMode();showMethod();
+if(configured)syncProviderAvailability();
 })();
 </script>
 </body>
