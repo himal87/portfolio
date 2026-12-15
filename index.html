@@ -101,23 +101,40 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 @media(max-width:420px){.header-inner{gap:8px}.brand{font-size:10px;gap:6px}.brand-mark{width:26px;height:26px}.header-count{display:none}.header-right{gap:8px}.advertise-trigger{min-height:38px;padding:0 10px;font-size:9px;letter-spacing:.02em}.advertise-trigger:before{content:none}.advertise-trigger span{font-size:13px}.hero-actions{align-items:stretch;flex-direction:column}.hero-actions .primary-btn,.hero-actions .upload-game-btn{width:100%;justify-content:center;min-height:48px}}
 
 
-/* Blue advertising call-to-action, coordinated with the site's muted palette. */
+/* Warm gold advertising button and matching orange hero-button motion. */
 .advertise-trigger{
- background:linear-gradient(135deg,#5f8799 0%,#426f84 55%,#31596f 100%);
- border:1px solid #294d61;
+ background:linear-gradient(135deg,#f0d47e 0%,#e5c66e 54%,#d2ad50 100%);
+ border:1px solid #b9943f;
  border-radius:4px;
- color:#fff;
- box-shadow:0 3px 0 #24475a,0 5px 12px rgba(39,77,96,.18);
- text-shadow:0 1px 1px rgba(0,0,0,.16);
+ color:#26372c;
+ box-shadow:0 3px 0 #a98537,0 5px 12px rgba(125,96,34,.16);
+ text-shadow:none;
+ transition:transform .16s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease;
 }
-.advertise-trigger span{color:#f5d98f}
+.advertise-trigger span{color:#744f19}
 .advertise-trigger:hover{
- background:linear-gradient(135deg,#4d788e 0%,#355f75 100%);
- border-color:#294d61;
- color:#fff;
- box-shadow:0 5px 0 #24475a,0 8px 16px rgba(39,77,96,.22);
+ background:linear-gradient(135deg,#f3d987 0%,#e8c76c 54%,#d9b354 100%);
+ border-color:#a98537;
+ color:#26372c;
+ transform:translateY(-2px);
+ box-shadow:0 5px 0 #a98537,0 8px 16px rgba(125,96,34,.2);
 }
-.advertise-trigger:focus-visible{outline:3px solid #a8c7d5;outline-offset:3px}
+.advertise-trigger:active{transform:translateY(0);box-shadow:0 1px 0 #a98537}
+.advertise-trigger:focus-visible{outline:3px solid rgba(197,157,66,.42);outline-offset:3px}
+
+/* Keep the original orange, but give Browse the Games the same responsive lift and depth. */
+.primary-btn{
+ border-radius:4px;
+ box-shadow:0 3px 0 #963923,0 5px 12px rgba(137,55,35,.14);
+ transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.primary-btn:hover{
+ background:#a93c29;
+ transform:translateY(-2px);
+ box-shadow:0 5px 0 #873322,0 8px 16px rgba(137,55,35,.2);
+}
+.primary-btn:active{transform:translateY(0);box-shadow:0 1px 0 #873322}
+.primary-btn:focus-visible{outline:3px solid rgba(200,78,54,.28);outline-offset:3px}
 
 </style>
 </head>
