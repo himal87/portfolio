@@ -141,9 +141,13 @@ function openGame(id,keepChessMode){
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
  activeGame=id;const info=gameInfo[id];
  content.removeAttribute('style');
- $('#modalIcon').textContent=info.icon;$('#modalTitle').textContent=info.title;$('#modalSub').textContent='HIMAL ARCADE / '+info.sub;
+ const onlineRoomGame=!!(roomPeer&&roomConn&&roomConn.open&&onlineGame===id);
+ $('#modalIcon').textContent=info.icon;$('#modalTitle').textContent=info.title;$('#modalSub').textContent=onlineRoomGame?'HIMAL ARCADE / MULTIPLAYER ONLINE':'HIMAL ARCADE / '+info.sub;
  $('#hudLabel').textContent=info.score;$('#hudScore').textContent='0';$('#hudBest').textContent=String(bestFor(id));$('#bestLabel').textContent='PERSONAL BEST';setStatus('PLAYING');say('');
- setHelp();
+ $('#gameModal .game-help h3').textContent=onlineRoomGame?'ROOM CONTROLS':'HOW TO PLAY';
+ if(onlineRoomGame&&id==='tic')setHelp(['ONLINE MATCH','YOU ARE '+onlineSymbol],'Take turns placing X and O. Your move is sent to the other player automatically. Use Change Game to return to the multiplayer cards.');
+ else if(onlineRoomGame&&id==='chess')setHelp(['ONLINE CHESS',onlineChessColor==='w'?'YOU ARE WHITE':'YOU ARE BLACK'],'Play legal chess moves against your friend. The board updates on both screens. Use Change Game to return to the multiplayer cards.');
+ else setHelp();
  $('#restartGame').hidden=false;
  $('#changeOnlineGame').hidden=!(roomPeer&&roomConn&&roomConn.open);
  $('#endOnlineRoom').hidden=!(roomPeer||roomConn);
@@ -174,7 +178,7 @@ function showOnlineGamePicker(){
   const source=$('#gameGrid .game-card[data-id="'+id+'"]');
   if(!source)return;
   const card=source.cloneNode(true);
-  card.dataset.roomGame=id;card.setAttribute('role','button');card.setAttribute('tabindex','0');
+  card.dataset.roomGame=id;card.style.display='block';card.setAttribute('role','button');card.setAttribute('tabindex','0');
   const type=card.querySelector('.game-type');if(type)type.textContent='ONLINE TWO-PLAYER';
   const desc=card.querySelector('.game-desc');if(desc)desc.textContent=id==='tic'?'Take turns with your friend in a live online match.':'Play a complete legal chess match with your friend online.';
   const launch=card.querySelector('.launch');if(launch)launch.textContent='PLAY ONLINE ↗';
@@ -214,7 +218,7 @@ function leaveOnlineRoom(){
  destroyRoom();
  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';activeGame=null;
  $('#restartGame').hidden=false;$('#changeOnlineGame').hidden=true;$('#endOnlineRoom').hidden=true;
- content.removeAttribute('style');
+ $('#gameModal .game-help h3').textContent='HOW TO PLAY';content.removeAttribute('style');
  if(location.hash==='#friendPlay')history.replaceState(history.state,'',location.pathname+location.search);
 }
 function closeGame(){
