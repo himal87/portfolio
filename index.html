@@ -139,7 +139,7 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  <section class="advertise-card" role="dialog" aria-modal="true" aria-labelledby="advertiseTitle">
   <div class="advertise-card-head"><div><div class="tiny-label">HIMAL ARCADE / PARTNERSHIPS</div><h2 id="advertiseTitle">Put your business in the spotlight.</h2></div><button class="advertise-close" id="closeAdvertise" type="button" aria-label="Close advertising form">×</button></div>
   <p class="advertise-intro">Share your contact details to enquire about advertising on this website. We will get in touch with you.</p>
-  <form id="advertiseForm" action="https://formsubmit.co/himalkoirala87@gmail.com" method="POST" target="_blank" accept-charset="UTF-8" novalidate>
+  <form id="advertiseForm" action="https://rqxpbhnwgvkvggnlvdxx.supabase.co/functions/v1/advertising-enquiry" method="POST" accept-charset="UTF-8" novalidate>
    <input type="hidden" name="_subject" value="New advertising enquiry — Himal Arcade">
    <input type="hidden" name="_template" value="table">
    <input type="hidden" name="_url" value="https://himalkoirala.com.np/">
@@ -1089,12 +1089,41 @@ $('#advertiseBtn').addEventListener('click',openAdvertiseModal);
 $('#closeAdvertise').addEventListener('click',closeAdvertiseModal);
 advertiseModal.addEventListener('click',e=>{if(e.target===advertiseModal)closeAdvertiseModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&advertiseModal.classList.contains('open'))closeAdvertiseModal()});
-advertiseForm.addEventListener('submit',e=>{
- if(!advertiseForm.reportValidity()){e.preventDefault();return}
- advertiseStatus.textContent='Your submission is opening in a new tab. Wait for the FormSubmit confirmation before closing it.';
+const ADVERTISING_ENDPOINT='https://rqxpbhnwgvkvggnlvdxx.supabase.co/functions/v1/advertising-enquiry';
+const ADVERTISING_PUBLIC_KEY='sb_publishable_0M018VCXE2eRmK8fHDIKiQ_wgva9TTi';
+advertiseForm.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!advertiseForm.reportValidity())return;
+ advertiseStatus.textContent='Saving your enquiry securely…';
  advertiseSubmit.disabled=true;
- advertiseSubmit.textContent='OPENING…';
- setTimeout(()=>{advertiseSubmit.disabled=false;advertiseSubmit.innerHTML='SEND ENQUIRY <span aria-hidden="true">↗</span>'},2500);
+ advertiseSubmit.textContent='SENDING…';
+ try{
+  const payload={
+   name:advertiseForm.elements.namedItem('name').value.trim(),
+   country:advertiseForm.elements.namedItem('country').value.trim(),
+   phone:advertiseForm.elements.namedItem('phone').value.trim(),
+   email:advertiseForm.elements.namedItem('email').value.trim(),
+   consent:$('#advertiseConsent').checked,
+   website:advertiseForm.elements.namedItem('_honey').value
+  };
+  const response=await fetch(ADVERTISING_ENDPOINT,{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':ADVERTISING_PUBLIC_KEY},
+   body:JSON.stringify(payload),
+   signal:AbortSignal.timeout(18000)
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.ok!==true)throw new Error(result.message||'The enquiry could not be saved. Please try again.');
+  advertiseForm.reset();
+  advertiseStatus.textContent=result.message||'Your enquiry has been recorded.';
+ }catch(error){
+  advertiseStatus.textContent=error.name==='TimeoutError'
+   ?'The server took too long to respond. Your enquiry may have been saved; check your inbox before submitting again.'
+   :(error.message||'Unable to submit right now. Please try again.');
+ }finally{
+  advertiseSubmit.disabled=false;
+  advertiseSubmit.innerHTML='SEND ENQUIRY <span aria-hidden="true">↗</span>';
+ }
 });
 $('#menuToggle').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 $('#createRoomBtn').addEventListener('click',makeRoom);$('#acceptRoomRequest').addEventListener('click',acceptRoomRequest);$('#rejectRoomRequest').addEventListener('click',rejectRoomRequest);$('#joinRoomBtn').addEventListener('click',joinRoom);$('#joinRoomInput').addEventListener('input',e=>{e.target.value=e.target.value.split('').filter(c=>c>='0'&&c<='9').join('').slice(0,4)});$('#joinRoomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});$('#copyRoomCode').addEventListener('click',async()=>{if(!roomCode)return;try{await navigator.clipboard.writeText(roomCode);roomStatus('host','Room code copied. Send it to your friend.','good')}catch(e){roomStatus('host','Your code is '+roomCode+'. Select and copy it.','good')}});
