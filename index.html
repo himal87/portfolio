@@ -2648,6 +2648,8 @@ $('#memberGoogleBtn').addEventListener('click',async()=>{const button=$('#member
 document.addEventListener('click',e=>{
  const card=e.target&&e.target.closest?e.target.closest('.game-card'):null;
  if(!card)return;
+ /* Room-lobby cards have their own request-to-host click handler. */
+ if(card.closest('#roomLobbyCards'))return;
  if(card.dataset.communityPath){e.preventDefault();e.stopPropagation();openCommunityGame(card.dataset.communityPath,card.dataset.name,card.dataset.id);return;}
  const id=card.dataset.id;if(!id||!gameInfo[id])return;
  e.preventDefault();e.stopPropagation();
