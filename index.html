@@ -2551,7 +2551,7 @@ const gameGridObserver=new MutationObserver(updateGameCount);
 gameGridObserver.observe($('#gameGrid'),{childList:true});
 function applyFilter(filter,query){
  currentFilter=filter;
- const cards=$('#gameGrid .game-card');
+ const cards=$$('#gameGrid .game-card');
  const matches=cards.filter(c=>(filter==='All'||c.dataset.category===filter)&&c.dataset.name.toLowerCase().includes(query.toLowerCase()));
  const shouldLimit=filter==='All'&&!query.trim()&&!allGamesExpanded;
  const visible=shouldLimit?matches.slice(0,12):matches;
