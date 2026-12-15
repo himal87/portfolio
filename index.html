@@ -2858,8 +2858,8 @@ document.addEventListener('click',e=>{if(window.innerWidth<=760&&$('#sidebar').c
    const card=event.target.closest(kind==='popular'?'[data-popular-game]':'[data-friend-game]');
    if(!card||!target.contains(card))return;
    const id=kind==='popular'?card.dataset.popularGame:card.dataset.friendGame;
-   if(typeof window.openGame==='function')window.openGame(id);
-   else card.dispatchEvent(new CustomEvent('game-card-launch',{bubbles:true,detail:{id:id}}));
+   const original=sourceGrid.querySelector('.game-card[data-id="'+id+'"]');
+   if(original)original.click();
   });
   if(kind==='friend')target.addEventListener('keydown',function(event){
    if(event.key!=='Enter'&&event.key!==' ')return;
