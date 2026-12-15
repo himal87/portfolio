@@ -161,6 +161,39 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
  #advertiseBtn.advertise-trigger{font-size:10px !important;font-weight:900 !important}
 }
 
+
+/* Advertise button: warm blended colour gradient with a coordinated lower edge. */
+#advertiseBtn.advertise-trigger{
+ background:linear-gradient(110deg,#f4d879 0%,#efbd68 34%,#e99a62 68%,#dc795d 100%) !important;
+ border:1px solid #c77b4c !important;
+ border-bottom:4px solid #b96545 !important;
+ border-radius:5px !important;
+ color:#17140e !important;
+ -webkit-text-fill-color:#17140e !important;
+ font-family:"Arial Black",Arial,sans-serif !important;
+ font-weight:900 !important;
+ box-shadow:0 3px 0 rgba(117,68,43,.24),inset 0 1px 0 rgba(255,255,255,.55) !important;
+ transition:background .2s ease,transform .2s ease,box-shadow .2s ease !important;
+}
+#advertiseBtn.advertise-trigger span{
+ color:#17140e !important;
+ -webkit-text-fill-color:#17140e !important;
+ font-weight:900 !important;
+}
+#advertiseBtn.advertise-trigger:hover{
+ background:linear-gradient(110deg,#f8df8b 0%,#f2b96b 34%,#ec8d60 68%,#d96b52 100%) !important;
+ border-color:#b96a43 !important;
+ border-bottom-color:#a9543d !important;
+ color:#100e09 !important;
+ transform:translateY(-2px) !important;
+ box-shadow:0 5px 0 rgba(117,68,43,.28),inset 0 1px 0 rgba(255,255,255,.62) !important;
+}
+#advertiseBtn.advertise-trigger:active{
+ transform:translateY(1px) !important;
+ border-bottom-width:2px !important;
+ box-shadow:0 1px 0 rgba(117,68,43,.22) !important;
+}
+
 </style>
 </head>
 <body>
