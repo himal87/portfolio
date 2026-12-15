@@ -39,10 +39,10 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 @media(max-width:420px){.game-grid{grid-template-columns:1fr 1fr}.game-art{height:104px}.game-art svg{height:82px}.header-count{display:block;font-size:9px;letter-spacing:.015em;padding-left:8px}.header-inner{gap:10px}.brand{gap:7px;font-size:11px}.brand-mark{width:26px;height:26px}.header-right{gap:6px}.feature-card{padding:18px}.feature-copy{max-width:69%}.feature-graphic{width:34%}.game-window-body{padding:9px}.game-content{padding:9px}.game-hud{gap:4px}.hud-box{padding:7px}.hud-value{font-size:14px}.mine-grid{gap:2px;grid-template-columns:repeat(9,minmax(20px,1fr))}.mine-cell{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .difficulty-options{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:12px 0 8px!important}.difficulty-option{min-width:0!important;min-height:112px!important;border:1px solid #617568!important;background:linear-gradient(155deg,#30473a,#1c2d25)!important;color:#f4f1e8!important;border-radius:4px!important;padding:18px 12px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:18px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 5px 12px rgba(0,0,0,.16)!important;transition:transform .16s,border-color .16s,background .16s!important}.difficulty-option:hover{border-color:#e2c174!important;transform:translateY(-2px)!important;background:linear-gradient(155deg,#405c48,#233a2d)!important}.difficulty-option strong{font:700 12px "IBM Plex Mono",monospace!important;letter-spacing:.12em!important}.difficulty-copy{display:flex!important;align-items:center!important;justify-content:center!important}.difficulty-bars{display:flex!important;align-items:flex-end!important;gap:4px!important;height:20px!important}.difficulty-bars i{display:block!important;width:17px!important;border-radius:2px!important;background:#d2b96f!important;box-shadow:0 0 7px rgba(210,185,111,.22)!important}.difficulty-bars i:nth-child(1){height:6px!important}.difficulty-bars i:nth-child(2){height:12px!important}.difficulty-bars i:nth-child(3){height:18px!important}.difficulty-symbol,.difficulty-option small{display:none!important}.difficulty-select{max-width:520px!important;margin:0 auto!important}.difficulty-select .difficulty-option{min-height:124px!important}@media(max-width:560px){.difficulty-options{grid-template-columns:1fr!important}.difficulty-option{min-height:78px!important;flex-direction:row!important;justify-content:space-between!important;padding:14px 20px!important}.difficulty-select .difficulty-option{min-height:78px!important}.difficulty-bars{flex:0 0 60px!important;justify-content:flex-end!important}}
-.nav-link[data-nav="home"],.nav-link[data-nav="games"],.nav-link[data-nav="friend"]{font-size:14px;font-weight:800;letter-spacing:-.015em;color:#343d34}
-.nav-link[data-nav="home"]:hover,.nav-link[data-nav="games"]:hover,.nav-link[data-nav="friend"]:hover,.nav-link[data-nav="home"].active,.nav-link[data-nav="games"].active,.nav-link[data-nav="friend"].active{color:var(--red)}
+.nav-link[data-nav="home"],.nav-link[data-nav="games"],.nav-link[data-nav="friend"],.nav-link[data-nav="popular"]{font-size:14px;font-weight:800;letter-spacing:-.015em;color:#343d34}
+.nav-link[data-nav="home"]:hover,.nav-link[data-nav="games"]:hover,.nav-link[data-nav="friend"]:hover,.nav-link[data-nav="popular"]:hover,.nav-link[data-nav="home"].active,.nav-link[data-nav="games"].active,.nav-link[data-nav="friend"].active,.nav-link[data-nav="popular"].active{color:var(--red)}
 .header-count{font-size:11px;font-weight:800;color:#303b32}
-@media(max-width:650px){.nav-link[data-nav="home"],.nav-link[data-nav="games"],.nav-link[data-nav="friend"]{font-size:14px;font-weight:800}.header-count{font-size:10px}}
+@media(max-width:650px){.nav-link[data-nav="home"],.nav-link[data-nav="games"],.nav-link[data-nav="friend"],.nav-link[data-nav="popular"]{font-size:14px;font-weight:800}.header-count{font-size:10px}}
 @media(max-width:420px){.header-count{font-size:9px;padding-left:7px;letter-spacing:0}.header-inner{gap:8px}.header-right{gap:5px}.brand{font-size:10.5px}.menu-toggle{padding:6px 7px}}
 
 /* Give every primary navigation item equal visual emphasis. */
@@ -347,12 +347,32 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
 :root[data-theme="dark"] .room-chat-empty,
 :root[data-theme="dark"] .room-chat-head span{color:#aab4a8}
 
+/* Popular games and online multiplayer game lists */
+.popular-section{padding:48px 0 54px;border-top:1px solid var(--line)}
+.popular-game-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.friend-multiplayer{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.friend-multiplayer-head{margin-bottom:15px}
+.friend-multiplayer-head h2{font-size:clamp(22px,3vw,29px);letter-spacing:-.055em;line-height:1;margin:0;font-weight:600}
+.friend-multiplayer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.friend-multiplayer-grid .game-card{cursor:default}
+.friend-multiplayer-grid .game-card:hover{transform:none;border-color:var(--line)}
+.friend-multiplayer-grid .art-play{display:none}
+.friend-multiplayer-grid .game-type{font-size:8px}
+.friend-multiplayer-grid .launch{font-size:8px}
+.friend-game-note{margin-top:12px;color:var(--muted);font:9px 'IBM Plex Mono',monospace;line-height:1.7}
+#memberAuthBtn.member-auth-trigger{font-family:"Arial Black",Arial,sans-serif;font-size:12px;font-weight:900;letter-spacing:.055em}
+@media(max-width:850px){.popular-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.popular-section{padding:40px 0}.popular-game-grid,.friend-multiplayer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.friend-multiplayer{margin-top:23px;padding-top:20px}.friend-multiplayer-head{align-items:flex-start}.friend-multiplayer-head .section-note{text-align:right}}
+@media(max-width:650px){#memberAuthBtn.member-auth-trigger{font-size:10px}}
+@media(max-width:420px){.popular-game-grid,.friend-multiplayer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
 </style>
 </head>
 <body>
 <header class="site-header"><div class="header-inner">
  <a class="brand" href="#home"><span class="brand-mark">H</span><span>ONLINE <em>GAMES</em></span></a>
- <nav class="site-nav" id="sidebar" aria-label="Main navigation"><button class="nav-link active" data-nav="home">Home</button><button class="nav-link" data-nav="games">All games</button><button class="nav-link" data-nav="friend">Play a friend</button><button class="nav-link" data-filter-nav="Arcade">Arcade</button><button class="nav-link" data-filter-nav="Puzzle">Puzzles</button><button class="nav-link" data-nav="about">About</button><button class="nav-link" data-nav="community">Community</button><button class="nav-link" id="randomNav">Pick for me ↗</button></nav>
+ <nav class="site-nav" id="sidebar" aria-label="Main navigation"><button class="nav-link active" data-nav="home">Home</button><button class="nav-link" data-nav="games">All games</button><button class="nav-link" data-nav="friend">Play with friend</button><button class="nav-link" data-nav="popular">Popular</button><button class="nav-link" data-nav="about">About</button><button class="nav-link" id="randomNav">Pick for me ↗</button></nav>
  <div class="header-right"><div class="member-actions"><button class="member-auth-trigger" id="memberAuthBtn" type="button">SIGN IN</button></div><button class="advertise-trigger" id="advertiseBtn" type="button">ADVERTISE HERE <span aria-hidden="true">↗</span></button><button class="menu-toggle" id="menuToggle" aria-label="Open menu">MENU</button></div><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span aria-hidden="true">☾</span></button>
 </div></header>
 <main><div class="page" id="home">
@@ -366,7 +386,18 @@ footer{padding:22px 0 30px;display:flex;justify-content:space-between;gap:15px;c
    <article class="feature-card feature-side" data-launch="2048"><div class="feature-copy"><div class="feature-label">PUZZLE / NUMBERS</div><h3>2048</h3><p>Four directions. One target. Plan a few moves ahead.</p><span class="play-link">TAKE A TURN ↗</span></div><div class="feature-graphic"><svg viewBox="0 0 150 130" aria-hidden="true"><g transform="translate(20 5)"><rect width="50" height="50" fill="#f2efe6"/><rect x="55" width="50" height="50" fill="#d7b978"/><rect y="55" width="50" height="50" fill="#d7b978"/><rect x="55" y="55" width="50" height="50" fill="#526c58"/><g fill="#403c32" font-family="monospace" font-size="18" text-anchor="middle"><text x="25" y="32">2</text><text x="80" y="32">4</text><text x="25" y="87">4</text></g><text x="80" y="87" fill="#fff" font-size="16" font-family="monospace" text-anchor="middle">8</text></g></svg></div></article>
   </div>
  </section>
-<section class="friend-room" id="friendPlay"><div class="section-head"><div><div class="section-kicker">Same game, different places</div><h2>Play with a friend</h2></div><div class="section-note">Two players · One match</div></div><div class="friend-room-grid"><div class="friend-room-pane"><div class="tiny-label">PLAYER ONE / HOST</div><h3>Make a room</h3><p>Generate a four-digit code and send it to your friend. Keep this page open while they join.</p><button class="room-action" id="createRoomBtn"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v8M15 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>GENERATE ROOM CODE ↗</button><div class="room-code" id="roomCodeWrap" hidden><strong id="roomCodeDisplay">----</strong><button id="copyRoomCode">COPY</button></div><div class="room-status" id="hostRoomStatus" aria-live="polite">Not connected</div></div><div class="friend-room-pane"><div class="tiny-label">PLAYER TWO / JOIN</div><h3>Enter a room</h3><p>Ask your friend for their four-digit code. Enter it here to join their match.</p><div class="room-join-row"><input class="room-input" id="joinRoomInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Four-digit room code"><button class="room-action" id="joinRoomBtn"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 11h6m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>JOIN ROOM ↗</button></div><div class="room-status" id="joinRoomStatus" aria-live="polite">Waiting for a room code</div></div></div><div class="friend-game-note">ONLINE GAMES: TIC-TAC-TOE, CHESS AND LUDO · GAME SELECTION OPENS AFTER THE REQUEST IS ACCEPTED</div></section>
+<section class="friend-room" id="friendPlay"><div class="section-head"><div><div class="section-kicker">Same game, different places</div><h2>Play with a friend</h2></div><div class="section-note">Two players · One match</div></div><div class="friend-room-grid"><div class="friend-room-pane"><div class="tiny-label">PLAYER ONE / HOST</div><h3>Make a room</h3><p>Generate a four-digit code and send it to your friend. Keep this page open while they join.</p><button class="room-action" id="createRoomBtn"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v8M15 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>GENERATE ROOM CODE ↗</button><div class="room-code" id="roomCodeWrap" hidden><strong id="roomCodeDisplay">----</strong><button id="copyRoomCode">COPY</button></div><div class="room-status" id="hostRoomStatus" aria-live="polite">Not connected</div></div><div class="friend-room-pane"><div class="tiny-label">PLAYER TWO / JOIN</div><h3>Enter a room</h3><p>Ask your friend for their four-digit code. Enter it here to join their match.</p><div class="room-join-row"><input class="room-input" id="joinRoomInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Four-digit room code"><button class="room-action" id="joinRoomBtn"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 11h6m-3-3 3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>JOIN ROOM ↗</button></div><div class="room-status" id="joinRoomStatus" aria-live="polite">Waiting for a room code</div></div></div><div class="friend-multiplayer">
+ <div class="section-head friend-multiplayer-head">
+  <div><div class="section-kicker">ONLINE TWO-PLAYER GAMES</div><h2>Games to play together</h2></div>
+  <div class="section-note">Choose after your friend joins</div>
+ </div>
+ <div class="friend-multiplayer-grid" id="friendMultiplayerGames"></div>
+ <div class="friend-game-note" id="friendGameStatus" aria-live="polite">Create a room or join your friend's room above. Once both players are connected and the request is accepted, choose one of these games in the multiplayer game picker.</div>
+</div></section>
+ <section class="popular-section" id="popular" aria-labelledby="popularTitle">
+  <div class="section-head"><div><div class="section-kicker">PLAYER FAVOURITES</div><h2 id="popularTitle">Popular games</h2></div><div class="section-note">The games everyone comes back to</div></div>
+  <div class="popular-game-grid" id="popularGameGrid"></div>
+ </section>
  <section class="library" id="gameLibrary"><div class="section-head"><div><div class="section-kicker">The collection</div><h2>Choose your game</h2></div><div class="section-note"><span id="visibleCount">12</span> games in the room</div></div>
   <div class="library-tools"><div class="filter-row" id="filterRow"><button class="filter-btn active" data-filter="All">All games</button><button class="filter-btn" data-filter="Arcade">Arcade</button><button class="filter-btn" data-filter="Puzzle">Puzzle</button><button class="filter-btn" data-filter="Strategy">Strategy</button><button class="filter-btn" data-filter="Reflex">Reflex</button><button class="filter-btn" data-filter="Community">Community</button></div><label class="search-box"><span>⌕</span><input type="search" id="searchInput" placeholder="Search the collection…" aria-label="Search games"></label></div>
   <div class="game-grid" id="gameGrid">
@@ -1854,11 +1885,76 @@ $('#closeCommunityGame').addEventListener('click',closeCommunityGame);
 $('#communityGameModal').addEventListener('click',e=>{if(e.target===$('#communityGameModal'))closeCommunityGame()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#communityGameModal').classList.contains('open'))closeCommunityGame()});
 loadCommunityGames();
-$$('[data-launch]').forEach(c=>c.addEventListener('click',()=>openGame(c.dataset.launch)));
+
+function createGameListCard(id, target, mode){
+ const source=$('#gameGrid .game-card[data-id="'+id+'"]');
+ if(!source||!target)return;
+ const card=source.cloneNode(true);
+ if(mode==='popular'){
+  card.classList.add('popular-game-card');
+  card.dataset.popularGame=id;
+  const names={snake:'Snake',chess:'Chess',ludo:'Ludo',tic:'Tic Tac Toe'};
+  const title=card.querySelector('.game-title');
+  if(title)title.textContent=names[id]||title.textContent;
+  const badge=card.querySelector('.art-badge');
+  if(badge)badge.textContent='POPULAR / PLAYER PICK';
+  const launch=card.querySelector('.launch');
+  if(launch)launch.textContent='PLAY NOW ↗';
+  const desc=card.querySelector('.game-desc');
+  if(desc){
+   const descriptions={
+    snake:'A quick classic. Eat, grow and avoid your tail.',
+    chess:'Plan ahead and challenge your opponent.',
+    ludo:'Race your tokens and reach home first.',
+    tic:'A quick strategy match. Make a line of three.'
+   };
+   desc.textContent=descriptions[id]||desc.textContent;
+  }
+ }else{
+  card.classList.add('friend-multiplayer-card');
+  card.dataset.friendGame=id;
+  const badge=card.querySelector('.art-badge');
+  if(badge)badge.textContent='ONLINE / TWO PLAYERS';
+  const type=card.querySelector('.game-type');
+  if(type)type.textContent='ONLINE MULTIPLAYER';
+  const desc=card.querySelector('.game-desc');
+  if(desc){
+   const descriptions={
+    tic:'Take turns with your friend in a live online match.',
+    chess:'Play a complete chess match together online.',
+    ludo:'Race your tokens in a shared online Ludo match.'
+   };
+   desc.textContent=descriptions[id]||desc.textContent;
+  }
+  const difficulty=card.querySelector('.difficulty');
+  if(difficulty)difficulty.textContent='TWO PLAYERS';
+  const launch=card.querySelector('.launch');
+  if(launch)launch.textContent='AVAILABLE ONLINE';
+ }
+ target.appendChild(card);
+}
+const popularGrid=$('#popularGameGrid');
+['snake','chess','ludo','tic'].forEach(id=>createGameListCard(id,popularGrid,'popular'));
+const friendMultiplayerGrid=$('#friendMultiplayerGames');
+['tic','chess','ludo'].forEach(id=>createGameListCard(id,friendMultiplayerGrid,'friend'));
+popularGrid.addEventListener('click',e=>{
+ const card=e.target.closest('[data-popular-game]');
+ if(card)openGame(card.dataset.popularGame);
+});
+$('[data-launch]').forEach(c=>c.addEventListener('click',()=>openGame(c.dataset.launch)));
 $('#exploreBtn').addEventListener('click',()=>$('#gameLibrary').scrollIntoView({behavior:'smooth'}));
 $('#randomNav').addEventListener('click',()=>{const choices=Object.keys(gameInfo);openGame(choices[Math.floor(Math.random()*choices.length)])});
 $$('[data-filter-nav]').forEach(b=>b.addEventListener('click',()=>{applyFilter(b.dataset.filterNav,'');$('#gameLibrary').scrollIntoView({behavior:'smooth'});$('#sidebar').classList.remove('open')}));
-$$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav==='games'){$('#gameLibrary').scrollIntoView({behavior:'smooth'});applyFilter('All','')}else if(b.dataset.nav==='home'){window.scrollTo({top:0,behavior:'smooth'});applyFilter('All','')}else if(b.dataset.nav==='about'){$('#about').scrollIntoView({behavior:'smooth'})}else if(b.dataset.nav==='friend'){$('#friendPlay').scrollIntoView({behavior:'smooth'})}else if(b.dataset.nav==='community'){$('#community').scrollIntoView({behavior:'smooth'})}$('#sidebar').classList.remove('open')}));
+$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
+ const target=b.dataset.nav;
+ if(target==='games'){$('#gameLibrary').scrollIntoView({behavior:'smooth'});applyFilter('All','')}
+ else if(target==='home'){window.scrollTo({top:0,behavior:'smooth'});applyFilter('All','')}
+ else if(target==='about')$('#about').scrollIntoView({behavior:'smooth'});
+ else if(target==='friend')$('#friendPlay').scrollIntoView({behavior:'smooth'});
+ else if(target==='popular')$('#popular').scrollIntoView({behavior:'smooth'});
+ else if(target==='community')$('#community').scrollIntoView({behavior:'smooth'});
+ $('#sidebar').classList.remove('open');
+}));
 
 const advertiseModal=$('#advertiseModal'),advertiseForm=$('#advertiseForm'),advertiseStatus=$('#advertiseStatus'),advertiseSubmit=$('#advertiseSubmit');
 function openAdvertiseModal(){advertiseModal.classList.add('open');advertiseModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>advertiseForm.querySelector('[name="name"]').focus(),30)}
