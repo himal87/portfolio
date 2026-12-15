@@ -523,7 +523,7 @@ function closeGame(){
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};
  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';activeGame=null;
 }
-function restart(){cancelAutoRestart();if(roomConn&&roomConn.open&&onlineGame==='tic'){resetOnlineBoard(true);return}if(roomConn&&roomConn.open&&onlineGame==='chess'&&onlineChess){roomConn.send({type:'chess-rematch'});onlineChess.reset();window.onlineChessSelected=null;renderOnlineChess();return}if(roomConn&&roomConn.open&&onlineGame==='ludo'&&ludoState){if(roomRole==='host'){ludoState=createLudoState(['red','yellow']);ludoBroadcastState();ludoRenderBoard();say('New online Ludo match. Red starts.')}else roomConn.send({type:'ludo-rematch-request'});return}if(activeGame&&activeGame!=='room')openGame(activeGame,true)}
+function restart(){cancelAutoRestart();if(roomConn&&roomConn.open&&onlineGame==='tic'){resetOnlineBoard(true);return}if(roomConn&&roomConn.open&&onlineGame==='chess'&&onlineChess){roomConn.send({type:'chess-rematch'});onlineChess.reset();window.onlineChessSelected=null;renderOnlineChess();return}if(roomConn&&roomConn.open&&onlineGame==='ludo'&&ludoState){if(roomRole==='host'){ludoState=createLudoState(['red','yellow']);ludoBroadcastState();ludoRenderBoard();say('New online Ludo match. Red starts.')}else roomConn.send({type:'ludo-rematch-request'});return}if(activeGame==='ludo'&&ludoMode!=='online'&&ludoState){ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoState=createLudoState(ludoState.players);ludoShowBoard();ludoScheduleCpu();say('New Ludo match. Red starts.');return}if(activeGame&&activeGame!=='room')openGame(activeGame,true)}
 $('#closeGame').addEventListener('click',closeGame);
 $('#restartGame').addEventListener('click',restart);
 $('#changeOnlineGame').addEventListener('click',()=>returnToOnlineLobby(true));
@@ -576,7 +576,7 @@ function ludoLegalTokens(){
 }
 function ludoCanAct(){
  if(!ludoState||ludoState.winner)return false;
- if(ludoMode==='online')return ludoState.turn===(onlineSymbol==='X'?0:1);
+ if(ludoMode==='online')return !!(roomConn&&roomConn.open)&&ludoState.turn===(onlineSymbol==='X'?0:1);
  if(ludoMode==='cpu')return ludoState.turn===0;
  return true;
 }
@@ -814,9 +814,11 @@ function ludoStartLocal(mode){
  ludoShowBoard();
 }
 function ludoShowBoard(){
- content.innerHTML='<div class="ludo-wrap" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:9px"><div id="ludoTurn" style="font:10px IBM Plex Mono;color:#e3e8d9;text-align:center">RED PLAYER</div><canvas id="ludoBoard" class="game-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas><div class="ludo-controls" style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:100%"><div id="ludoDice" class="key" style="font-size:12px;padding:10px 13px;min-width:72px;text-align:center">DICE —</div><button id="ludoRoll" class="small-control" type="button">ROLL DICE</button><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button></div><div id="ludoPlayers" class="key-list" style="justify-content:center;margin:0"></div><div id="ludoStateText" style="font:9px IBM Plex Mono;color:#c4cdbf;text-align:center">Roll the dice to begin your turn.</div></div>';
+ content.innerHTML='<div class="ludo-wrap" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:9px"><div id="ludoTurn" style="font:10px IBM Plex Mono;color:#e3e8d9;text-align:center">RED PLAYER</div><canvas id="ludoBoard" class="game-canvas" width="600" height="600" aria-label="Ludo board with four coloured home areas and movable tokens"></canvas><div class="ludo-controls" style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:100%"><div id="ludoDice" class="key" style="font-size:12px;padding:10px 13px;min-width:72px;text-align:center">DICE —</div><button id="ludoRoll" class="small-control" type="button">ROLL DICE</button><button id="ludoChangeMode" class="small-control" type="button">CHANGE MODE</button><button id="ludoChangeDifficulty" class="small-control" type="button">CHANGE LEVEL</button></div><div id="ludoPlayers" class="key-list" style="justify-content:center;margin:0"></div><div id="ludoStateText" style="font:9px IBM Plex Mono;color:#c4cdbf;text-align:center">Roll the dice to begin your turn.</div></div>';
  $('#ludoRoll').addEventListener('click',ludoRequestRoll);
  $('#ludoChangeMode').hidden=ludoMode==='online';
+ $('#ludoChangeDifficulty').hidden=ludoMode==='online';
+ $('#ludoChangeDifficulty').addEventListener('click',()=>{ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;gameDifficulty=null;renderDifficultyPicker('ludo')});
  $('#ludoChangeMode').addEventListener('click',()=>{
   ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;renderLudo();
  });
@@ -1334,12 +1336,12 @@ function setupRoomGameEvents(conn,role){
  });
  conn.on('close',function(){
   roomStatus(role==='host'?'host':'join','Friend disconnected. The room remains open for another player.','bad');
-  if(activeGame==='tic'||activeGame==='chess'){setStatus('DISCONNECTED');say('Your friend disconnected.')}
+  if(activeGame==='tic'||activeGame==='chess'||activeGame==='ludo'){setStatus('DISCONNECTED');say('Your friend disconnected.')}
   roomConn=null;onlineGame='';onlineChess=null;
  });
  conn.on('error',function(err){
   roomStatus(role==='host'?'host':'join','Game connection error: '+(err.message||'connection lost'),'bad');
-  if(activeGame==='tic'||activeGame==='chess'){setStatus('CONNECTION ERROR');say('The connection was interrupted.')}
+  if(activeGame==='tic'||activeGame==='chess'||activeGame==='ludo'){setStatus('CONNECTION ERROR');say('The connection was interrupted.')}
  });
 }
 function handleIncomingRoomConnection(conn){
@@ -1362,7 +1364,7 @@ function handleIncomingRoomConnection(conn){
  });
  conn.on('close',function(){
   if(pendingRoomConn===conn){pendingRoomConn=null;hideRoomRequest();roomStatus('host','The player cancelled the request. Your room is still open.')}
-  if(roomConn===conn){roomConn=null;if(activeGame==='tic'){setStatus('DISCONNECTED');say('Your friend disconnected.')}}
+  if(roomConn===conn){roomConn=null;if(activeGame==='tic'||activeGame==='chess'||activeGame==='ludo'){setStatus('DISCONNECTED');say('Your friend disconnected.')}}
  });
  conn.on('error',function(err){if(pendingRoomConn===conn){pendingRoomConn=null;hideRoomRequest()}roomStatus('host','Incoming connection failed: '+(err.message||'network error'),'bad')});
 }
