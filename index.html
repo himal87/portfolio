@@ -800,8 +800,10 @@ function renderOnlineChess(){
   if(moves.some(m=>m.flags.includes('p'))){const choice=prompt('Promote to queen, rook, bishop, or knight? Enter q, r, b, or n.','q');if(!['q','r','b','n'].includes((choice||'').toLowerCase())){draw();return}move(from,sq,choice.toLowerCase())}
   else move(from,sq,'q');
  });
- $('#onlineChessNew').addEventListener('click',()=>{if(roomRole!=='host'||!roomConn||!roomConn.open)return;roomConn.send({type:'chess-rematch'});game.reset();window.onlineChessSelected=null;draw()});
+ const newMatchButton=$('#onlineChessNew');newMatchButton.disabled=roomRole!=='host';newMatchButton.title=roomRole==='host'?'Start a new chess match for both players':'Only the host can start a new match';
+ newMatchButton.addEventListener('click',()=>{if(roomRole!=='host'||!roomConn||!roomConn.open)return;roomConn.send({type:'chess-rematch'});game.reset();window.onlineChessSelected=null;draw()});
  draw();
+ if(game.game_over()&&!autoRestartTimer)scheduleAutoRestart('Chess game complete.');
 }
 function applyRemoteOnlineChessMove(msg){
  if(onlineGame!=='chess'||!onlineChess||onlineChess.game_over()||!msg||typeof msg.from!=='string'||typeof msg.to!=='string')return;
