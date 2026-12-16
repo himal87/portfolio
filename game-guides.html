@@ -15,7 +15,26 @@
 <section class="built-in-guides" id="builtInGameGuides" aria-labelledby="builtInGuidesTitle">
 <h2 id="builtInGuidesTitle">Built-in game guides</h2>
 <nav class="jump" id="builtInGuideJump" aria-label="Jump to a built-in game guide" hidden><h2>CHOOSE A GAME</h2><div class="jump-list" id="builtInGuideJumpList"></div></nav>
-<div id="builtInGuideList"></div>
+<div id="builtInGuideList">
+<article class="guide built-in-guide-card" id="stickman-battle">
+ <div class="guide-head">
+  <div><div class="guide-number">14 / ACTION FIGHTER</div><h2>Stickman Battle</h2></div>
+  <span class="tag">A / D · MOUSE · KEYBOARD</span>
+ </div>
+ <section class="guide-detail"><h3>OBJECTIVE</h3><p>Defeat the CPU opponent in the arena by reducing the opponent's health to zero while protecting your own fighter. Choose a difficulty before the fight begins: Easy (60%), Medium (80%) or Hard (100%).</p></section>
+ <section class="guide-detail"><h3>CONTROLS</h3><p>A / D to move · Mouse movement to guide your fighter · W to jump · S to block or parry · F to kick · J or left-click for a quick punch · K or middle-click for a combo · L or right-click for a heavy strike · Shift to dodge · E or the on-screen lightning button for Force Strike.</p></section>
+ <section class="guide-detail"><h3>HOW TO PLAY</h3><ul>
+  <li>Press START FIGHT after choosing the CPU difficulty.</li>
+  <li>Move with A and D or move the mouse to guide your fighter horizontally.</li>
+  <li>Press W to jump and S to block or parry incoming attacks.</li>
+  <li>Use F to kick, J or left-click for a quick punch, K or middle-click for a combo, and L or right-click for a heavy strike.</li>
+  <li>Press Shift to dodge. Use E or the on-screen lightning button for Force Strike when energy is available.</li>
+  <li>Watch both health bars and your energy meter. The round ends when a fighter is defeated.</li>
+ </ul></section>
+ <section class="guide-detail"><h3>TACTICAL TIPS</h3><p>Avoid standing still in front of the opponent. Use block or dodge to defend, then counter with a quick attack or combo. Save Force Strike for a clear opening and watch the energy meter so you know when it is available.</p></section>
+ <a class="play" href="/#gameLibrary">PLAY STICKMAN BATTLE ↗</a>
+</article>
+</div>
 </section>
 
 <section class="community-guides" id="communityGameGuides" aria-labelledby="communityGuidesTitle">
@@ -29,7 +48,7 @@
 
 <p class="topline"><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">BACK TO TOP ↑</a></p>
 </main><footer>© 2026 ONLINE GAMES · <a href="/">HOME</a> · <a href="/privacy.html">PRIVACY POLICY</a> · <a href="/terms.html">TERMS OF USE</a> · <a href="/#contact">CONTACT</a></footer>
-<script src="game-catalogue.js?v=20261217-guides1"></script>
+<script src="game-catalogue.js?v=20261217-guides2"></script>
 <script>
 (function(){
  'use strict';
@@ -66,9 +85,14 @@
  }
  function renderGuide(id,info,index){
   const meta=info.guide||{};
+  const articleId=meta.anchor||('built-in-guide-'+id);
+  // Preserve any HTML fallback already present in the page. It keeps essential
+  // guides visible even when the external catalogue script is unavailable.
+  const existing=document.getElementById(articleId);
+  if(existing&&existing.classList.contains('built-in-guide-card'))return existing;
   const article=document.createElement('article');
   article.className='guide built-in-guide-card';
-  article.id=meta.anchor||('built-in-guide-'+id);
+  article.id=articleId;
 
   const head=document.createElement('div');
   head.className='guide-head';
@@ -108,7 +132,11 @@
  });
 
  if(!games.length){
-  list.textContent='Built-in game guides are unavailable because the shared game catalogue did not load.';
+  const notice=document.createElement('p');
+  notice.className='community-guide-status';
+  notice.setAttribute('role','status');
+  notice.textContent='Additional built-in guides could not be loaded. The Stickman Battle guide above remains available.';
+  list.prepend(notice);
   return;
  }
  jump.hidden=false;
