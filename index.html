@@ -1891,10 +1891,11 @@ function renderSnake(){
  }
  function turn(d){
   if(!alive)return false;
-  if(d==='up'&&dir.y!==1)next={x:0,y:-1};
-  else if(d==='down'&&dir.y!==-1)next={x:0,y:1};
-  else if(d==='left'&&dir.x!==1)next={x:-1,y:0};
-  else if(d==='right'&&dir.x!==-1)next={x:1,y:0};
+  // Validate against the queued direction, not the last completed movement.
+  if(d==='up'&&next.y!==1)next={x:0,y:-1};
+  else if(d==='down'&&next.y!==-1)next={x:0,y:1};
+  else if(d==='left'&&next.x!==1)next={x:-1,y:0};
+  else if(d==='right'&&next.x!==-1)next={x:1,y:0};
   else return false;
   return true;
  }
@@ -1921,12 +1922,15 @@ function renderSnake(){
   if(!lastClick){lastClick=point;return}
   const dx=point.x-lastClick.x,dy=point.y-lastClick.y;
   lastClick=point;
-  // Ignore only tiny position changes; select the dominant axis for diagonal presses.
-  if(Math.abs(dx)<5&&Math.abs(dy)<5)return;
-  const direction=Math.abs(dx)>=Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+  // Do not apply a dead zone: even a very small drag between presses is meaningful.
+  // Choose the dominant axis; exact diagonal ties follow the current travel axis.
+  let direction;
+  if(Math.abs(dx)>Math.abs(dy))direction=dx>0?'right':'left';
+  else if(Math.abs(dy)>Math.abs(dx))direction=dy>0?'down':'up';
+  else direction=next.x!==0?(dx>=0?'right':'left'):(dy>=0?'down':'up');
   const previous=next;
   if(!turn(direction))return;
-  // Apply an accepted turn on this press, then continue at the selected game speed.
+  // Move immediately on every valid directional press, then resume normal pacing.
   if(next.x!==previous.x||next.y!==previous.y){clearTimeout(timer);step()}
  }
  document.addEventListener('keydown',key);
