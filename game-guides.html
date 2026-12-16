@@ -14,7 +14,7 @@
 <p class="intro">Each guide explains the aim of the game, the controls used by the current browser version and practical ways to improve. Open a game from the collection, read its in-game help where available, and use these instructions as a reference. On touch devices, tap controls where supported; keyboard controls require a physical or on-screen keyboard. If a future game update changes a control, the instructions shown inside the game take priority.</p>
 <section class="built-in-guides" id="builtInGameGuides" aria-labelledby="builtInGuidesTitle">
 <h2 id="builtInGuidesTitle">Built-in game guides</h2>
-<nav class="jump" id="builtInGuideJump" aria-label="Jump to a built-in game guide" hidden><h2>CHOOSE A GAME</h2><div class="jump-list" id="builtInGuideJumpList"></div></nav>
+<nav class="jump" id="builtInGuideJump" aria-label="Jump to a built-in game guide"><h2>CHOOSE A GAME</h2><div class="jump-list" id="builtInGuideJumpList"><a href="#stickman-battle">Stickman Battle</a></div></nav>
 <div id="builtInGuideList">
 <article class="guide built-in-guide-card" id="stickman-battle">
  <div class="guide-head">
@@ -83,6 +83,17 @@
   section.append(heading,ul);
   parent.appendChild(section);
  }
+ function addJumpLink(anchor,title){
+  const href='#'+anchor;
+  if(Array.from(jumpList.querySelectorAll('a')).some(function(link){
+   return link.getAttribute('href')===href;
+  }))return;
+  const link=document.createElement('a');
+  link.href=href;
+  link.textContent=title;
+  jumpList.appendChild(link);
+ }
+
  function renderGuide(id,info,index){
   const meta=info.guide||{};
   const articleId=meta.anchor||('built-in-guide-'+id);
@@ -142,12 +153,15 @@
  jump.hidden=false;
  games.forEach(function(entry,index){
   const id=entry[0],info=entry[1];
-  const link=document.createElement('a');
-  link.href='#'+((info.guide&&info.guide.anchor)||('built-in-guide-'+id));
-  link.textContent=info.title||id;
-  jumpList.appendChild(link);
+  const anchor=(info.guide&&info.guide.anchor)||('built-in-guide-'+id);
+  addJumpLink(anchor,info.title||id);
   list.appendChild(renderGuide(id,info,index));
  });
+ // Keep Stickman in its catalogue order after the generated links.
+ const stickmanJump=Array.from(jumpList.querySelectorAll('a')).find(function(link){
+  return link.getAttribute('href')==='#stickman-battle';
+ });
+ if(stickmanJump)jumpList.appendChild(stickmanJump);
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
