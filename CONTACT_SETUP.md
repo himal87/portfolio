@@ -1,6 +1,6 @@
 # Private website contact form
 
-The homepage contact card and footer open a form that collects a visitor's first name, last name, reply email, topic and message. The browser sends these details to the `contact-message` Supabase Edge Function. The destination mailbox is held only in Supabase Edge Function secrets; it is not written into public HTML or JavaScript.
+The homepage contact card and footer open a form that collects a visitor's first name, last name, reply email, topic and message. The browser sends these details to the `contact-message` Supabase Edge Function. The form's destination mailbox is held in Supabase Edge Function secrets and is not included in the form request or displayed as page text. The homepage also has a separate “Open Email App” option; a direct `mailto:` link necessarily contains its destination in the link target and can be inspected by visitors.
 
 ## Files
 
@@ -9,7 +9,7 @@ The homepage contact card and footer open a form that collects a visitor's first
 - `index.html` contains the modal and its browser-side submission handler.
 - `privacy.html` describes the information collected and how it is used.
 
-The contact table has Row Level Security enabled and all access revoked from `anon` and `authenticated`. Only the server-side Edge Function uses the service-role credential. The endpoint accepts requests only from the production website origins, checks a honeypot field and limits an IP address to five messages per hour. The stored IP value is a one-way hash.
+The contact table has Row Level Security enabled and all access revoked from `anon` and `authenticated`. Only the server-side Edge Function uses the service-role credential. The endpoint accepts requests only from the production website origins, checks a honeypot field and limits an IP address to five messages per hour. The stored IP value is a one-way hash. The private contact form is the option that avoids placing the destination mailbox in the browser; the direct email-app link is provided as a separate convenience.
 
 ## Production deployment
 
