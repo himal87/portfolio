@@ -98,7 +98,7 @@ Follow `CONTACT_SETUP.md` to apply the private contact-message migration, deploy
 
 ## Automatic game guides and the upload contract
 
-The **Game Guides** page and homepage **All Games** collection both read approved records from the shared Supabase `community_games` table. They load records in pages of 200, so neither page stops at the first 500 uploads or relies on a separate hand-maintained guide list. When a new record is approved, it appears on the next page load; no guide-page HTML edit or redeployment is required.
+The **Game Guides** page, homepage **All Games** collection, and homepage **Game guides and instructions** shortcut section all read approved records from the shared Supabase `community_games` table. The homepage automatically appends a named guide link for every approved upload to its existing guide-shortcut section; each link opens that game's matching community guide article. Both public feeds load records in pages of 200, so they do not rely on a separate hand-maintained community-guide list or stop at the first 500 uploads. When a new record is approved, it appears on the next page load; no per-upload HTML edit or redeployment is required.
 
 ### Current website upload form
 
