@@ -961,6 +961,20 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 .about-seo-links a{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .about-seo-links a:hover{color:var(--ink)}
 </style>
+<style id="cupshuffle-review-layout">
+/* When a Cup Shuffle session stops, reveal its review panel below the game. */
+#gameModal.cupshuffle-review-open:has(#gameContent iframe[title="Three-Cup Shuffle game"]) .game-window-body{
+ grid-template-rows:minmax(0,1fr) auto!important;
+ overflow:auto!important;
+}
+#gameModal.cupshuffle-review-open:has(#gameContent iframe[title="Three-Cup Shuffle game"]) .game-help{
+ display:block!important;
+ width:100%!important;
+ min-width:0!important;
+ height:auto!important;
+ align-self:stretch!important;
+}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="header-inner">
@@ -1278,7 +1292,12 @@ function resetGameResult(){
 }
 function showGameResult(outcome,options={}){
  if(outcome!=='win'&&outcome!=='lose')return false;
- if(!modal.classList.contains('open')||gameResultOutcome!==null)return false;
+ if(!modal.classList.contains('open'))return false;
+ // Cup Shuffle runs continuous rounds: each completed round may replace the prior banner.
+ if(gameResultOutcome!==null){
+  if(activeGame!=='cupshuffle')return false;
+  resetGameResult();
+ }
  gameResultOutcome=outcome;
  // Every reported win/loss uses the same visible result and rating behaviour.
  $('#hudStatus').textContent=outcome==='win'?'YOU WIN!':'YOU LOSE!';
@@ -1340,6 +1359,8 @@ window.addEventListener('message',event=>{
  }
  // Cup Shuffle deliberately waits until the player ends its continuous session to expose ratings.
  if(activeGame==='cupshuffle'&&data.type==='cupshuffle-session-stopped'){
+  resetGameResult();
+  modal.classList.add('cupshuffle-review-open');
   const reviewPanel=$('#gameReviewPanel');
   if(reviewPanel)reviewPanel.hidden=false;
   say('Session stopped. Rate your game below or start another session.');
@@ -1440,6 +1461,7 @@ function renderMultiplayerModePicker(id){
 function openGame(id,keepChessMode){
  if(!gameInfo[id])return;
  resetGameResult();
+ modal.classList.remove('cupshuffle-review-open');
  if(id==='chess'&&!keepChessMode){chessModeChoice=null;chessDifficulty=null;}
  if(id==='ludo'&&!keepChessMode){ludoMode=null;ludoState=null;}
  if(id!=='chess'&&!keepChessMode)gameDifficulty=null;
@@ -1463,7 +1485,17 @@ function openGame(id,keepChessMode){
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
  if(!onlineRoomGame&&!keepChessMode&&['tic','chess','ludo'].includes(id)){renderMultiplayerModePicker(id);return;}
  const renderers={cupshuffle:renderCupShuffle,snake:renderSnake,chess:renderChess,tic:renderTic,ludo:renderLudo,breakout:renderBreakout,mines:renderMines,word:renderWord,space:renderSpace,'2048':render2048,memory:renderMemory,reaction:renderReaction,simon:renderSimon};
- if(id==='cupshuffle'){markPlay();renderCupShuffle();return;}
+ if(id==='cupshuffle'){
+  markPlay();renderCupShuffle();
+  // Cup Shuffle returns early from openGame, so create its review panel here.
+  const reviewPanel=document.createElement('section');
+  reviewPanel.className='game-reviews';
+  reviewPanel.id='gameReviewPanel';
+  reviewPanel.hidden=true;
+  $('#gameModal .game-help').appendChild(reviewPanel);
+  renderGameReviews(id,reviewPanel);
+  return;
+ }
  if(!onlineRoomGame&&id!=='chess'&&!gameDifficulty){renderDifficultyPicker(id);return;}
  if(id!=='chess'||onlineRoomGame)markPlay();
  renderers[id]();
