@@ -1878,7 +1878,7 @@ function renderSnake(){
  snakeControls.hidden=true;
  if(!ctx){setStatus('CANVAS ERROR');say('This browser could not start the Snake game. Reload the page and try again.');return;}
  const size=32,cols=20,rows=14,tickRate=gameDifficulty==='easy'?170:gameDifficulty==='hard'?90:125;
- let snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}],dir={x:1,y:0},next={x:1,y:0},food={x:13,y:7},score=0,alive=true,timer=null;
+ let snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}],dir={x:1,y:0},next={x:1,y:0},food={x:13,y:7},score=0,alive=true,timer=null,lastClick=null;
  function placeFood(){let candidate,attempts=0;do{candidate={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)};attempts++}while(snake.some(p=>p.x===candidate.x&&p.y===candidate.y)&&attempts<300);food=candidate}
  function roundedCell(x,y,r,color){const px=x*size+2,py=y*size+2,w=size-4,h=size-4;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(px+r,py);ctx.lineTo(px+w-r,py);ctx.quadraticCurveTo(px+w,py,px+w,py+r);ctx.lineTo(px+w,py+h-r);ctx.quadraticCurveTo(px+w,py+h,px+w-r,py+h);ctx.lineTo(px+r,py+h);ctx.quadraticCurveTo(px,py+h,px,py+h-r);ctx.lineTo(px,py+r);ctx.quadraticCurveTo(px,py,px+r,py);ctx.closePath();ctx.fill()}
  function draw(){
@@ -1911,21 +1911,22 @@ function renderSnake(){
   timer=setTimeout(step,tickRate);
  }
  function key(e){const k=e.key.toLowerCase(),map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[k]&&activeGame==='snake'){e.preventDefault();turn(map[k])}}
- // React on pointer press, not pointer movement or mouse release.
- // An accepted click applies the turn immediately, then restores the normal tick pace.
+ // Each press becomes the reference for the next press.
+ // The first press establishes the relative origin (0,0); later presses steer by their offset.
  function mouseClick(e){
   if(!alive||activeGame!=='snake'||e.button!==0)return;
   e.preventDefault();
   const rect=canvas.getBoundingClientRect();
-  const px=(e.clientX-rect.left)/rect.width*640;
-  const py=(e.clientY-rect.top)/rect.height*448;
-  // Use the board's center as a virtual joystick origin, not the snake's head.
-  const dx=px-320,dy=py-224;
-  if(dx===0&&dy===0)return;
-  // The stronger offset selects one of the four cardinal directions.
-  const direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+  const point={x:(e.clientX-rect.left)/rect.width*640,y:(e.clientY-rect.top)/rect.height*448};
+  if(!lastClick){lastClick=point;return}
+  const dx=point.x-lastClick.x,dy=point.y-lastClick.y;
+  lastClick=point;
+  // Ignore only tiny position changes; select the dominant axis for diagonal presses.
+  if(Math.abs(dx)<5&&Math.abs(dy)<5)return;
+  const direction=Math.abs(dx)>=Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
   const previous=next;
   if(!turn(direction))return;
+  // Apply an accepted turn on this press, then continue at the selected game speed.
   if(next.x!==previous.x||next.y!==previous.y){clearTimeout(timer);step()}
  }
  document.addEventListener('keydown',key);
