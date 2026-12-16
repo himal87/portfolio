@@ -25,6 +25,21 @@
 6. Sign in. The page verifies permission through `is_current_user_moderator()`.
 7. Test with a separate ordinary account before reopening public submissions.
 
+## Set or recover the moderator password
+
+The moderator page supports its own password setup/reset flow. This is separate from visitor registration on `upload.html`.
+
+1. In Supabase Dashboard → Authentication → URL Configuration, keep the Site URL as `https://himalkoirala.com.np`.
+2. Add this exact URL to the Redirect URLs allow list:
+   `https://himalkoirala.com.np/moderation.html`
+3. Deploy the website change that adds the **FORGOT / SET PASSWORD** control to `moderation.html`.
+4. Open `https://himalkoirala.com.np/moderation.html`, enter the moderator email, and select **FORGOT / SET PASSWORD**.
+5. Open the password-recovery email and follow its link. The moderator page will show the new-password form.
+6. Set and confirm a password. The page then checks `is_current_user_moderator()` and opens the dashboard only if that account is authorised.
+7. For later sign-ins, use the same moderator email and the password you set.
+
+Do not use visitor sign-up on `upload.html` to create moderator access. Moderator permissions remain controlled only by `private.moderation_admins`.
+
 ## Safety checks
 
 - Never expose a Supabase service-role or secret key in a browser file.
