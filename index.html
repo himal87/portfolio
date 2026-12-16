@@ -1292,12 +1292,7 @@ function resetGameResult(){
 }
 function showGameResult(outcome,options={}){
  if(outcome!=='win'&&outcome!=='lose')return false;
- if(!modal.classList.contains('open'))return false;
- // Cup Shuffle runs continuous rounds: each completed round may replace the prior banner.
- if(gameResultOutcome!==null){
-  if(activeGame!=='cupshuffle')return false;
-  resetGameResult();
- }
+ if(!modal.classList.contains('open')||gameResultOutcome!==null)return false;
  gameResultOutcome=outcome;
  // Every reported win/loss uses the same visible result and rating behaviour.
  $('#hudStatus').textContent=outcome==='win'?'YOU WIN!':'YOU LOSE!';
@@ -1355,6 +1350,14 @@ window.addEventListener('message',event=>{
  // Cross-origin or standalone game frames can report their final result through this contract.
  if(data.type==='arcade-game-result'&&(data.outcome==='win'||data.outcome==='lose')){
   showGameResult(data.outcome);
+  return;
+ }
+ // Hide the rating form again when a new Cup Shuffle session starts.
+ if(activeGame==='cupshuffle'&&data.type==='cupshuffle-session-started'){
+  resetGameResult();
+  modal.classList.remove('cupshuffle-review-open');
+  const reviewPanel=$('#gameReviewPanel');
+  if(reviewPanel)reviewPanel.hidden=true;
   return;
  }
  // Cup Shuffle deliberately waits until the player ends its continuous session to expose ratings.
