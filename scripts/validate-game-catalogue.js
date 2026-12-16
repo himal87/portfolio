@@ -22,11 +22,9 @@ const targetTapHasCard = indexHtml.includes('data-id="targettap"') && indexHtml.
 const targetTapHasPlayableRenderer =
   indexHtml.includes('function renderTargetTap()') &&
   indexHtml.includes('targettap:renderTargetTap');
-const homepageCatalogueAssetVersion = (indexHtml.match(/<script\\b[^>]*src=["']game-catalogue\\.js\\?v=([^"']+)["'][^>]*>/i) || [])[1] || '';
-const guideCatalogueAssetVersion = (guideHtml.match(/<script\\b[^>]*src=["']game-catalogue\\.js\\?v=([^"']+)["'][^>]*>/i) || [])[1] || '';
 const catalogueAssetsUseSameFreshVersion =
-  homepageCatalogueAssetVersion === '20261217-targettap1' &&
-  guideCatalogueAssetVersion === homepageCatalogueAssetVersion;
+  indexHtml.includes('src="game-catalogue.js?v=20261217-targettap1"') &&
+  guideHtml.includes('src="game-catalogue.js?v=20261217-targettap1"');
 const homepageGameCountsMatchCards =
   indexHtml.includes('id="heroGameCount">' + cardIds.length + '</strong>') &&
   indexHtml.includes('id="headerGameCount">' + cardIds.length + '</strong>') &&
