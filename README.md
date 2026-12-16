@@ -12,6 +12,9 @@ A browser-based games collection hosted at **https://himalkoirala.com.np**.
 - `community-games-setup.sql` — public player-submitted game listings and Storage bucket.
 - `community-social-setup.sql` — community posts, comments and game reviews.
 - `UPLOAD_SETUP.md` — complete Supabase setup and deployment instructions.
+- `CONTACT_SETUP.md` — deployment, private email routing and testing for the public contact form.
+- `supabase/functions/contact-message/index.ts` — server-side contact form endpoint.
+- `supabase/migrations/20261216191500_add_private_contact_messages.sql` — private contact message storage.
 
 ## Supabase setup
 
@@ -28,6 +31,7 @@ Only a public publishable key belongs in browser code. Never commit a Supabase s
 - Three-Cup Shuffle with one-ball and two-ball modes.
 - Community game publishing and public game listings.
 - Community posts, comments, ratings and reviews.
+- A private contact form for visitor questions, privacy requests and content reports. The recipient address is kept in server-side Supabase secrets.
 - Email/password account sign-in and optional Google sign-in.
 
 ## Deployment
