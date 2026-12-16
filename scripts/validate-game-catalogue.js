@@ -39,6 +39,15 @@ const communityGuidesRemainDynamic =
   guideHtml.includes('const PAGE_SIZE=200;') &&
   !guideHtml.includes('.limit(500)');
 
+const homepageApprovedCommunityGuideLinksAreDynamic =
+  indexHtml.includes("function renderCommunityGuideShortcuts(games)") &&
+  indexHtml.includes("$('#gameGuides .guide-promo-links')") &&
+  indexHtml.includes("link.href='/game-guides.html#uploaded-game-'+encodeURIComponent(game.id)") &&
+  indexHtml.includes("link.dataset.communityGuideLink=game.id") &&
+  indexHtml.includes("guideLinks.appendChild(link)") &&
+  indexHtml.includes("renderCommunityGuideShortcuts(data);") &&
+  indexHtml.indexOf("renderCommunityGuideShortcuts(data);") < indexHtml.indexOf("if(!data.length)return;", indexHtml.indexOf("async function loadCommunityGames"));
+
 const homepageGuideLinksCoverCatalogue = Object.values(catalogue).every((game) => {
   const anchor = game && game.guide && game.guide.anchor;
   return Boolean(anchor && indexHtml.includes('href="/game-guides.html#' + anchor + '"'));
@@ -143,6 +152,7 @@ if (!homepageCommunityFeedIsPaginated) errors.push('The homepage community game 
 if (!guidePageUsesCatalogue) errors.push('game-guides.html is not rendering built-in guides from the shared catalogue.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
 if (!homepageGuideLinksCoverCatalogue) errors.push('The homepage guide shortcuts are missing one or more built-in game links from the shared catalogue.');
+if (!homepageApprovedCommunityGuideLinksAreDynamic) errors.push('The homepage guide section is not generating links for all approved community-game guide articles.');
 if (!staticStickmanGuideFallbackExists) errors.push('A static Stickman Battle guide fallback is missing from the Game Guides HTML.');
 if (!staticStickmanJumpLinkExists) errors.push('The built-in game index is missing its static Stickman Battle jump link.');
 if (!builtInJumpLinksAvoidDuplicates) errors.push('The built-in guide index does not deduplicate catalogue links or preserve Stickman ordering.');
@@ -174,5 +184,5 @@ console.log(
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +
-  'moderator private-to-public approval flow, optional database guide fields, homepage links for every built-in guide, and fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
+  'moderator private-to-public approval flow, optional database guide fields, homepage links for every built-in guide and dynamically generated links for approved community-game guides, plus fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
 );
