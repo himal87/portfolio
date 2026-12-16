@@ -3320,12 +3320,25 @@ function closeCommunityGame(){
 }
 async function loadCommunityGames(){
  if(!publicGamesClient)return;
- const {data,error}=await publicGamesClient.from('community_games')
-  .select('id,title,description,storage_path,file_size,created_at,moderation_status')
-  .eq('moderation_status','approved')
-  .order('created_at',{ascending:false});
- if(error){console.warn('Community games could not be loaded:',error.message);return}
- if(!data||!data.length)return;
+ // Fetch all approved uploads in bounded pages; the default API response limit
+ // must not silently hide older community games from the homepage.
+ const PAGE_SIZE=200;
+ const data=[];
+ let offset=0;
+ while(true){
+  const {data:page,error}=await publicGamesClient.from('community_games')
+   .select('id,title,description,storage_path,file_size,created_at,moderation_status')
+   .eq('moderation_status','approved')
+   .order('created_at',{ascending:false})
+   .order('id',{ascending:true})
+   .range(offset,offset+PAGE_SIZE-1);
+  if(error){console.warn('Community games could not be loaded:',error.message);return}
+  if(!Array.isArray(page)){console.warn('Community games query returned an invalid response.');return}
+  data.push(...page);
+  if(page.length<PAGE_SIZE)break;
+  offset+=PAGE_SIZE;
+ }
+ if(!data.length)return;
  const grid=$('#gameGrid');
  const divider=document.createElement('div');
  divider.className='community-divider';
