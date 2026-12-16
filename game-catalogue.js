@@ -20,7 +20,8 @@
  word:{title:'Word Scramble',icon:'WS',sub:'PUZZLE / WORD GAME',help:'Unscramble the letters using the clue. Solve five words before the 60-second timer reaches zero.',keys:['TYPE','ENTER TO SUBMIT'],score:'POINTS'},
  simon:{title:'Simon Says',icon:'SS',sub:'REFLEX / SEQUENCE',help:'Watch the coloured pads light up, then repeat the sequence in the same order. Each successful round adds one more step.',keys:['MOUSE / TAP'],score:'LEVEL'},
  stickman:{title:'Stickman Battle',icon:'SB',sub:'ACTION / PHYSICS FIGHTER',help:'Defeat the CPU opponent in the arena. Move with A/D or mouse movement, jump with W, block and parry with S, kick with F, use quick punches with J or left click, combos with K or middle click, heavy strikes with L or right click, dodge with Shift, and use Force Strike with E or the lightning button. Choose Easy (60%), Medium (80%) or Hard (100%).',keys:['A / D MOVE','MOUSE MOVE','W JUMP','S BLOCK / PARRY','F KICK','J / LEFT CLICK PUNCH','K / MIDDLE CLICK COMBO','L / RIGHT CLICK HEAVY','SHIFT DODGE','E / LIGHTNING FORCE'],score:'WINS'},
- chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'}
+ chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'},
+ targettap:{title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',help:'Tap or click the moving target as many times as possible before the timer runs out. Each hit moves the target to a new position. Choose Easy, Medium or Hard before starting.',keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER'],score:'HITS'}
 };
  const guideData = {
   "2048": {
@@ -209,6 +210,20 @@
       "Watch both health bars and your energy meter. The round ends when a fighter is defeated."
     ],
     "tips": "Avoid standing still in front of the opponent. Use block or dodge to defend, then counter with a quick attack or combo. Save Force Strike for a clear opening and watch the energy meter so you know when it is available."
+  },
+  "targettap": {
+    "order": 15,
+    "anchor": "target-tap",
+    "category": "REFLEX",
+    "tag": "MOUSE · TAP · KEYBOARD",
+    "objective": "hit the moving target as many times as possible before the round timer reaches zero. Each successful hit increases your score and moves the target to a new position. Your best score is saved on the device.",
+    "howToPlay": [
+      "Choose Easy, Medium or Hard, then press START ROUND.",
+      "Tap or click the circular target whenever it appears in the arena. It moves to a new position after every successful hit.",
+      "Keep hitting targets until the timer reaches zero. Your total hits are shown above the arena.",
+      "Press PLAY AGAIN to start another round and try to beat your personal best."
+    ],
+    "tips": "Keep your pointer or finger near the centre of the arena and watch for the target's new position after each hit. Use short, deliberate movements instead of large sweeps. Easy provides a larger target and more time; Hard makes the target smaller and shortens the round."
   }
 };
  Object.keys(guideData).forEach(function(id){
