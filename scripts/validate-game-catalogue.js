@@ -10,7 +10,8 @@ const guideHtml = read('game-guides.html');
 const uploadHtml = read('upload.html');
 const moderationHtml = read('moderation.html');
 const uploadDocs = read('UPLOAD_SETUP.md');
-const guideMigration = read('supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql');
+const guideBaseMigration = read('supabase/migrations/20261216154950_add_uploaded_game_guide_details.sql');
+const guideFollowupMigration = read('supabase/migrations/20261217000000_allow_optional_community_game_guide_text.sql');
 
 const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="([^"]+)"/g)]
   .map((match) => match[1]);
@@ -59,12 +60,21 @@ const moderatorApprovalPublishesRecords =
   moderationHtml.includes("client.storage.from('community-games').upload(gamePath,file");
 
 const databaseAllowsFallbackGuides =
-  guideMigration.includes("guide_objective text not null default ''") &&
-  guideMigration.includes("guide_controls text not null default ''") &&
-  guideMigration.includes("guide_instructions text not null default ''") &&
-  guideMigration.includes("guide_tips text not null default ''") &&
-  guideMigration.includes("char_length(coalesce(new.guide_objective, '')) > 500") &&
-  !/char_length\(coalesce\(new\.guide_(?:objective|controls|instructions),[^\n]*\)\s*</.test(guideMigration);
+  guideBaseMigration.includes("guide_objective text not null default ''") &&
+  guideBaseMigration.includes("guide_controls text not null default ''") &&
+  guideBaseMigration.includes("guide_instructions text not null default ''") &&
+  guideBaseMigration.includes("guide_tips text not null default ''") &&
+  guideFollowupMigration.includes('create or replace function private.validate_community_game_guide()') &&
+  guideFollowupMigration.includes("char_length(coalesce(new.guide_objective, '')) > 500") &&
+  guideFollowupMigration.includes("char_length(coalesce(new.guide_controls, '')) > 400") &&
+  guideFollowupMigration.includes("char_length(coalesce(new.guide_instructions, '')) > 2000") &&
+  guideFollowupMigration.includes("char_length(coalesce(new.guide_tips, '')) > 1000") &&
+  !/char_length\(coalesce\(new\.guide_(?:objective|controls|instructions),[^\n]*\)\s*</.test(guideFollowupMigration);
+
+const migrationDeploymentDocsAreCautious =
+  uploadDocs.includes('supabase migration list') &&
+  uploadDocs.includes('Do not run `supabase db push`') &&
+  uploadDocs.includes('20261217000000_allow_optional_community_game_guide_text.sql');
 
 const docsMatchPrivateFirstModeration =
   uploadDocs.includes('private-first moderation contract') &&
@@ -112,6 +122,7 @@ if (!communityGuidesRemainDynamic) errors.push('The approved community guide fee
 if (!communityGuideFallbacksExist) errors.push('The community guide page is missing fallback text for uploads without optional guide details.');
 if (!uploadCreatesGuideRecords) errors.push('The supported HTML upload form is not writing all guide fields into community_games.');
 if (!moderatorApprovalPublishesRecords) errors.push('The moderator approval path is not publishing community game records.');
+if (!migrationDeploymentDocsAreCautious) errors.push('The deployment notes do not warn about the current local/remote migration-history mismatch.');
 if (!databaseAllowsFallbackGuides) errors.push('The guide metadata migration blocks records with missing guide prose or is missing the optional-field defaults.');
 if (!docsMatchPrivateFirstModeration) errors.push('The documented alternate upload procedure does not match the private-first moderator publishing flow.');
 
