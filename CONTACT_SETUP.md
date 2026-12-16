@@ -18,7 +18,7 @@ Run these commands from the repository root after linking the correct Supabase p
 ```bash
 supabase link --project-ref rqxpbhnwgvkvggnlvdxx
 supabase db push
-supabase functions deploy contact-message --no-verify-jwt
+supabase functions deploy --no-verify-jwt contact-message
 ```
 
 The contact form is a public website form, so the Edge Function is deployed with JWT verification disabled. The function still checks the request origin, validates every field, uses a private server-side key for database access and applies rate limits. Never put the service-role key in website files.
