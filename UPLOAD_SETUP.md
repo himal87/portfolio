@@ -96,6 +96,26 @@ Read `privacy.html` and `terms.html` before deployment. Update them whenever col
 
 Follow `CONTACT_SETUP.md` to apply the private contact-message migration, deploy the `contact-message` Edge Function and configure its private Resend notification secrets. The public form does not display or embed the destination mailbox. Do not place a private recipient address or a service-role key in browser code.
 
+## Automatic guides for uploaded games
+
+Every new game submission must include its guide details in the upload form:
+
+- **Objective** — what the player is trying to achieve.
+- **Controls** — keyboard, mouse and touch controls supported by the game.
+- **How to play** — how to start, play and complete or win a round.
+- **Tips** — optional strategies and common mistakes to avoid.
+
+The upload form stores these fields with the community-game record. They are shown in the moderation queue so the moderator can review the guide before approval. After approval, the game appears automatically in both the homepage **All Games** collection and the **Game Guides** page. The guide page reads the approved records directly from Supabase whenever it loads; adding another upload does not require editing HTML or deploying the site again. Pending, rejected and removed games stay out of the public collection and public guide page.
+
+Apply the migration `supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql` together with the other repository migrations before enabling the updated upload form. From the repository root, link the production project and apply the migrations:
+
+```bash
+supabase link --project-ref rqxpbhnwgvkvggnlvdxx
+supabase db push
+```
+
+Older uploads created before guide fields were added remain in the collection. Their missing guide fields are identified as not provided; the system does not invent instructions for an existing game.
+
 ## Moderation workflow
 
 New posts, comments, reviews and user-submitted games are pending by default. The migration `supabase/migrations/20261216174500_add_community_moderation.sql` adds status fields, report storage, moderator-only policies and private-first upload handling. Only approved content is publicly visible.
