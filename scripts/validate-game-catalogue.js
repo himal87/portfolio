@@ -45,6 +45,14 @@ const staticStickmanGuideFallbackExists =
   guideHtml.includes('Force Strike') &&
   guideHtml.includes('TACTICAL TIPS');
 
+const staticStickmanJumpLinkExists =
+  guideHtml.includes('<nav class="jump" id="builtInGuideJump" aria-label="Jump to a built-in game guide">') &&
+  guideHtml.includes('<a href="#stickman-battle">Stickman Battle</a>');
+
+const builtInJumpLinksAvoidDuplicates =
+  guideHtml.includes("return link.getAttribute('href')===href;") &&
+  guideHtml.includes("jumpList.appendChild(stickmanJump);");
+
 const rendererPreservesStaticGuides =
   guideHtml.includes("if(existing&&existing.classList.contains('built-in-guide-card'))return existing;") &&
   guideHtml.includes('Additional built-in guides could not be loaded. The Stickman Battle guide above remains available.');
@@ -130,6 +138,8 @@ if (!homepageCommunityFeedIsPaginated) errors.push('The homepage community game 
 if (!guidePageUsesCatalogue) errors.push('game-guides.html is not rendering built-in guides from the shared catalogue.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
 if (!staticStickmanGuideFallbackExists) errors.push('A static Stickman Battle guide fallback is missing from the Game Guides HTML.');
+if (!staticStickmanJumpLinkExists) errors.push('The built-in game index is missing its static Stickman Battle jump link.');
+if (!builtInJumpLinksAvoidDuplicates) errors.push('The built-in guide index does not deduplicate catalogue links or preserve Stickman ordering.');
 if (!rendererPreservesStaticGuides) errors.push('The built-in guide renderer does not preserve static fallback guides when the catalogue is unavailable.');
 if (!communityGuideFallbacksExist) errors.push('The community guide page is missing fallback text for uploads without optional guide details.');
 if (!uploadCreatesGuideRecords) errors.push('The supported HTML upload form is not writing all guide fields into community_games.');
@@ -158,5 +168,5 @@ console.log(
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +
-  'moderator private-to-public approval flow, optional database guide fields, and fallbacks for records without optional guide details, plus a static Stickman guide fallback.'
+  'moderator private-to-public approval flow, optional database guide fields, and fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
 );
