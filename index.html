@@ -3269,7 +3269,7 @@ function renderOnlineTic(){
  setStatus(onlineTurn===onlineSymbol?'YOUR TURN':'THEIR TURN');if(onlineOver)finishOnlineBoard();
 }
 function updateGameCount(){
- const total=$('#gameGrid .game-card').length;
+ const total=$$('#gameGrid .game-card').length;
  const headerGameCount=$('#headerGameCount');
  if(headerGameCount)headerGameCount.textContent=String(total);
  $('#heroGameCount').textContent=String(total);
