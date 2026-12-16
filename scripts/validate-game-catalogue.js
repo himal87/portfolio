@@ -37,12 +37,13 @@ const communityGuideFallbacksExist =
   guideHtml.includes('No additional tips were supplied for this game.');
 
 const uploadCreatesGuideRecords =
+  uploadHtml.includes('accept=".html,.htm,text/html"') &&
+  uploadHtml.includes('Only .html or .htm files are accepted.') &&
   uploadHtml.includes("client.from('community_games').insert") &&
   uploadHtml.includes('guide_objective:guideObjective') &&
   uploadHtml.includes('guide_controls:guideControls') &&
   uploadHtml.includes('guide_instructions:guideInstructions') &&
-  uploadHtml.includes('guide_tips:guideTips') &&
-  /accept="[^"]*\\.html[^"]*\\.htm[^"]*text\\/html/i.test(uploadHtml);
+  uploadHtml.includes('guide_tips:guideTips');
 
 const moderatorApprovalPublishesRecords =
   moderationHtml.includes("status==='approved'") &&
@@ -58,11 +59,11 @@ for (const [file, html] of [
   ['upload.html', uploadHtml],
   ['moderation.html', moderationHtml]
 ]) {
-  const scriptPattern = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi;
+  const scriptPattern = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
   let match;
   let scriptNumber = 0;
   while ((match = scriptPattern.exec(html))) {
-    if (/\\bsrc\\s*=/.test(match[1])) continue;
+    if (/(?:^|\s)src\s*=/i.test(match[1])) continue;
     const source = match[2].trim();
     if (!source) continue;
     scriptNumber += 1;
