@@ -1919,8 +1919,11 @@ function renderSnake(){
   const rect=canvas.getBoundingClientRect();
   const px=(e.clientX-rect.left)/rect.width*640;
   const py=(e.clientY-rect.top)/rect.height*448;
-  const dx=px-(snake[0].x+.5)*size,dy=py-(snake[0].y+.5)*size;
-  const direction=Math.abs(dx)>=Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+  // Use the board's center as a virtual joystick origin, not the snake's head.
+  const dx=px-320,dy=py-224;
+  if(dx===0&&dy===0)return;
+  // The stronger offset selects one of the four cardinal directions.
+  const direction=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
   const previous=next;
   if(!turn(direction))return;
   if(next.x!==previous.x||next.y!==previous.y){clearTimeout(timer);step()}
