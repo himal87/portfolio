@@ -48,10 +48,14 @@ const homepageApprovedCommunityGuideLinksAreDynamic =
   indexHtml.includes("renderCommunityGuideShortcuts(data);") &&
   indexHtml.indexOf("renderCommunityGuideShortcuts(data);") < indexHtml.indexOf("if(!data.length)return;", indexHtml.indexOf("async function loadCommunityGames"));
 
-const homepageGuideLinksCoverCatalogue = Object.values(catalogue).every((game) => {
-  const anchor = game && game.guide && game.guide.anchor;
-  return Boolean(anchor && indexHtml.includes('href="/game-guides.html#' + anchor + '"'));
-});
+const homepageBuiltInGuideLinksAreDynamic =
+  indexHtml.includes('function renderBuiltInGuideShortcuts()') &&
+  indexHtml.includes('Object.entries(gameInfo)') &&
+  indexHtml.includes("link.href='/game-guides.html#'+encodeURIComponent(anchor)") &&
+  indexHtml.includes('link.dataset.builtInGuideLink=id') &&
+  indexHtml.includes('renderBuiltInGuideShortcuts();');
+
+
 
 const staticStickmanGuideFallbackExists =
   guideHtml.includes('id="stickman-battle"') &&
@@ -151,7 +155,7 @@ if (invalid.length) errors.push('Catalogue entries missing title/help/keys: ' + 
 if (!homepageCommunityFeedIsPaginated) errors.push('The homepage community game feed is not paginated or no longer filters for approved records.');
 if (!guidePageUsesCatalogue) errors.push('game-guides.html is not rendering built-in guides from the shared catalogue.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
-if (!homepageGuideLinksCoverCatalogue) errors.push('The homepage guide shortcuts are missing one or more built-in game links from the shared catalogue.');
+if (!homepageBuiltInGuideLinksAreDynamic) errors.push('The homepage guide shortcuts are not generated dynamically from every built-in game in the shared catalogue.');
 if (!homepageApprovedCommunityGuideLinksAreDynamic) errors.push('The homepage guide section is not generating links for all approved community-game guide articles.');
 if (!staticStickmanGuideFallbackExists) errors.push('A static Stickman Battle guide fallback is missing from the Game Guides HTML.');
 if (!staticStickmanJumpLinkExists) errors.push('The built-in game index is missing its static Stickman Battle jump link.');
@@ -184,5 +188,5 @@ console.log(
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +
-  'moderator private-to-public approval flow, optional database guide fields, homepage links for every built-in guide and dynamically generated links for approved community-game guides, plus fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
+  'moderator private-to-public approval flow, optional database guide fields, dynamically generated homepage links for every built-in guide and approved community-game guide, plus fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
 );
