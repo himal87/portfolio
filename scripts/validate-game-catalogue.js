@@ -69,6 +69,9 @@ for (const [file, html] of [
   let scriptNumber = 0;
   while ((match = scriptPattern.exec(html))) {
     if (/(?:^|\s)src\s*=/i.test(match[1])) continue;
+    const typeMatch = match[1].match(/\btype\s*=\s*["']([^"']+)["']/i);
+    const scriptType = typeMatch ? typeMatch[1].toLowerCase() : 'text/javascript';
+    if (!['text/javascript', 'application/javascript', 'module'].includes(scriptType)) continue;
     const source = match[2].trim();
     if (!source) continue;
     scriptNumber += 1;
