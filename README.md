@@ -60,3 +60,11 @@ New uploads collect an objective, controls and gameplay instructions, with optio
 - `supabase/migrations/20261216174500_add_community_moderation.sql` adds pre-publication review, report handling, moderator-only approval and private-first uploaded-game publishing.
 - `MODERATION_SETUP.md` explains the one-time moderator allow-list setup and verification.
 - New public contributions stay hidden until approved. The site owner must review reports and queues regularly.
+
+
+## Search discovery (SEO)
+
+- `robots.txt` allows public crawling and points crawlers to `sitemap.xml`.
+- `sitemap.xml` lists indexable public pages. Upload and moderation utilities remain excluded.
+- `games-like-poki.html` is an independent browser-game platform comparison.
+- Public pages use canonical URLs and page-specific descriptions and social-sharing metadata.
