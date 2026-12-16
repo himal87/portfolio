@@ -1280,7 +1280,32 @@ function receiveRoomChat(m){if(!memberIsSignedIn()||!m||typeof m.body!=='string'
 function sendRoomChatMessage(body){if(!memberIsSignedIn()){openMemberAuth('chat');return}if(!roomIsConnected())return;const clean=String(body||'').trim().slice(0,500);if(!clean)return;const packet={type:'room-chat',name:memberDisplayName(memberUser),body:clean};roomChatHistory.push(packet);renderRoomChatMessages();try{sendRoomMessage(packet)}catch(e){roomChatHistory.pop();renderRoomChatMessages()}}
 function mountRoomChatPanel(){if(!roomIsConnected()||!content)return;const old=$('#roomChatPanel',content);if(old)old.remove();const p=document.createElement('section');p.className='room-chat-panel';p.id='roomChatPanel';p.innerHTML='<div class="room-chat-head"><strong>ROOM CHAT</strong><span>ROOM '+escapeCommunityText(roomCode||'----')+'</span></div><div class="room-chat-messages" id="roomChatMessages"></div>'+(memberIsSignedIn()?'<form class="room-chat-form" id="roomChatForm"><input name="message" maxlength="500" placeholder="Message your room…" required><button type="submit">SEND</button></form>':'<div class="room-chat-locked">You can play in this room without an account. Sign in to view and send room chat.</div><button class="room-chat-signin" type="button" id="roomChatSignIn">SIGN IN TO CHAT</button>');content.appendChild(p);renderRoomChatMessages();const form=$('#roomChatForm',p);if(form)form.addEventListener('submit',e=>{e.preventDefault();sendRoomChatMessage(form.elements.message.value);form.elements.message.value='';form.elements.message.focus()});const b=$('#roomChatSignIn',p);if(b)b.addEventListener('click',()=>openMemberAuth('chat'))}
 function refreshRoomChatPanel(){if($('#roomChatPanel',content))mountRoomChatPanel()}
-const gameInfo=window.ONLINE_GAMES_CATALOGUE;
+const gameInfo=window.ONLINE_GAMES_CATALOGUE||{};
+function renderBuiltInGuideShortcuts(){
+ const guideLinks=$('#gameGuides .guide-promo-links');
+ if(!guideLinks||!gameInfo)return;
+ const games=Object.entries(gameInfo).filter(function(entry){
+  return entry[1]&&entry[1].title;
+ }).sort(function(a,b){
+  const ao=Number(a[1].guide&&a[1].guide.order)||999;
+  const bo=Number(b[1].guide&&b[1].guide.order)||999;
+  return ao-bo||String(a[1].title).localeCompare(String(b[1].title));
+ });
+ if(!games.length)return; // Keep the static HTML links as a no-JavaScript fallback.
+ guideLinks.querySelectorAll('a:not([data-community-guide-link])').forEach(function(link){link.remove();});
+ const fragment=document.createDocumentFragment();
+ games.forEach(function(entry){
+  const id=entry[0],info=entry[1];
+  const anchor=(info.guide&&info.guide.anchor)||('built-in-guide-'+id);
+  const link=document.createElement('a');
+  link.href='/game-guides.html#'+encodeURIComponent(anchor);
+  link.textContent=info.title||id;
+  link.dataset.builtInGuideLink=id;
+  fragment.appendChild(link);
+ });
+ guideLinks.prepend(fragment);
+}
+renderBuiltInGuideShortcuts();
 function renderRotatingFeaturedGames(){
  const grid=$('.feature-grid');
  if(!grid)return;
