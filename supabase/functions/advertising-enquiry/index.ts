@@ -117,7 +117,10 @@ Deno.serve(async (req: Request) => {
     }
 
     const admin = createClient(supabaseUrl, secretKey, { auth: { autoRefreshToken: false, persistSession: false } });
-    const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("cf-connecting-ip") || "unknown";
+    // Cloudflare overwrites CF-Connecting-IP at its edge. Prefer it over the
+    // client-supplied X-Forwarded-For header so callers cannot trivially spoof
+    // the per-IP submission limit by sending their own X-Forwarded-For value.
+    const forwarded = req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
     const ipHash = await sha256(forwarded + "|himal-arcade-advertising");
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const { count, error: countError } = await admin.from("advertising_enquiries")

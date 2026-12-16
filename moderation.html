@@ -73,17 +73,28 @@ button:disabled{opacity:.45;cursor:wait}.approve{background:var(--green)}.reject
  async function moderate(type,id,action,button){
   button.disabled=true;const tables={post:'community_posts',comment:'community_comments',review:'game_reviews',game:'community_games'},table=tables[type];if(!table)return;
   const status=action==='approve'?'approved':action==='reject'?'rejected':'removed';
-  if(type==='game'&&status==='approved'){
+  let gamePath=null,gameWasPublished=false;
+  if(type==='game'){
    const {data:row,error:readError}=await client.from(table).select('storage_path').eq('id',id).single();
    if(readError){say('Could not read upload record: '+readError.message,true);button.disabled=false;return}
-   const {data:file,error:downloadError}=await client.storage.from('user-games').download(row.storage_path);
-   if(downloadError){say('Could not retrieve private source upload: '+downloadError.message,true);button.disabled=false;return}
-   const {error:uploadError}=await client.storage.from('community-games').upload(row.storage_path,file,{contentType:'text/html',cacheControl:'3600',upsert:true});
-   if(uploadError){say('Could not publish approved game: '+uploadError.message,true);button.disabled=false;return}
+   gamePath=row.storage_path;
+   if(status==='approved'){
+    const {data:file,error:downloadError}=await client.storage.from('user-games').download(gamePath);
+    if(downloadError){say('Could not retrieve private source upload: '+downloadError.message,true);button.disabled=false;return}
+    const {error:uploadError}=await client.storage.from('community-games').upload(gamePath,file,{contentType:'text/html',cacheControl:'3600',upsert:true});
+    if(uploadError){say('Could not publish approved game: '+uploadError.message,true);button.disabled=false;return}
+    gameWasPublished=true;
+   }else{
+    const {error:removeError}=await client.storage.from('community-games').remove([gamePath]);
+    if(removeError){say('Could not remove the public game file: '+removeError.message,true);button.disabled=false;return}
+   }
   }
   const reason=action==='approve'?'Approved after moderator review':(prompt('Reason for '+status+' (recorded for moderation):','')||'');
   const {error}=await client.from(table).update({moderation_status:status,moderation_reason:reason,moderated_at:new Date().toISOString(),moderated_by:user.id}).eq('id',id);
-  if(error){say('Moderation update failed: '+error.message,true);button.disabled=false;return}
+  if(error){
+   if(gameWasPublished&&gamePath)await client.storage.from('community-games').remove([gamePath]);
+   say('Moderation update failed: '+error.message,true);button.disabled=false;return
+  }
   say(type==='game'&&status==='approved'?'Game approved and published.':'Content status updated.',false);await refresh();
  }
  async function check(){
