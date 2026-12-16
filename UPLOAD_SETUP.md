@@ -102,27 +102,27 @@ The **Game Guides** page and homepage **All Games** collection both read approve
 
 ### Current website upload form
 
-The current `upload.html` form accepts one self-contained `.html` or `.htm` game file up to 5 MB. It stores the private source file, creates a community-game record and includes the guide fields below:
+The current `upload.html` form accepts one self-contained `.html` or `.htm` game file up to 5 MB. It stores the private source file in the `user-games` Storage bucket, creates a matching `community_games` record and includes the guide fields below:
 
 - **Objective** — what the player is trying to achieve.
 - **Controls** — keyboard, mouse and touch controls supported by the game.
 - **How to play** — how to start, play and complete or win a round.
 - **Tips** — optional strategies and common mistakes to avoid.
 
-The moderator reviews the file and guide details. Approval publishes the playable file to the public `community-games` Storage bucket and changes the record to `moderation_status='approved'`. The homepage and Game Guides page then load it automatically. Pending, rejected and removed games remain hidden.
+The moderator reviews the file and guide details. Approval copies the HTML file from the private `user-games` bucket into the public `community-games` bucket and changes the database row to `moderation_status='approved'`. The homepage and Game Guides page then load it automatically. Pending, rejected and removed games remain hidden.
 
 ### Other trusted upload methods
 
-A future upload page, import script or trusted integration can feed the same automatic pipeline without editing `game-guides.html`, provided it does all of the following:
+A future upload page, import script or trusted integration can use the same automatic pipeline without editing `game-guides.html`, but it must follow the **private-first moderation contract**:
 
-1. Stores a browser-playable HTML game in the public `community-games` Storage bucket.
-2. Inserts a matching row in `public.community_games` with at least `title`, `storage_path`, `user_id`, `original_file_name` and `file_size`.
-3. Sets the row to pending moderation and allows the moderator workflow to approve it.
-4. Supplies `guide_objective`, `guide_controls`, `guide_instructions` and optional `guide_tips` when detailed instructions are available.
+1. Store a browser-playable HTML/HTM game in the private `user-games` Storage bucket. Use a storage path whose first folder is the submitting user's Auth UUID, such as `USER_UUID/game-file.html`.
+2. Insert a matching row in `public.community_games` with `user_id`, `title`, `description`, `storage_path`, `original_file_name` and `file_size`. The `storage_path` must exactly match the object stored in `user-games`; maximum file size is 5 MB.
+3. Leave the row pending moderation. The moderator page reads the private source file from `user-games`, copies it to the public `community-games` bucket, and only then changes the row to approved.
+4. Include `guide_objective`, `guide_controls`, `guide_instructions` and optional `guide_tips` when detailed instructions are available. These text fields are optional at the database level; if omitted, the guide page shows clearly labelled fallback text directing players to the game's on-screen instructions. Maximum lengths are 500, 400, 2,000 and 1,000 characters respectively.
 
-Every approved row in that table is rendered as a guide, including rows created by a different trusted integration. If the optional guide fields are absent, the page displays honest fallback text directing players to the game's on-screen instructions; it does not pretend to reverse-engineer detailed rules from arbitrary game source code. A storage file without a matching approved database row is not discoverable by the guide page.
+Every approved row in `community_games` is rendered as a guide, including records created by another trusted integration, provided the corresponding public HTML object exists in `community-games`. A storage file without a matching approved database row is not discoverable by either page. A row pointing to a missing private source file cannot be approved through the current moderator workflow.
 
-**This is not universal file-format ingestion.** The current website form supports self-contained HTML/HTM games only. ZIP archives, executables, Unity/WebGL builds, APKs, external links, games placed in an unrelated storage bucket, or files uploaded outside the shared `community_games` + public `community-games` contract will not automatically become playable guides. Those formats and paths need a dedicated compatible importer and playback method first.
+**This is not universal file-format ingestion.** The current website form and playback path support self-contained HTML/HTM games only. ZIP archives, executables, Unity/WebGL bundles, APKs, external links, unrelated storage buckets, or files uploaded outside the shared private-first `user-games` + `community_games` + public `community-games` contract are not automatically playable or listed as guides. Those formats and paths need a compatible importer and playback method first. The guide page does not reverse-engineer arbitrary game code to invent detailed game-specific instructions.
 
 Apply the migration `supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql` together with the other repository migrations before enabling the updated upload form. From the repository root, link the production project and apply the migrations:
 
