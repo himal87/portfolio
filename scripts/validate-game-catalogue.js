@@ -19,6 +19,11 @@ const invalid = Object.entries(catalogue)
   .filter(([id, game]) => !game || !game.title || !game.help || !Array.isArray(game.keys))
   .map(([id]) => id);
 
+const homepageCommunityFeedIsPaginated =
+  indexHtml.includes("publicGamesClient.from('community_games')") &&
+  indexHtml.includes(".eq('moderation_status','approved')") &&
+  indexHtml.includes(".range(offset,offset+PAGE_SIZE-1)");
+
 const guidePageUsesCatalogue =
   guideHtml.includes('game-catalogue.js') &&
   guideHtml.includes('Object.entries(catalogue)') &&
@@ -80,6 +85,7 @@ if (duplicateIds.length) errors.push('Duplicate built-in game card IDs: ' + [...
 if (missing.length) errors.push('Built-in game cards missing from game-catalogue.js: ' + missing.join(', '));
 if (unreferenced.length) errors.push('Catalogue entries without a built-in game card: ' + unreferenced.join(', '));
 if (invalid.length) errors.push('Catalogue entries missing title/help/keys: ' + invalid.join(', '));
+if (!homepageCommunityFeedIsPaginated) errors.push('The homepage community game feed is not paginated or no longer filters for approved records.');
 if (!guidePageUsesCatalogue) errors.push('game-guides.html is not rendering built-in guides from the shared catalogue.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
 if (!communityGuideFallbacksExist) errors.push('The community guide page is missing fallback text for uploads without optional guide details.');
