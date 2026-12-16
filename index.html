@@ -3318,6 +3318,21 @@ function closeCommunityGame(){
  $('#communityGameFrame').src='about:blank';
  document.body.style.overflow='';
 }
+function renderCommunityGuideShortcuts(games){
+ const guideLinks=$('#gameGuides .guide-promo-links');
+ if(!guideLinks)return;
+ // Rebuild only the community links so repeated loads cannot create duplicates.
+ guideLinks.querySelectorAll('[data-community-guide-link]').forEach(link=>link.remove());
+ games.forEach((game,index)=>{
+  if(!game||!game.id)return;
+  const link=document.createElement('a');
+  link.href='/game-guides.html#uploaded-game-'+encodeURIComponent(game.id);
+  link.textContent=game.title||'Community game '+(index+1);
+  link.dataset.communityGuideLink=game.id;
+  link.setAttribute('aria-label','Read the guide for '+link.textContent);
+  guideLinks.appendChild(link);
+ });
+}
 async function loadCommunityGames(){
  if(!publicGamesClient)return;
  // Fetch all approved uploads in bounded pages; the default API response limit
@@ -3338,6 +3353,8 @@ async function loadCommunityGames(){
   if(page.length<PAGE_SIZE)break;
   offset+=PAGE_SIZE;
  }
+ // Mirror every approved uploaded-game guide in the homepage guide-shortcut section.
+ renderCommunityGuideShortcuts(data);
  if(!data.length)return;
  const grid=$('#gameGrid');
  const divider=document.createElement('div');
