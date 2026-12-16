@@ -17,7 +17,7 @@ button:disabled{opacity:.45;cursor:wait}.approve{background:var(--green)}.reject
 .item h3{margin:0 0 8px;font-size:17px}.body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;background:#f2efe6;padding:12px;margin:8px 0}
 .meta{font-size:12px;color:var(--muted)}.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .notice{padding:12px;background:#f5ead9;border-left:3px solid var(--amber);line-height:1.6}
-#loginPanel{max-width:440px}.hidden{display:none!important}
+#loginPanel,#passwordPanel{max-width:440px}.hidden{display:none!important}
 @media(max-width:600px){header{align-items:flex-start;flex-direction:column}.panel{padding:16px}.actions button{flex:1}}
 </style></head><body>
 <header><strong>ONLINE GAMES / MODERATION</strong><a href="/">Return to website</a></header>
@@ -27,6 +27,18 @@ button:disabled{opacity:.45;cursor:wait}.approve{background:var(--green)}.reject
 <div id="notice" class="notice">Checking sign-in…</div>
 <section id="loginPanel" class="panel hidden">
 <h2>Moderator sign-in</h2><form id="loginForm"><label>Email</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><button type="submit">SIGN IN</button></form>
+<button id="requestPassword" class="secondary" type="button">FORGOT / SET PASSWORD</button>
+<p class="muted">Use this to receive a secure password setup or reset link at your moderator email address.</p>
+</section>
+<section id="passwordPanel" class="panel hidden">
+<h2>Set your moderator password</h2>
+<p class="muted">Choose a password for your moderator account. This does not change your email address or moderator permissions.</p>
+<form id="passwordForm">
+<label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+<label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+<button type="submit">SAVE PASSWORD</button>
+<button id="cancelPassword" class="secondary" type="button">BACK TO SIGN IN</button>
+</form>
 </section>
 <section id="dashboard" class="hidden">
 <div class="panel"><strong id="identity"></strong><button id="refresh" class="secondary">REFRESH QUEUES</button><button id="signOut" class="secondary">SIGN OUT</button></div>
@@ -97,7 +109,16 @@ button:disabled{opacity:.45;cursor:wait}.approve{background:var(--green)}.reject
   }
   say(type==='game'&&status==='approved'?'Game approved and published.':'Content status updated.',false);await refresh();
  }
+ let passwordRecovery=false;
+ function showPasswordPanel(){
+  $('loginPanel').classList.add('hidden');
+  $('dashboard').classList.add('hidden');
+  $('passwordPanel').classList.remove('hidden');
+  say('Password recovery verified. Enter and confirm your new password.',false);
+ }
  async function check(){
+  if(passwordRecovery){showPasswordPanel();return}
+  $('passwordPanel').classList.add('hidden');
   if(!user){$('dashboard').classList.add('hidden');$('loginPanel').classList.remove('hidden');say('Sign in with the account added to the moderator allow-list.',false);return}
   const {data,error}=await client.rpc('is_current_user_moderator');
   if(error||data!==true){$('dashboard').classList.add('hidden');$('loginPanel').classList.add('hidden');say('This signed-in account is not authorised to moderate this site.',true);return}
@@ -106,10 +127,53 @@ button:disabled{opacity:.45;cursor:wait}.approve{background:var(--green)}.reject
  async function init(){
   if(!cfg||!cfg.url||!cfg.publishableKey){say('Supabase client configuration is missing.',true);return}
   client=window.supabase.createClient(cfg.url,cfg.publishableKey);
-  const {data}=await client.auth.getSession();user=data.session?.user||null;await check();
-  client.auth.onAuthStateChange((_e,s)=>{user=s?.user||null;check()});
+  client.auth.onAuthStateChange((event,s)=>{
+   user=s?.user||null;
+   if(event==='PASSWORD_RECOVERY'){
+    passwordRecovery=true;
+    showPasswordPanel();
+   }else if(event==='SIGNED_IN'||event==='SIGNED_OUT'||event==='USER_UPDATED'){
+    window.setTimeout(()=>{check()},0);
+   }
+  });
+  const {data,error}=await client.auth.getSession();
+  if(error){say('Could not check your sign-in session: '+error.message,true);return}
+  user=data.session?.user||null;
+  if(passwordRecovery){showPasswordPanel();return}
+  await check();
  }
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)say(error.message,true)});
+ $('requestPassword').addEventListener('click',async()=>{
+  const email=$('email').value.trim();
+  if(!email){say('Enter your moderator email address above first.',true);$('email').focus();return}
+  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/moderation.html'});
+  if(error){say('Password email could not be sent: '+error.message,true);return}
+  say('A password setup/reset email has been requested. Check your inbox and spam folder, then open its link in this browser.',false);
+ });
+ $('passwordForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const password=$('newPassword').value;
+  const confirmation=$('confirmPassword').value;
+  if(password.length<8){say('Use a password with at least 8 characters.',true);return}
+  if(password!==confirmation){say('The two passwords do not match.',true);return}
+  const button=$('passwordForm').querySelector('button[type="submit"]');
+  button.disabled=true;
+  const {data,error}=await client.auth.updateUser({password});
+  button.disabled=false;
+  if(error){say('Password could not be saved: '+error.message,true);return}
+  passwordRecovery=false;
+  $('passwordForm').reset();
+  user=data.user||user;
+  say('Password saved. Checking moderator permission…',false);
+  await check();
+ });
+ $('cancelPassword').addEventListener('click',async()=>{
+  passwordRecovery=false;
+  $('passwordForm').reset();
+  await client.auth.signOut();
+  user=null;
+  await check();
+ });
  $('signOut').addEventListener('click',async()=>{await client.auth.signOut()});
  $('refresh').addEventListener('click',refresh);
  document.addEventListener('click',async e=>{
