@@ -381,7 +381,7 @@ $('#uploadForm').addEventListener('submit',async e=>{
  }
  setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');
  $('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#publishConsent').checked=false;$('#fileLabel').textContent='Choose an HTML file';
- message(uploadStatus,'Your game and guide have been submitted for moderator review. After approval, the game will appear in All Games and its guide will appear in Game Guides automatically. Your private library copy is available immediately.','success');
+ message(uploadStatus,'Your game and guide have been submitted for moderator review. The shared win/loss result bridge has been installed in the uploaded HTML. After approval, the game will appear in All Games with the website result animation and rating interface ready for its win/loss events. Your private library copy is available immediately.','success');
  window.setTimeout(()=>{window.location.href='index.html#gameLibrary'},1400);
 });
 $('#refreshGames').addEventListener('click',loadGames);
