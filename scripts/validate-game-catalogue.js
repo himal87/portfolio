@@ -25,21 +25,21 @@ const communityGuidesRemainDynamic =
   guideHtml.includes(".from('community_games')") &&
   guideHtml.includes(".eq('moderation_status','approved')");
 
-const rendererStart = guideHtml.indexOf("<script>\\n(function(){\\n 'use strict';\\n const catalogue=window.ONLINE_GAMES_CATALOGUE");
-const rendererEnd = rendererStart >= 0 ? guideHtml.indexOf('</script>', rendererStart) : -1;
+const rendererMarker = 'const catalogue=window.ONLINE_GAMES_CATALOGUE||{};';
+const rendererOffset = guideHtml.indexOf(rendererMarker);
+const scriptOpen = rendererOffset >= 0 ? guideHtml.lastIndexOf('<script>', rendererOffset) : -1;
+const rendererEnd = rendererOffset >= 0 ? guideHtml.indexOf('</script>', rendererOffset) : -1;
 let rendererSyntaxError = null;
-if (rendererStart < 0 || rendererEnd < 0) {
+if (scriptOpen < 0 || rendererEnd < 0) {
   rendererSyntaxError = new Error('Could not locate the built-in guide renderer script.');
 } else {
-  const scriptStart = guideHtml.indexOf('>', rendererStart) + 1;
-  const rendererSource = guideHtml.slice(scriptStart, rendererEnd);
+  const rendererSource = guideHtml.slice(scriptOpen + '<script>'.length, rendererEnd);
   try {
     new Function(rendererSource);
   } catch (error) {
     rendererSyntaxError = error;
   }
 }
-
 const errors = [];
 if (duplicateIds.length) errors.push('Duplicate built-in game card IDs: ' + [...new Set(duplicateIds)].join(', '));
 if (missing.length) errors.push('Built-in game cards missing from game-catalogue.js: ' + missing.join(', '));
