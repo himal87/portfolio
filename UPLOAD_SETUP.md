@@ -68,3 +68,77 @@ The upload page accepts one self-contained `.html` or `.htm` file up to 5 MB. Ea
 ## Important
 
 The SQL files configure the database and storage policies, but they do not configure email delivery, Google OAuth credentials or project URL settings. Those settings must be completed in the Supabase dashboard. The site-owner game cards are part of `index.html`; player-submitted games are loaded from `community_games`.
+
+
+## Public submissions, privacy and content review
+
+The public upload flow stores a private library copy and publishes a second copy in the public `community-games` bucket. The upload page accepts one HTML/HTM file up to 5 MB. A visitor's public copy can be played by anyone who visits the All Games collection. The private library is not a promise that the public copy is private.
+
+The homepage Community section displays public member posts, questions, comments and game reviews. Review `community-social-setup.sql` and `community-games-setup.sql` against the live database. The existing SQL defines public reads and authenticated member submissions; it does not provide a complete moderator queue, pre-publication approval or a dedicated report-management dashboard.
+
+Before enabling advertising, establish and operate a moderation process. Review reports, inspect uploaded HTML before allowing it to remain public, remove content that violates law or publisher policy, restrict repeat offenders and keep ads away from unreviewed user-generated content. The site includes a private contact form for content reports and privacy requests. Configure and test it using `CONTACT_SETUP.md`; the destination mailbox is stored only in Supabase Edge Function secrets, not in public website files.
+
+Read `privacy.html` and `terms.html` before deployment. Update them whenever collection, storage, authentication, upload visibility, third-party providers or advertising integrations change.
+
+## Production test checklist
+
+- [ ] Confirm the production Supabase project URL and public publishable key in `supabase-config.js`. Never put a secret/service-role key in browser code.
+- [ ] Confirm email sign-up, confirmation, sign-in and password recovery on the production domain.
+- [ ] Confirm Google OAuth only if you intend to offer it.
+- [ ] Verify private library records and private file objects cannot be read by another account or anonymous visitor.
+- [ ] Verify public community-game rows/files are intentionally public, and deleting an upload removes both the public listing/file and private copy.
+- [ ] Test community post, comment and review read/write/delete rules with anonymous and authenticated sessions.
+- [ ] Test the advertising enquiry form, notification email, Resend delivery and rate limiting.
+- [ ] Review every user-generated page before placing advertisements on it.
+
+
+## Private contact form
+
+Follow `CONTACT_SETUP.md` to apply the private contact-message migration, deploy the `contact-message` Edge Function and configure its private Resend notification secrets. The public form does not display or embed the destination mailbox. Do not place a private recipient address or a service-role key in browser code.
+
+## Automatic guides for uploaded games
+
+Every new game submission must include its guide details in the upload form:
+
+- **Objective** — what the player is trying to achieve.
+- **Controls** — keyboard, mouse and touch controls supported by the game.
+- **How to play** — how to start, play and complete or win a round.
+- **Tips** — optional strategies and common mistakes to avoid.
+
+The upload form stores these fields with the community-game record. They are shown in the moderation queue so the moderator can review the guide before approval. After approval, the game appears automatically in both the homepage **All Games** collection and the **Game Guides** page. The guide page reads the approved records directly from Supabase whenever it loads; adding another upload does not require editing HTML or deploying the site again. Pending, rejected and removed games stay out of the public collection and public guide page.
+
+Apply the migration `supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql` together with the other repository migrations before enabling the updated upload form. From the repository root, link the production project and apply the migrations:
+
+```bash
+supabase link --project-ref rqxpbhnwgvkvggnlvdxx
+supabase db push
+```
+
+Older uploads created before guide fields were added remain in the collection. Their missing guide fields are identified as not provided; the system does not invent instructions for an existing game.
+
+## Moderation workflow
+
+New posts, comments, reviews and user-submitted games are pending by default. The migration `supabase/migrations/20261216174500_add_community_moderation.sql` adds status fields, report storage, moderator-only policies and private-first upload handling. Only approved content is publicly visible.
+
+### Activate the moderator account
+
+After applying the migration, sign in to the site with the owner account, copy its UUID from Supabase Dashboard → Authentication → Users, then run:
+
+```sql
+insert into private.moderation_admins (user_id)
+values ('YOUR_AUTH_USER_UUID')
+on conflict (user_id) do nothing;
+```
+
+Open `/moderation.html`, sign in with that account and review the pending queues. Never expose a service-role key in browser code. A game upload stays in private `user-games` storage until approval; approval copies it into the public `community-games` bucket.
+
+### Required pre-launch tests
+
+- [ ] Anonymous visitor cannot read pending posts, comments, reviews or game listings.
+- [ ] Contributor can see their own pending content but cannot approve it.
+- [ ] Ordinary authenticated account cannot call moderator actions or change moderation status.
+- [ ] Moderator can approve, reject and remove each content type.
+- [ ] Approved games are copied to public storage only after approval.
+- [ ] Reports can be submitted and only moderators can read or resolve them.
+- [ ] User can delete their own pending or approved upload without affecting another user's files.
+- [ ] Re-run Supabase Security Advisor and resolve remaining critical findings.
