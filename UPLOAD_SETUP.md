@@ -90,3 +90,31 @@ Read `privacy.html` and `terms.html` before deployment. Update them whenever col
 - [ ] Test community post, comment and review read/write/delete rules with anonymous and authenticated sessions.
 - [ ] Test the advertising enquiry form, notification email, Resend delivery and rate limiting.
 - [ ] Review every user-generated page before placing advertisements on it.
+
+
+## Moderation workflow
+
+New posts, comments, reviews and user-submitted games are pending by default. The migration `supabase/migrations/20261216174500_add_community_moderation.sql` adds status fields, report storage, moderator-only policies and private-first upload handling. Only approved content is publicly visible.
+
+### Activate the moderator account
+
+After applying the migration, sign in to the site with the owner account, copy its UUID from Supabase Dashboard → Authentication → Users, then run:
+
+```sql
+insert into private.moderation_admins (user_id)
+values ('YOUR_AUTH_USER_UUID')
+on conflict (user_id) do nothing;
+```
+
+Open `/moderation.html`, sign in with that account and review the pending queues. Never expose a service-role key in browser code. A game upload stays in private `user-games` storage until approval; approval copies it into the public `community-games` bucket.
+
+### Required pre-launch tests
+
+- [ ] Anonymous visitor cannot read pending posts, comments, reviews or game listings.
+- [ ] Contributor can see their own pending content but cannot approve it.
+- [ ] Ordinary authenticated account cannot call moderator actions or change moderation status.
+- [ ] Moderator can approve, reject and remove each content type.
+- [ ] Approved games are copied to public storage only after approval.
+- [ ] Reports can be submitted and only moderators can read or resolve them.
+- [ ] User can delete their own pending or approved upload without affecting another user's files.
+- [ ] Re-run Supabase Security Advisor and resolve remaining critical findings.

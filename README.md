@@ -44,3 +44,11 @@ The repository is configured for the custom domain `himalkoirala.com.np` using t
 - `ADSENSE_SETUP.md` — manual AdSense preparation, policy and launch checklist.
 
 The upload/account utility page is marked `noindex,follow`. It is not included in the sitemap. Public user-submitted content still requires active review and moderation before ads should be displayed alongside it.
+
+
+## Community moderation
+
+- `moderation.html` is the no-index moderator dashboard.
+- `supabase/migrations/20261216174500_add_community_moderation.sql` adds pre-publication review, report handling, moderator-only approval and private-first uploaded-game publishing.
+- `MODERATION_SETUP.md` explains the one-time moderator allow-list setup and verification.
+- New public contributions stay hidden until approved. The site owner must review reports and queues regularly.

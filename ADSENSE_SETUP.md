@@ -45,3 +45,45 @@ This repository prepares public information and a stronger content structure. It
 ## Approval is not guaranteed
 
 A published Privacy Policy, Terms page, sitemap or guide page is not an approval guarantee. Approval depends on the live site, the quality and originality of its content, user experience and policy compliance at Google's review time. The public user-generated content system remains a material risk until an effective moderation process is implemented and used.
+
+
+## Supabase moderation and security audit (read-only inspection, 16 December 2026)
+
+The connected production project is `online-games` (project ref `rqxpbhnwgvkvggnlvdxx`, region `ap-southeast-1`). This inspection did not change production settings or data.
+
+Findings:
+- Existing community post, comment, review and uploaded-game RLS policies allowed public reads without approval. The new migration in this PR replaces those reads with approved-only visibility and creates a moderator review queue.
+- Supabase Security Advisor reported **Leaked Password Protection Disabled**. Enable it in Supabase Auth settings before public registration.
+- Security/performance checks reported nine RLS initialisation-plan performance warnings. Re-run the advisor after applying the migration and address any remaining warnings.
+- `advertising_enquiries` has RLS enabled and no direct client policies. Keep it inaccessible to browser roles; the advertising enquiry Edge Function should remain the intended write path. Never add public SELECT access to enquiry records.
+- One active Edge Function, `advertising-enquiry`, was found with JWT verification disabled. This is safe only if the function validates inputs and implements its own abuse controls. Inspect and test rate limiting, CORS, validation and email delivery.
+- Authentication provider settings, email templates, SMTP delivery, redirect allow-lists and account recovery were not verified. Check them in Supabase Dashboard.
+
+### One-time moderator activation
+
+1. Apply `supabase/migrations/20261216174500_add_community_moderation.sql` to the production Supabase project after reviewing it.
+2. Sign in to the website using the owner account that will moderate content.
+3. In Supabase Dashboard → Authentication → Users, copy that account's UUID.
+4. In Supabase SQL Editor, run this with the real UUID:
+   ```sql
+   insert into private.moderation_admins (user_id)
+   values ('YOUR_AUTH_USER_UUID')
+   on conflict (user_id) do nothing;
+   ```
+5. Open `https://himalkoirala.com.np/moderation.html` and sign in with that account. The page checks moderator status through a database function. Never put a service-role key in browser code.
+6. Test a pending post, comment, review and game with a separate ordinary account. Confirm pending content is invisible publicly, then approve it and verify it appears.
+
+### Production Auth and storage checklist
+
+- [ ] Enable leaked-password protection.
+- [ ] Confirm email confirmation and test the email link.
+- [ ] Set the production site URL and exact redirect allow-list for `https://himalkoirala.com.np/**`.
+- [ ] Test password reset and recovery links on the production domain.
+- [ ] Configure Google OAuth only if the site will offer Google sign-in; verify client ID, secret and callback URL.
+- [ ] Enable CAPTCHA or suitable rate limits for sign-up, sign-in, password reset and public forms where supported.
+- [ ] Confirm no service-role/secret key is exposed in browser files.
+- [ ] Keep `user-games` private. Only moderators can copy reviewed uploads to `community-games`.
+- [ ] Keep `advertising_enquiries` private.
+- [ ] Re-run Supabase Security Advisor after the migration.
+
+The migration and moderation page are included in this PR only. They are not deployed or applied to the live Supabase project by opening this PR. The live backend changes only when the migration is deliberately applied.
