@@ -25,12 +25,28 @@ const communityGuidesRemainDynamic =
   guideHtml.includes(".from('community_games')") &&
   guideHtml.includes(".eq('moderation_status','approved')");
 
+const rendererStart = guideHtml.indexOf("<script>\\n(function(){\\n 'use strict';\\n const catalogue=window.ONLINE_GAMES_CATALOGUE");
+const rendererEnd = rendererStart >= 0 ? guideHtml.indexOf('</script>', rendererStart) : -1;
+let rendererSyntaxError = null;
+if (rendererStart < 0 || rendererEnd < 0) {
+  rendererSyntaxError = new Error('Could not locate the built-in guide renderer script.');
+} else {
+  const scriptStart = guideHtml.indexOf('>', rendererStart) + 1;
+  const rendererSource = guideHtml.slice(scriptStart, rendererEnd);
+  try {
+    new Function(rendererSource);
+  } catch (error) {
+    rendererSyntaxError = error;
+  }
+}
+
 const errors = [];
 if (duplicateIds.length) errors.push('Duplicate built-in game card IDs: ' + [...new Set(duplicateIds)].join(', '));
 if (missing.length) errors.push('Built-in game cards missing from game-catalogue.js: ' + missing.join(', '));
 if (unreferenced.length) errors.push('Catalogue entries without a built-in game card: ' + unreferenced.join(', '));
 if (invalid.length) errors.push('Catalogue entries missing title/help/keys: ' + invalid.join(', '));
 if (!guidePageUsesCatalogue) errors.push('game-guides.html is not rendering built-in guides from the shared catalogue.');
+if (rendererSyntaxError) errors.push('Built-in guide renderer JavaScript is invalid: ' + rendererSyntaxError.message);
 if (!communityGuidesRemainDynamic) errors.push('The approved community-upload guide feed is missing or no longer filters for approved games.');
 
 for (const [id, game] of Object.entries(catalogue)) {
