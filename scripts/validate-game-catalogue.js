@@ -9,6 +9,8 @@ const indexHtml = read('index.html');
 const guideHtml = read('game-guides.html');
 const uploadHtml = read('upload.html');
 const moderationHtml = read('moderation.html');
+const uploadDocs = read('UPLOAD_SETUP.md');
+const guideMigration = read('supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql');
 
 const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="([^"]+)"/g)]
   .map((match) => match[1]);
@@ -52,7 +54,23 @@ const uploadCreatesGuideRecords =
 
 const moderatorApprovalPublishesRecords =
   moderationHtml.includes("status==='approved'") &&
-  moderationHtml.includes("client.from(table).update({moderation_status:status");
+  moderationHtml.includes("client.from(table).update({moderation_status:status") &&
+  moderationHtml.includes("client.storage.from('user-games').download(gamePath)") &&
+  moderationHtml.includes("client.storage.from('community-games').upload(gamePath,file");
+
+const databaseAllowsFallbackGuides =
+  guideMigration.includes("guide_objective text not null default ''") &&
+  guideMigration.includes("guide_controls text not null default ''") &&
+  guideMigration.includes("guide_instructions text not null default ''") &&
+  guideMigration.includes("guide_tips text not null default ''") &&
+  guideMigration.includes("char_length(coalesce(new.guide_objective, '')) > 500") &&
+  !/char_length\\(coalesce\\(new\\.guide_(?:objective|controls|instructions),[^\\n]*\\)\\s*</.test(guideMigration);
+
+const docsMatchPrivateFirstModeration =
+  uploadDocs.includes('private-first moderation contract') &&
+  uploadDocs.includes('private `user-games` Storage bucket') &&
+  uploadDocs.includes('public `community-games` bucket') &&
+  uploadDocs.includes('storage_path` must exactly match the object stored in `user-games`');
 
 const errors = [];
 
@@ -94,6 +112,8 @@ if (!communityGuidesRemainDynamic) errors.push('The approved community guide fee
 if (!communityGuideFallbacksExist) errors.push('The community guide page is missing fallback text for uploads without optional guide details.');
 if (!uploadCreatesGuideRecords) errors.push('The supported HTML upload form is not writing all guide fields into community_games.');
 if (!moderatorApprovalPublishesRecords) errors.push('The moderator approval path is not publishing community game records.');
+if (!databaseAllowsFallbackGuides) errors.push('The guide metadata migration blocks records with missing guide prose or is missing the optional-field defaults.');
+if (!docsMatchPrivateFirstModeration) errors.push('The documented alternate upload procedure does not match the private-first moderator publishing flow.');
 
 for (const [id, game] of Object.entries(catalogue)) {
   if (game.guide) {
@@ -115,5 +135,5 @@ console.log(
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +
-  'moderator approval flow and fallbacks for records without optional guide details.'
+  'moderator private-to-public approval flow, optional database guide fields, and fallbacks for records without optional guide details.'
 );
