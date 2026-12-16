@@ -92,7 +92,7 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 </section>
 <section class="panel" id="libraryPanel">
 <div class="user-row"><div><div class="panel-kicker">SIGNED IN</div><div class="user-email" id="userIdentity"></div></div><button class="small-btn" id="signOutBtn" type="button">SIGN OUT</button></div>
-<div class="panel-kicker">PUBLISH A GAME</div><h2>Upload a game</h2><p class="panel-copy">Publish your HTML game in All Games. It appears after the site-owner games, and a private copy stays in your account library.</p>
+<div class="panel-kicker">PUBLISH A GAME</div><h2>Upload a game</h2><p class="panel-copy">Publish your HTML game with its player guide. After approval, the game appears in All Games and the guide appears in Game Guides. A private copy stays in your account library.</p>
 <form id="uploadForm">
 <div class="upload-grid">
 <div class="field"><label for="gameTitle">Game title</label><input id="gameTitle" maxlength="60" required placeholder="My arcade game"></div>
@@ -318,7 +318,7 @@ $('#uploadForm').addEventListener('submit',async e=>{
  }
  setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');
  $('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#publishConsent').checked=false;$('#fileLabel').textContent='Choose an HTML file';
- message(uploadStatus,'Your game has been submitted for moderator review. It will appear in All Games only after approval. Your private library copy is available immediately.','success');
+ message(uploadStatus,'Your game and guide have been submitted for moderator review. After approval, the game will appear in All Games and its guide will appear in Game Guides automatically. Your private library copy is available immediately.','success');
  window.setTimeout(()=>{window.location.href='index.html#gameLibrary'},1400);
 });
 $('#refreshGames').addEventListener('click',loadGames);
