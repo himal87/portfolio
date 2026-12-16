@@ -1325,15 +1325,25 @@ function showGameResult(outcome,options={}){
 }
 window.showGameResult=showGameResult;
 window.resetGameResult=resetGameResult;
+// Public completion API for future built-in games and embedded game frames.
+window.completeArcadeGame=function(outcome){return showGameResult(outcome)};
 window.addEventListener('message',event=>{
- if(event.origin!==location.origin||activeGame!=='cupshuffle'||!modal.classList.contains('open'))return;
- const frame=content.querySelector('iframe[title="Three-Cup Shuffle game"]');
+ if(!modal.classList.contains('open')||!activeGame)return;
+ const frame=content.querySelector('iframe');
  if(!frame||event.source!==frame.contentWindow)return;
  const data=event.data;
- if(!data||data.type!=='cupshuffle-session-stopped')return;
- const reviewPanel=$('#gameReviewPanel');
- if(reviewPanel)reviewPanel.hidden=false;
- say('Session stopped. Rate your game below or start another session.');
+ if(!data||typeof data!=='object')return;
+ // Cross-origin or standalone game frames can report their final result through this contract.
+ if(data.type==='arcade-game-result'&&(data.outcome==='win'||data.outcome==='lose')){
+  showGameResult(data.outcome);
+  return;
+ }
+ // Cup Shuffle deliberately waits until the player ends its continuous session to expose ratings.
+ if(activeGame==='cupshuffle'&&data.type==='cupshuffle-session-stopped'){
+  const reviewPanel=$('#gameReviewPanel');
+  if(reviewPanel)reviewPanel.hidden=false;
+  say('Session stopped. Rate your game below or start another session.');
+ }
 });
 let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0;
 let ludoPartyMode=false,ludoPartyIsHost=false,ludoPartyStarted=false,ludoPartyCode='',ludoPartySeat=0,ludoPartyPeer=null,ludoPartyGuestConn=null,ludoPartyConnections=new Map(),ludoPartyDifficulty='medium';
