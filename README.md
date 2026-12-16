@@ -33,3 +33,14 @@ Only a public publishable key belongs in browser code. Never commit a Supabase s
 ## Deployment
 
 The repository is configured for the custom domain `himalkoirala.com.np` using the root `CNAME` file. The homepage entry point is `index.html`.
+
+
+## Public information and search indexing
+
+- `privacy.html` — privacy notice for account, upload, community and enquiry data.
+- `terms.html` — terms for use, public community contributions and game submissions.
+- `game-guides.html` — original guides for all 13 built-in games.
+- `sitemap.xml` and `robots.txt` — public-page discovery for search crawlers.
+- `ADSENSE_SETUP.md` — manual AdSense preparation, policy and launch checklist.
+
+The upload/account utility page is marked `noindex,follow`. It is not included in the sitemap. Public user-submitted content still requires active review and moderation before ads should be displayed alongside it.

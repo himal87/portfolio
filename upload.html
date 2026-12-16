@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
 <meta name="theme-color" content="#f2efe6">
 <meta name="description" content="Publish an HTML game to the Online Games public collection and keep a private copy in your account.">
 <title>Upload Your Game — Online Games</title>
@@ -88,7 +89,7 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 <div class="field"><label for="gameTitle">Game title</label><input id="gameTitle" maxlength="60" required placeholder="My arcade game"></div>
 <div class="field"><label for="gameFile">Game file</label><label class="dropzone" for="gameFile"><input id="gameFile" type="file" accept=".html,.htm,text/html" required><span class="drop-icon">↑</span><strong id="fileLabel">Choose an HTML file</strong><small>Click to browse · Maximum 5 MB</small></label></div>
 <div class="field wide"><label for="gameDescription">Description (optional)</label><textarea id="gameDescription" maxlength="240" placeholder="What is this game about?"></textarea></div>
-<div class="field wide publish-consent"><label><input id="publishConsent" type="checkbox" required><span>I agree to publish this game publicly in All Games. Anyone visiting the website will be able to play it.</span></label></div>
+<div class="field wide publish-consent"><label><input id="publishConsent" type="checkbox" required><span>I agree to publish this game publicly in All Games. Anyone visiting the website will be able to play it. I confirm that I own or have permission to publish the file and its contents.</span></label><p class="upload-help">Public uploads are subject to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Do not upload private information, copyrighted material without permission, malware or deceptive code. <a href="mailto:himalkoirala87@gmail.com?subject=Content%20report%20for%20Online%20Games">Report an unsafe or infringing upload</a>.</p></div>
 <div class="wide"><button class="primary" id="uploadButton" type="submit">PUBLISH TO ALL GAMES</button></div>
 </div>
 </form>
@@ -313,5 +314,6 @@ showMode();
 if(configured)syncProviderAvailability();
 })();
 </script>
+<footer style="border-top:1px solid #d7d2c5;padding:22px 20px;text-align:center;font:10px 'IBM Plex Mono',monospace;color:#77796f"><a href="/" style="color:#526c58">HOME</a> · <a href="/privacy.html" style="color:#526c58">PRIVACY POLICY</a> · <a href="/terms.html" style="color:#526c58">TERMS OF USE</a> · <a href="mailto:himalkoirala87@gmail.com" style="color:#526c58">CONTACT</a></footer>
 </body>
 </html>

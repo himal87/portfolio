@@ -68,3 +68,25 @@ The upload page accepts one self-contained `.html` or `.htm` file up to 5 MB. Ea
 ## Important
 
 The SQL files configure the database and storage policies, but they do not configure email delivery, Google OAuth credentials or project URL settings. Those settings must be completed in the Supabase dashboard. The site-owner game cards are part of `index.html`; player-submitted games are loaded from `community_games`.
+
+
+## Public submissions, privacy and content review
+
+The public upload flow stores a private library copy and publishes a second copy in the public `community-games` bucket. The upload page accepts one HTML/HTM file up to 5 MB. A visitor's public copy can be played by anyone who visits the All Games collection. The private library is not a promise that the public copy is private.
+
+The homepage Community section displays public member posts, questions, comments and game reviews. Review `community-social-setup.sql` and `community-games-setup.sql` against the live database. The existing SQL defines public reads and authenticated member submissions; it does not provide a complete moderator queue, pre-publication approval or a dedicated report-management dashboard.
+
+Before enabling advertising, establish and operate a moderation process. Review reports, inspect uploaded HTML before allowing it to remain public, remove content that violates law or publisher policy, restrict repeat offenders and keep ads away from unreviewed user-generated content. The site includes a report-by-email link, but that link is not a substitute for a monitored process.
+
+Read `privacy.html` and `terms.html` before deployment. Update them whenever collection, storage, authentication, upload visibility, third-party providers or advertising integrations change.
+
+## Production test checklist
+
+- [ ] Confirm the production Supabase project URL and public publishable key in `supabase-config.js`. Never put a secret/service-role key in browser code.
+- [ ] Confirm email sign-up, confirmation, sign-in and password recovery on the production domain.
+- [ ] Confirm Google OAuth only if you intend to offer it.
+- [ ] Verify private library records and private file objects cannot be read by another account or anonymous visitor.
+- [ ] Verify public community-game rows/files are intentionally public, and deleting an upload removes both the public listing/file and private copy.
+- [ ] Test community post, comment and review read/write/delete rules with anonymous and authenticated sessions.
+- [ ] Test the advertising enquiry form, notification email, Resend delivery and rate limiting.
+- [ ] Review every user-generated page before placing advertisements on it.
