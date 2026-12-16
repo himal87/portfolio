@@ -81,7 +81,7 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 <div class="step"><span class="step-num">02</span><div><strong>Upload your game</strong><p>Add a title and choose a self-contained HTML game file.</p></div></div>
 <div class="step"><span class="step-num">03</span><div><strong>Open it whenever you like</strong><p>Your published game appears in All Games after the site-owner games. A private copy also stays in your account library.</p></div></div>
 </div>
-<div class="file-rule"><strong>FILE REQUIREMENTS</strong><br>Single-file HTML games (.html or .htm), up to 5 MB each. Games run in an isolated preview frame and cannot read this website's page or account session.</div>
+<div class="file-rule"><strong>FILE REQUIREMENTS</strong><br>Single-file HTML games (.html or .htm), up to 5 MB each. Games run in an isolated preview frame and cannot read this website's page or account session.<br><br><strong>SHARED WIN / LOSS &amp; RATING INTERFACE</strong><br>Every upload is automatically equipped with the website's result bridge. When the game logic reaches its actual outcome, call <code>window.himalArcade.win()</code> or <code>window.himalArcade.lose()</code>. Call <code>window.himalArcade.reset()</code> when a new round starts. The website then displays its shared animated YOU WIN / YOU LOSE result and reveals the matching rating panel. The game must report its result; the website cannot safely guess whether arbitrary game logic has been won or lost.</div>
 </aside>
 </div>
 
@@ -286,13 +286,63 @@ $('#signOutBtn').addEventListener('click',async()=>{
 $('#gameFile').addEventListener('change',()=>{
  const file=$('#gameFile').files[0];$('#fileLabel').textContent=file?file.name:'Choose an HTML file';
 });
+async function prepareUploadedGameWithResultBridge(sourceFile){
+ const source=await sourceFile.text();
+ if(source.includes('id="himal-arcade-result-bridge"'))return sourceFile;
+ const bridgeScript=`
+<script id="himal-arcade-result-bridge">
+(function(){
+ 'use strict';
+ var hostSessionId='';
+ function send(type,extra){
+  if(!hostSessionId)return false;
+  try{
+   window.parent.postMessage(Object.assign({type:type,sessionId:hostSessionId},extra||{}),'*');
+   return true;
+  }catch(error){return false;}
+ }
+ function result(outcome){
+  if(outcome!=='win'&&outcome!=='lose')return false;
+  return send('arcade-game-result',{outcome:outcome});
+ }
+ var api=window.himalArcade&&typeof window.himalArcade==='object'?window.himalArcade:{};
+ api.result=result;
+ api.reportResult=result;
+ api.win=function(){return result('win')};
+ api.lose=function(){return result('lose')};
+ api.reset=function(){return send('arcade-game-reset')};
+ api.resetResult=api.reset;
+ window.himalArcade=api;
+ window.addEventListener('message',function(event){
+  if(event.source!==window.parent)return;
+  var data=event.data;
+  if(!data||typeof data!=='object'||data.type!=='arcade-host-init'||typeof data.sessionId!=='string')return;
+  hostSessionId=data.sessionId;
+  try{
+   window.parent.postMessage({type:'arcade-game-bridge-ready',sessionId:hostSessionId},'*');
+  }catch(error){}
+  window.dispatchEvent(new CustomEvent('himal-arcade:host-ready',{detail:{sessionId:hostSessionId}}));
+ });
+})();
+<\/script>
+`;
+ const bodyClosers=Array.from(source.matchAll(/<\/body\s*>/gi));
+ const htmlClosers=Array.from(source.matchAll(/<\/html\s*>/gi));
+ let point=-1,match=null;
+ if(bodyClosers.length){match=bodyClosers[bodyClosers.length-1];point=match.index;}
+ else if(htmlClosers.length){match=htmlClosers[htmlClosers.length-1];point=match.index;}
+ const prepared=point>=0
+  ?source.slice(0,point)+bridgeScript+'\n'+source.slice(point)
+  :source+'\n'+bridgeScript;
+ return new File([prepared],sourceFile.name,{type:'text/html',lastModified:sourceFile.lastModified});
+}
 $('#uploadForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!client||!currentUser)return;
- const file=$('#gameFile').files[0],title=$('#gameTitle').value.trim(),description=$('#gameDescription').value.trim();
+ const selectedFile=$('#gameFile').files[0],title=$('#gameTitle').value.trim(),description=$('#gameDescription').value.trim();
  const guideObjective=$('#gameObjective').value.trim(),guideControls=$('#gameControls').value.trim(),guideInstructions=$('#gameInstructions').value.trim(),guideTips=$('#gameTips').value.trim();
- if(!file){message(uploadStatus,'Choose an HTML file first.','error');return}
- if(!/\.html?$/i.test(file.name)){message(uploadStatus,'Only .html or .htm files are accepted.','error');return}
- if(file.size>5*1024*1024){message(uploadStatus,'The file is larger than 5 MB.','error');return}
+ if(!selectedFile){message(uploadStatus,'Choose an HTML file first.','error');return}
+ if(!/\.html?$/i.test(selectedFile.name)){message(uploadStatus,'Only .html or .htm files are accepted.','error');return}
+ if(selectedFile.size>5*1024*1024){message(uploadStatus,'The original file is larger than 5 MB.','error');return}
  if(!title){message(uploadStatus,'Enter a title for your game.','error');return}
  if(guideObjective.length<10||guideObjective.length>500){message(uploadStatus,'Write a game objective between 10 and 500 characters.','error');return}
  if(guideControls.length<3||guideControls.length>400){message(uploadStatus,'Describe the game controls in 3 to 400 characters.','error');return}
@@ -300,6 +350,19 @@ $('#uploadForm').addEventListener('submit',async e=>{
  if(guideTips.length>1000){message(uploadStatus,'Keep gameplay tips within 1,000 characters.','error');return}
  if(!$('#publishConsent').checked){message(uploadStatus,'Confirm that this game may be published publicly in All Games.','error');return}
  setBusy($('#uploadButton'),true);
+ let file;
+ try{
+  file=await prepareUploadedGameWithResultBridge(selectedFile);
+ }catch(error){
+  setBusy($('#uploadButton'),false,'SUBMIT FOR REVIEW');
+  message(uploadStatus,'The game file could not be prepared for the shared result interface: '+(error.message||'unknown file error'),'error');
+  return;
+ }
+ if(file.size>5*1024*1024){
+  setBusy($('#uploadButton'),false,'SUBMIT FOR REVIEW');
+  message(uploadStatus,'The game is larger than 5 MB after adding the result bridge. Reduce the original file size and upload again.','error');
+  return;
+ }
  const path=currentUser.id+'/'+crypto.randomUUID()+'.html';
  const privateUpload=await client.storage.from('user-games').upload(path,file,{contentType:'text/html',cacheControl:'3600',upsert:false});
  if(privateUpload.error){setBusy($('#uploadButton'),false,'SUBMIT FOR REVIEW');message(uploadStatus,privateUpload.error.message,'error');return}
@@ -318,7 +381,7 @@ $('#uploadForm').addEventListener('submit',async e=>{
  }
  setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');
  $('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#publishConsent').checked=false;$('#fileLabel').textContent='Choose an HTML file';
- message(uploadStatus,'Your game and guide have been submitted for moderator review. After approval, the game will appear in All Games and its guide will appear in Game Guides automatically. Your private library copy is available immediately.','success');
+ message(uploadStatus,'Your game and guide have been submitted for moderator review. The shared win/loss result bridge has been installed in the uploaded HTML. After approval, the game will appear in All Games with the website result animation and rating interface ready for its win/loss events. Your private library copy is available immediately.','success');
  window.setTimeout(()=>{window.location.href='index.html#gameLibrary'},1400);
 });
 $('#refreshGames').addEventListener('click',loadGames);
