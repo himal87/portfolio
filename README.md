@@ -33,3 +33,11 @@ Only a public publishable key belongs in browser code. Never commit a Supabase s
 ## Deployment
 
 The repository is configured for the custom domain `himalkoirala.com.np` using the root `CNAME` file. The homepage entry point is `index.html`.
+
+
+## Search discovery (SEO)
+
+- `robots.txt` allows public crawling and points crawlers to `sitemap.xml`.
+- `sitemap.xml` lists the canonical public pages.
+- `games-like-poki.html` is an independent, factual guide comparing browser-game platforms and describing the 13 built-in games.
+- Public pages use canonical URLs and page-specific descriptions and social-sharing metadata.
