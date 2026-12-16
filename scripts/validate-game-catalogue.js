@@ -22,6 +22,17 @@ const targetTapHasCard = indexHtml.includes('data-id="targettap"') && indexHtml.
 const targetTapHasPlayableRenderer =
   indexHtml.includes('function renderTargetTap()') &&
   indexHtml.includes('targettap:renderTargetTap');
+const homepageCatalogueAssetVersion = (indexHtml.match(/<script\\b[^>]*src=["']game-catalogue\\.js\\?v=([^"']+)["'][^>]*>/i) || [])[1] || '';
+const guideCatalogueAssetVersion = (guideHtml.match(/<script\\b[^>]*src=["']game-catalogue\\.js\\?v=([^"']+)["'][^>]*>/i) || [])[1] || '';
+const catalogueAssetsUseSameFreshVersion =
+  homepageCatalogueAssetVersion === '20261217-targettap1' &&
+  guideCatalogueAssetVersion === homepageCatalogueAssetVersion;
+const homepageGameCountsMatchCards =
+  indexHtml.includes('id="heroGameCount">' + cardIds.length + '</strong>') &&
+  indexHtml.includes('id="headerGameCount">' + cardIds.length + '</strong>') &&
+  indexHtml.includes('Play ' + cardIds.length + ' Games') &&
+  indexHtml.includes(cardIds.length + ' built-in games') &&
+  indexHtml.includes("querySelectorAll('#gameGrid .game-card[data-id]')");
 const targetTapHasAutomaticGuide =
   Boolean(catalogue.targettap && catalogue.targettap.guide) &&
   catalogue.targettap.guide.order === 15 &&
@@ -166,6 +177,8 @@ if (invalid.length) errors.push('Catalogue entries missing title/help/keys: ' + 
 if (!targetTapHasCard || !cardIds.includes('targettap') || cardIds.length < 15) errors.push('The fifteenth Target Tap game card is missing.');
 if (!targetTapHasPlayableRenderer) errors.push('The fifteenth Target Tap game has no playable renderer.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
+if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
+if (!homepageGameCountsMatchCards) errors.push('Homepage built-in game counts or SEO title do not match the number of built-in game cards.');
 if (!homepageCommunityFeedIsPaginated) errors.push('The homepage community game feed is not paginated or no longer filters for approved records.');
 if (!guidePageUsesCatalogue) errors.push('game-guides.html is not rendering built-in guides from the shared catalogue.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
