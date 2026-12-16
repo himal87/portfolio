@@ -98,7 +98,7 @@ Follow `CONTACT_SETUP.md` to apply the private contact-message migration, deploy
 
 ## Automatic game guides and the upload contract
 
-The **Game Guides** page, homepage **All Games** collection, and homepage **Game guides and instructions** shortcut section all read approved records from the shared Supabase `community_games` table. The homepage automatically appends a named guide link for every approved upload to its existing guide-shortcut section; each link opens that game's matching community guide article. Both public feeds load records in pages of 200, so they do not rely on a separate hand-maintained community-guide list or stop at the first 500 uploads. When a new record is approved, it appears on the next page load; no per-upload HTML edit or redeployment is required.
+The **Game Guides** page generates built-in guide articles from the shared `game-catalogue.js` registry. The homepage **Game guides and instructions** section also generates its built-in text links from that same registry, so adding a built-in game and its catalogue entry creates its guide article and homepage shortcut without separately editing the link list. The homepage and Game Guides page also load approved community games from the shared Supabase `community_games` table in pages of 200. For every approved upload, the homepage automatically adds a named link to the same community guide article generated on the Game Guides page. Pending, rejected and removed uploads stay hidden. After moderator approval, the links and article appear on the next page load; no per-upload HTML edit or redeployment is required.
 
 ### Current website upload form
 
