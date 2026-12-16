@@ -1,6 +1,7 @@
--- Guide metadata for player-submitted games.
--- Existing uploads are retained; new uploads must include enough guide information.
--- The public guide page reads only rows that pass the existing moderation RLS policy.
+-- Optional guide metadata for player-submitted games.
+-- Existing and future trusted ingestion paths may omit prose; the public guide
+-- renderer then shows explicit fallback text rather than blocking publication.
+-- The website's own upload form still asks submitters for full guide details.
 
 alter table public.community_games
   add column if not exists guide_objective text not null default '',
@@ -14,14 +15,13 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  if char_length(btrim(coalesce(new.guide_objective, ''))) < 10
-     or char_length(coalesce(new.guide_objective, '')) > 500
-     or char_length(btrim(coalesce(new.guide_controls, ''))) < 3
+  -- Keep the public fields bounded, but do not require every trusted uploader
+  -- to provide prose. Missing values are rendered with honest guide fallbacks.
+  if char_length(coalesce(new.guide_objective, '')) > 500
      or char_length(coalesce(new.guide_controls, '')) > 400
-     or char_length(btrim(coalesce(new.guide_instructions, ''))) < 20
      or char_length(coalesce(new.guide_instructions, '')) > 2000
      or char_length(coalesce(new.guide_tips, '')) > 1000 then
-    raise exception 'A complete game guide is required: provide an objective, controls and gameplay instructions within the published length limits.'
+    raise exception 'Game guide fields exceed their published maximum lengths.'
       using errcode = '23514';
   end if;
   return new;
