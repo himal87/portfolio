@@ -96,16 +96,33 @@ Read `privacy.html` and `terms.html` before deployment. Update them whenever col
 
 Follow `CONTACT_SETUP.md` to apply the private contact-message migration, deploy the `contact-message` Edge Function and configure its private Resend notification secrets. The public form does not display or embed the destination mailbox. Do not place a private recipient address or a service-role key in browser code.
 
-## Automatic guides for uploaded games
+## Automatic game guides and the upload contract
 
-Every new game submission must include its guide details in the upload form:
+The **Game Guides** page and homepage **All Games** collection both read approved records from the shared Supabase `community_games` table. They load records in pages of 200, so neither page stops at the first 500 uploads or relies on a separate hand-maintained guide list. When a new record is approved, it appears on the next page load; no guide-page HTML edit or redeployment is required.
+
+### Current website upload form
+
+The current `upload.html` form accepts one self-contained `.html` or `.htm` game file up to 5 MB. It stores the private source file, creates a community-game record and includes the guide fields below:
 
 - **Objective** — what the player is trying to achieve.
 - **Controls** — keyboard, mouse and touch controls supported by the game.
 - **How to play** — how to start, play and complete or win a round.
 - **Tips** — optional strategies and common mistakes to avoid.
 
-The upload form stores these fields with the community-game record. They are shown in the moderation queue so the moderator can review the guide before approval. After approval, the game appears automatically in both the homepage **All Games** collection and the **Game Guides** page. The guide page reads the approved records directly from Supabase whenever it loads; adding another upload does not require editing HTML or deploying the site again. Pending, rejected and removed games stay out of the public collection and public guide page.
+The moderator reviews the file and guide details. Approval publishes the playable file to the public `community-games` Storage bucket and changes the record to `moderation_status='approved'`. The homepage and Game Guides page then load it automatically. Pending, rejected and removed games remain hidden.
+
+### Other trusted upload methods
+
+A future upload page, import script or trusted integration can feed the same automatic pipeline without editing `game-guides.html`, provided it does all of the following:
+
+1. Stores a browser-playable HTML game in the public `community-games` Storage bucket.
+2. Inserts a matching row in `public.community_games` with at least `title`, `storage_path`, `user_id`, `original_file_name` and `file_size`.
+3. Sets the row to pending moderation and allows the moderator workflow to approve it.
+4. Supplies `guide_objective`, `guide_controls`, `guide_instructions` and optional `guide_tips` when detailed instructions are available.
+
+Every approved row in that table is rendered as a guide, including rows created by a different trusted integration. If the optional guide fields are absent, the page displays honest fallback text directing players to the game's on-screen instructions; it does not pretend to reverse-engineer detailed rules from arbitrary game source code. A storage file without a matching approved database row is not discoverable by the guide page.
+
+**This is not universal file-format ingestion.** The current website form supports self-contained HTML/HTM games only. ZIP archives, executables, Unity/WebGL builds, APKs, external links, games placed in an unrelated storage bucket, or files uploaded outside the shared `community_games` + public `community-games` contract will not automatically become playable guides. Those formats and paths need a dedicated compatible importer and playback method first.
 
 Apply the migration `supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql` together with the other repository migrations before enabling the updated upload form. From the repository root, link the production project and apply the migrations:
 
@@ -114,7 +131,7 @@ supabase link --project-ref rqxpbhnwgvkvggnlvdxx
 supabase db push
 ```
 
-Older uploads created before guide fields were added remain in the collection. Their missing guide fields are identified as not provided; the system does not invent instructions for an existing game.
+Older uploads created before guide fields were added remain in the collection. Their missing guide fields are identified with fallback text; the system does not invent game-specific instructions for an existing game.
 
 ## Moderation workflow
 
