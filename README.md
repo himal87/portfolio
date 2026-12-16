@@ -43,12 +43,16 @@ The repository is configured for the custom domain `himalkoirala.com.np` using t
 
 - `privacy.html` — privacy notice for account, upload, community and enquiry data.
 - `terms.html` — terms for use, public community contributions and game submissions.
-- `game-guides.html` — original guides for all 13 built-in games.
+- `game-guides.html` — original guides for all 13 built-in games plus guides loaded automatically for approved community uploads.
 - `sitemap.xml` and `robots.txt` — public-page discovery for search crawlers.
 - `ADSENSE_SETUP.md` — manual AdSense preparation, policy and launch checklist.
 
 The upload/account utility page is marked `noindex,follow`. It is not included in the sitemap. Public user-submitted content still requires active review and moderation before ads should be displayed alongside it.
 
+
+## Uploaded-game guides
+
+New uploads collect an objective, controls and gameplay instructions, with optional tips. After moderator approval, the uploaded game and its guide appear automatically in the homepage collection and `game-guides.html`. The page loads approved guide records directly from Supabase; individual uploads do not require a code edit or website redeployment. Apply `supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql` with the other migrations.
 
 ## Community moderation
 
