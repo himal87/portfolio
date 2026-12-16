@@ -124,18 +124,30 @@ Every approved row in `community_games` is rendered as a guide, including record
 
 **This is not universal file-format ingestion.** The current website form and playback path support self-contained HTML/HTM games only. ZIP archives, executables, Unity/WebGL bundles, APKs, external links, unrelated storage buckets, or files uploaded outside the shared private-first `user-games` + `community_games` + public `community-games` contract are not automatically playable or listed as guides. Those formats and paths need a compatible importer and playback method first. The guide page does not reverse-engineer arbitrary game code to invent detailed game-specific instructions.
 
-Apply the migration `supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql` together with the other repository migrations before enabling the updated upload form. From the repository root, link the production project and apply the migrations:
+The original guide columns and trigger are already present in the production database. This PR adds the forward migration `supabase/migrations/20261217000000_allow_optional_community_game_guide_text.sql`, which changes the trigger to enforce maximum field lengths while allowing a trusted ingestion method to omit guide prose. The website's own upload form continues to require guide details.
+
+After the PR is merged, apply this forward migration using the project's established Supabase migration deployment process. First inspect the migration history:
 
 ```bash
 supabase link --project-ref rqxpbhnwgvkvggnlvdxx
-supabase db push
+supabase migration list
 ```
+
+**Do not run `supabase db push` until the local and remote migration histories have been reconciled.** The connected production project has historical migration versions that are not all represented by files in this repository's current `supabase/migrations` folder. A push against a mismatched history can fail or apply an unintended sequence. Reconcile the history first; do not mark migrations as reverted or applied blindly.
+
+After the forward migration is applied, verify the live trigger definition:
+
+```sql
+select pg_get_functiondef('private.validate_community_game_guide()'::regprocedure);
+```
+
+The function should enforce only the maximum lengths for the four guide fields. It must not reject empty objective, controls or instructions fields. Merging the GitHub PR does not by itself apply this database migration.
 
 Older uploads created before guide fields were added remain in the collection. Their missing guide fields are identified with fallback text; the system does not invent game-specific instructions for an existing game.
 
 ## Moderation workflow
 
-New posts, comments, reviews and user-submitted games are pending by default. The migration `supabase/migrations/20261216174500_add_community_moderation.sql` adds status fields, report storage, moderator-only policies and private-first upload handling. Only approved content is publicly visible.
+New posts, comments, reviews and user-submitted games are pending by default. The migration `supabase/migrations/20261216154939_add_community_moderation.sql` adds status fields, report storage, moderator-only policies and private-first upload handling. Only approved content is publicly visible.
 
 ### Activate the moderator account
 
