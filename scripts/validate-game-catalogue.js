@@ -39,6 +39,11 @@ const communityGuidesRemainDynamic =
   guideHtml.includes('const PAGE_SIZE=200;') &&
   !guideHtml.includes('.limit(500)');
 
+const homepageGuideLinksCoverCatalogue = Object.values(catalogue).every((game) => {
+  const anchor = game && game.guide && game.guide.anchor;
+  return Boolean(anchor && indexHtml.includes('href="/game-guides.html#' + anchor + '"'));
+});
+
 const staticStickmanGuideFallbackExists =
   guideHtml.includes('id="stickman-battle"') &&
   guideHtml.includes('<h2>Stickman Battle</h2>') &&
@@ -137,6 +142,7 @@ if (invalid.length) errors.push('Catalogue entries missing title/help/keys: ' + 
 if (!homepageCommunityFeedIsPaginated) errors.push('The homepage community game feed is not paginated or no longer filters for approved records.');
 if (!guidePageUsesCatalogue) errors.push('game-guides.html is not rendering built-in guides from the shared catalogue.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
+if (!homepageGuideLinksCoverCatalogue) errors.push('The homepage guide shortcuts are missing one or more built-in game links from the shared catalogue.');
 if (!staticStickmanGuideFallbackExists) errors.push('A static Stickman Battle guide fallback is missing from the Game Guides HTML.');
 if (!staticStickmanJumpLinkExists) errors.push('The built-in game index is missing its static Stickman Battle jump link.');
 if (!builtInJumpLinksAvoidDuplicates) errors.push('The built-in guide index does not deduplicate catalogue links or preserve Stickman ordering.');
@@ -168,5 +174,5 @@ console.log(
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +
-  'moderator private-to-public approval flow, optional database guide fields, and fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
+  'moderator private-to-public approval flow, optional database guide fields, homepage links for every built-in guide, and fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
 );
