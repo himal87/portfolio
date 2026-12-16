@@ -6,6 +6,10 @@ on:
       - 'index.html'
       - 'game-catalogue.js'
       - 'game-guides.html'
+      - 'upload.html'
+      - 'moderation.html'
+      - 'UPLOAD_SETUP.md'
+      - 'supabase/migrations/**'
       - 'scripts/validate-game-catalogue.js'
       - '.github/workflows/validate-game-catalogue.yml'
   push:
@@ -15,6 +19,10 @@ on:
       - 'index.html'
       - 'game-catalogue.js'
       - 'game-guides.html'
+      - 'upload.html'
+      - 'moderation.html'
+      - 'UPLOAD_SETUP.md'
+      - 'supabase/migrations/**'
       - 'scripts/validate-game-catalogue.js'
       - '.github/workflows/validate-game-catalogue.yml'
 
