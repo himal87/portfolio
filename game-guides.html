@@ -21,7 +21,7 @@
 <section class="community-guides" id="communityGameGuides" aria-labelledby="communityGuidesTitle">
 <div class="eyebrow">COMMUNITY / PLAYER-SUBMITTED</div>
 <h2 id="communityGuidesTitle">Guides for uploaded games</h2>
-<p class="community-intro">Approved player uploads appear here automatically using the objective, controls and instructions supplied with each upload. Pending submissions remain hidden until moderator approval.</p>
+<p class="community-intro">Every approved game record in the community-games catalogue appears here automatically, regardless of which trusted upload page or integration created the record. Supplied guide details are displayed; when optional details are absent, the page shows clear on-screen-instruction fallbacks. Pending, rejected and removed games stay hidden.</p>
 <nav class="jump" id="communityGuideJump" aria-label="Jump to an uploaded game guide" hidden><h2>COMMUNITY GAME GUIDES</h2><div class="jump-list" id="communityGuideJumpList"></div></nav>
 <p class="community-guide-status" id="communityGuideStatus" role="status" aria-live="polite">Loading approved community game guides…</p>
 <div id="communityGuideList"></div>
@@ -172,12 +172,10 @@
    description.textContent=game.description;
    article.appendChild(description);
   }
-  addTextBlock(article,'OBJECTIVE',game.guide_objective,'The uploader did not provide an objective for this older game submission.');
-  addTextBlock(article,'CONTROLS',game.guide_controls,'The uploader did not provide control instructions for this older game submission.');
-  addTextBlock(article,'HOW TO PLAY',game.guide_instructions,'The uploader did not provide gameplay instructions for this older game submission.');
-  if(game.guide_tips){
-   addTextBlock(article,'TIPS',game.guide_tips,'');
-  }
+  addTextBlock(article,'OBJECTIVE',game.guide_objective,game.description||'No written objective was supplied. Start the game and follow the objective shown on its opening screen.');
+  addTextBlock(article,'CONTROLS',game.guide_controls,'Controls were not supplied with this upload. Check the game screen for supported keyboard, mouse or touch controls.');
+  addTextBlock(article,'HOW TO PLAY',game.guide_instructions,'Written gameplay instructions were not supplied. Start the game and follow its on-screen prompts; rules and win conditions depend on the game.');
+  addTextBlock(article,'TIPS',game.guide_tips,'No additional tips were supplied for this game.');
   const actions=document.createElement('div');
   actions.className='community-guide-actions';
   const play=document.createElement('a');
@@ -198,14 +196,26 @@
  }
  async function loadCommunityGuides(){
   try{
-   const {data,error}=await client.from('community_games')
-    .select('id,title,description,storage_path,created_at,guide_objective,guide_controls,guide_instructions,guide_tips')
-    .eq('moderation_status','approved')
-    .order('created_at',{ascending:false})
-    .limit(500);
-   if(error)throw error;
-   if(!data||!data.length){
-    status.textContent='No community game guides are published yet. Approved player uploads will appear here automatically.';
+   // Supabase/PostgREST responses are paginated. Fetch every approved record
+   // instead of silently stopping after the first 500 community games.
+   const PAGE_SIZE=200;
+   const data=[];
+   let offset=0;
+   while(true){
+    const {data:page,error}=await client.from('community_games')
+     .select('id,title,description,storage_path,created_at,guide_objective,guide_controls,guide_instructions,guide_tips')
+     .eq('moderation_status','approved')
+     .order('created_at',{ascending:false})
+     .order('id',{ascending:true})
+     .range(offset,offset+PAGE_SIZE-1);
+    if(error)throw error;
+    if(!Array.isArray(page))throw new Error('The community game query returned an invalid response.');
+    data.push(...page);
+    if(page.length<PAGE_SIZE)break;
+    offset+=PAGE_SIZE;
+   }
+   if(!data.length){
+    status.textContent='No community game guides are published yet. Every approved community game will appear here automatically.';
     return;
    }
    status.textContent=data.length+' approved community game guide'+(data.length===1?'':'s')+' loaded.';
