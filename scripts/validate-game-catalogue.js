@@ -64,7 +64,7 @@ const databaseAllowsFallbackGuides =
   guideMigration.includes("guide_instructions text not null default ''") &&
   guideMigration.includes("guide_tips text not null default ''") &&
   guideMigration.includes("char_length(coalesce(new.guide_objective, '')) > 500") &&
-  !/char_length\\(coalesce\\(new\\.guide_(?:objective|controls|instructions),[^\\n]*\\)\\s*</.test(guideMigration);
+  !/char_length\(coalesce\(new\.guide_(?:objective|controls|instructions),[^\n]*\)\s*</.test(guideMigration);
 
 const docsMatchPrivateFirstModeration =
   uploadDocs.includes('private-first moderation contract') &&
