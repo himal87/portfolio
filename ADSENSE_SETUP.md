@@ -10,7 +10,7 @@ This repository prepares public information and a stronger content structure. It
 - Homepage navigation and footer links, canonical metadata, an updated game count and links to every game guide.
 - Root `robots.txt` and `sitemap.xml`.
 - The upload/account utility is marked `noindex,follow`, excluded from the sitemap and linked to the policy pages. The public upload feature is retained.
-- A report-by-email contact is displayed for user-generated content concerns.
+- A private contact form is available for general questions, privacy requests and content reports. No mailbox address is displayed in public page content.
 
 ## Manual steps still required
 
