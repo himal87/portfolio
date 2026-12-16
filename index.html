@@ -1280,6 +1280,12 @@ function showGameResult(outcome,options={}){
  if(outcome!=='win'&&outcome!=='lose')return false;
  if(!modal.classList.contains('open')||gameResultOutcome!==null)return false;
  gameResultOutcome=outcome;
+ // Every reported win/loss uses the same visible result and rating behaviour.
+ $('#hudStatus').textContent=outcome==='win'?'YOU WIN!':'YOU LOSE!';
+ if(activeGame!=='cupshuffle'){
+  const reviewPanel=$('#gameReviewPanel');
+  if(reviewPanel)reviewPanel.hidden=false;
+ }
  const overlay=document.createElement('div');
  overlay.className='game-result-overlay game-result-'+outcome;
  overlay.setAttribute('role','status');
@@ -1288,7 +1294,7 @@ function showGameResult(outcome,options={}){
  if(outcome==='win'){
   const card=document.createElement('div');card.className='game-result-card';
   const icon=document.createElement('div');icon.className='game-result-icon';icon.textContent='🏆';icon.setAttribute('aria-hidden','true');
-  const title=document.createElement('div');title.className='game-result-title';title.textContent=options.title||'YOU WIN!';
+  const title=document.createElement('div');title.className='game-result-title';title.textContent='YOU WIN!';
   const caption=document.createElement('div');caption.className='game-result-caption';caption.textContent='GREAT PLAY · WELL DONE';
   card.append(icon,title,caption);overlay.appendChild(card);
   const colors=['#ffe17a','#7ce7b1','#66d7ff','#ff8b8b','#c4a1ff','#ffffff'];
@@ -1311,7 +1317,7 @@ function showGameResult(outcome,options={}){
   badge.style.setProperty('--result-sad-dx',Math.max(0,width/2-84)+'px');
   badge.style.setProperty('--result-sad-dy',-Math.max(0,height/2-65)+'px');
   const face=document.createElement('div');face.className='game-result-sad-face';face.textContent='😢';face.setAttribute('aria-hidden','true');
-  const title=document.createElement('div');title.className='game-result-sad-title';title.textContent=options.title||'YOU LOST';
+  const title=document.createElement('div');title.className='game-result-sad-title';title.textContent='YOU LOSE!';
   const caption=document.createElement('div');caption.className='game-result-sad-caption';caption.textContent='BETTER LUCK NEXT TIME';
   badge.append(face,title,caption);overlay.appendChild(badge);content.appendChild(overlay);
  }
@@ -1319,6 +1325,16 @@ function showGameResult(outcome,options={}){
 }
 window.showGameResult=showGameResult;
 window.resetGameResult=resetGameResult;
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||activeGame!=='cupshuffle'||!modal.classList.contains('open'))return;
+ const frame=content.querySelector('iframe[title="Three-Cup Shuffle game"]');
+ if(!frame||event.source!==frame.contentWindow)return;
+ const data=event.data;
+ if(!data||data.type!=='cupshuffle-session-stopped')return;
+ const reviewPanel=$('#gameReviewPanel');
+ if(reviewPanel)reviewPanel.hidden=false;
+ say('Session stopped. Rate your game below or start another session.');
+});
 let ludoMode=null,ludoState=null,ludoTimers=[],ludoHitTargets=[],ludoHumanSeat=0,ludoRolling=false,ludoDieTimer=null,ludoMoving=false,ludoMoveTimer=null,ludoMoveSequence=0;
 let ludoPartyMode=false,ludoPartyIsHost=false,ludoPartyStarted=false,ludoPartyCode='',ludoPartySeat=0,ludoPartyPeer=null,ludoPartyGuestConn=null,ludoPartyConnections=new Map(),ludoPartyDifficulty='medium';
 let preferredRoomGame='',gameFullscreenFallback=false,gameFullscreenActive=false,gameFullscreenJustExited=false;
@@ -1337,7 +1353,14 @@ function setStats(score,label,lower){
 function setStatus(s){
  $('#hudStatus').textContent=s;
  const key=String(s).trim().toUpperCase().replace(/[!.]+$/,'');
- const outcomes={'YOU WIN':'win','CPU WINS':'lose','YOU LOST':'lose','GAME OVER':'lose','BOOM':'lose','CLEARED':'win','COMPLETE':'win','TRY AGAIN':'lose'};
+ // Backwards-compatible result names for current games and future game modules.
+ const outcomes={
+  'YOU WIN':'win','YOU WON':'win','VICTORY':'win','SUCCESS':'win',
+  'CLEARED':'win','LEVEL CLEARED':'win','COMPLETE':'win',
+  'CPU WINS':'lose','YOU LOSE':'lose','YOU LOST':'lose','DEFEAT':'lose',
+  'DEFEATED':'lose','FAILED':'lose','GAME OVER':'lose','OUT OF LIVES':'lose',
+  'SHIP DESTROYED':'lose','BOOM':'lose','TRY AGAIN':'lose'
+ };
  if(outcomes[key])showGameResult(outcomes[key]);
 }
 function syncHudDifficulty(id){const el=$('#hudDifficulty');if(!el)return;const level=id==='chess'?chessDifficulty:gameDifficulty;el.textContent='LEVEL: '+(level?String(level).toUpperCase():'NOT SELECTED')}
