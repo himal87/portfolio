@@ -1878,7 +1878,7 @@ function renderSnake(){
  snakeControls.hidden=true;
  if(!ctx){setStatus('CANVAS ERROR');say('This browser could not start the Snake game. Reload the page and try again.');return;}
  const size=32,cols=20,rows=14,tickRate=gameDifficulty==='easy'?170:gameDifficulty==='hard'?90:125;
- let snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}],dir={x:1,y:0},next={x:1,y:0},food={x:13,y:7},score=0,alive=true,timer=null,lastClick=null;
+ let snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}],dir={x:1,y:0},next={x:1,y:0},food={x:13,y:7},score=0,alive=true,timer=null,lastClick=null,clickQueue=[];
  function placeFood(){let candidate,attempts=0;do{candidate={x:Math.floor(Math.random()*cols),y:Math.floor(Math.random()*rows)};attempts++}while(snake.some(p=>p.x===candidate.x&&p.y===candidate.y)&&attempts<300);food=candidate}
  function roundedCell(x,y,r,color){const px=x*size+2,py=y*size+2,w=size-4,h=size-4;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(px+r,py);ctx.lineTo(px+w-r,py);ctx.quadraticCurveTo(px+w,py,px+w,py+r);ctx.lineTo(px+w,py+h-r);ctx.quadraticCurveTo(px+w,py+h,px+w-r,py+h);ctx.lineTo(px+r,py+h);ctx.quadraticCurveTo(px,py+h,px,py+h-r);ctx.lineTo(px,py+r);ctx.quadraticCurveTo(px,py,px+r,py);ctx.closePath();ctx.fill()}
  function draw(){
@@ -1901,6 +1901,11 @@ function renderSnake(){
  }
  function step(){
   if(!alive)return;
+  // Process queued click directions in order; rapid clicks are not overwritten.
+  while(clickQueue.length){
+   const requested=clickQueue.shift();
+   if(!(requested.x===-dir.x&&requested.y===-dir.y)){next=requested;break;}
+  }
   dir=next;
   const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
   if(head.x<0||head.y<0||head.x>=cols||head.y>=rows||snake.some((p,i)=>i<snake.length-1&&p.x===head.x&&p.y===head.y)){
@@ -1912,26 +1917,24 @@ function renderSnake(){
   timer=setTimeout(step,tickRate);
  }
  function key(e){const k=e.key.toLowerCase(),map={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(map[k]&&activeGame==='snake'){e.preventDefault();turn(map[k])}}
- // Each press becomes the reference for the next press.
- // The first press establishes the relative origin (0,0); later presses steer by their offset.
+ // The first click establishes the origin. Every later click is compared with
+ // the immediately previous click. There is no minimum-distance threshold.
  function mouseClick(e){
   if(!alive||activeGame!=='snake'||e.button!==0)return;
   e.preventDefault();
   const rect=canvas.getBoundingClientRect();
-  const point={x:(e.clientX-rect.left)/rect.width*640,y:(e.clientY-rect.top)/rect.height*448};
-  if(!lastClick){lastClick=point;return}
+  if(!rect.width||!rect.height)return;
+  const point={x:(e.clientX-rect.left)*640/rect.width,y:(e.clientY-rect.top)*448/rect.height};
+  if(!lastClick){lastClick=point;return;}
   const dx=point.x-lastClick.x,dy=point.y-lastClick.y;
   lastClick=point;
-  // Do not apply a dead zone: even a very small drag between presses is meaningful.
-  // Choose the dominant axis; exact diagonal ties follow the current travel axis.
-  let direction;
-  if(Math.abs(dx)>Math.abs(dy))direction=dx>0?'right':'left';
-  else if(Math.abs(dy)>Math.abs(dx))direction=dy>0?'down':'up';
-  else direction=next.x!==0?(dx>=0?'right':'left'):(dy>=0?'down':'up');
-  const previous=next;
-  if(!turn(direction))return;
-  // Move immediately on every valid directional press, then resume normal pacing.
-  if(next.x!==previous.x||next.y!==previous.y){clearTimeout(timer);step()}
+  if(dx===0&&dy===0)return;
+  const requested=Math.abs(dx)>=Math.abs(dy)
+   ?{x:dx>0?1:-1,y:0}
+   :{x:0,y:dy>0?1:-1};
+  // Keep a short FIFO so multiple clicks between movement ticks are retained.
+  if(clickQueue.length<20)clickQueue.push(requested);
+ }
  }
  document.addEventListener('keydown',key);
  canvas.addEventListener('pointerdown',mouseClick,{passive:false});
