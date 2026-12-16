@@ -142,3 +142,25 @@ Open `/moderation.html`, sign in with that account and review the pending queues
 - [ ] Reports can be submitted and only moderators can read or resolve them.
 - [ ] User can delete their own pending or approved upload without affecting another user's files.
 - [ ] Re-run Supabase Security Advisor and resolve remaining critical findings.
+
+## Shared win/loss animations and ratings for uploaded games
+
+The upload page automatically adds the site's result bridge to each newly submitted HTML game before it is saved to the private bucket. The moderation page then copies that same prepared file into the public bucket when the game is approved. The game itself stays inside its isolated iframe; the website draws the shared result animation and reveals the same rating interface used by built-in games.
+
+Call the bridge from the actual win/loss condition in the uploaded game's own code:
+
+```js
+// When the player wins:
+window.himalArcade.win();
+
+// When the player loses:
+window.himalArcade.lose();
+
+// When a new round or match begins:
+window.himalArcade.reset();
+```
+
+The bridge also provides `window.himalArcade.result('win')`, `window.himalArcade.result('lose')`, and `window.himalArcade.resetResult()`. The website initializes the iframe with a per-launch session token and accepts result/reset messages only from that active iframe session. Result animations and rating form styling are supplied by the website, not by the uploaded game's CSS.
+
+The bridge is installed automatically, but it cannot infer a win or loss from arbitrary game code. Each game must call the appropriate method at its real end-of-round condition. Games uploaded before this integration was deployed do not contain the injected bridge; re-upload those games to equip them automatically, or update their source to use the same reporting contract.
+
