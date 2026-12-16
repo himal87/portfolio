@@ -371,6 +371,8 @@ body{
  async function startSession(){
   if(sessionActive)return;
   sessionActive=true;runToken++;busy=false;
+  // Tell the host to hide ratings until this session is explicitly stopped again.
+  try{if(window.parent!==window)window.parent.postMessage({type:'cupshuffle-session-started'},location.origin)}catch(error){}
   updateControls();
   message('Session started. Watch the ball.','Rounds will continue automatically until you stop the session.');
   startRound(runToken);
