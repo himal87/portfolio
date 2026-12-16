@@ -1935,7 +1935,6 @@ function renderSnake(){
   // Keep a short FIFO so multiple clicks between movement ticks are retained.
   if(clickQueue.length<20)clickQueue.push(requested);
  }
- }
  document.addEventListener('keydown',key);
  canvas.addEventListener('pointerdown',mouseClick,{passive:false});
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
