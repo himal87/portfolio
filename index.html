@@ -1227,6 +1227,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
  });
 })();
 </script>
+<script src="game-catalogue.js?v=20261217-guides1"></script>
 <script>
 (function(){
 'use strict';
@@ -1279,22 +1280,7 @@ function receiveRoomChat(m){if(!memberIsSignedIn()||!m||typeof m.body!=='string'
 function sendRoomChatMessage(body){if(!memberIsSignedIn()){openMemberAuth('chat');return}if(!roomIsConnected())return;const clean=String(body||'').trim().slice(0,500);if(!clean)return;const packet={type:'room-chat',name:memberDisplayName(memberUser),body:clean};roomChatHistory.push(packet);renderRoomChatMessages();try{sendRoomMessage(packet)}catch(e){roomChatHistory.pop();renderRoomChatMessages()}}
 function mountRoomChatPanel(){if(!roomIsConnected()||!content)return;const old=$('#roomChatPanel',content);if(old)old.remove();const p=document.createElement('section');p.className='room-chat-panel';p.id='roomChatPanel';p.innerHTML='<div class="room-chat-head"><strong>ROOM CHAT</strong><span>ROOM '+escapeCommunityText(roomCode||'----')+'</span></div><div class="room-chat-messages" id="roomChatMessages"></div>'+(memberIsSignedIn()?'<form class="room-chat-form" id="roomChatForm"><input name="message" maxlength="500" placeholder="Message your room…" required><button type="submit">SEND</button></form>':'<div class="room-chat-locked">You can play in this room without an account. Sign in to view and send room chat.</div><button class="room-chat-signin" type="button" id="roomChatSignIn">SIGN IN TO CHAT</button>');content.appendChild(p);renderRoomChatMessages();const form=$('#roomChatForm',p);if(form)form.addEventListener('submit',e=>{e.preventDefault();sendRoomChatMessage(form.elements.message.value);form.elements.message.value='';form.elements.message.focus()});const b=$('#roomChatSignIn',p);if(b)b.addEventListener('click',()=>openMemberAuth('chat'))}
 function refreshRoomChatPanel(){if($('#roomChatPanel',content))mountRoomChatPanel()}
-const gameInfo={
- snake:{title:'Neon Snake',icon:'NS',sub:'ARCADE / CLASSIC',help:'Steer with the arrow keys or W/A/S/D. Move the mouse in the direction you want to turn, or click the board in the direction of the snake head. Eat the glowing food and avoid walls and your own tail.',keys:['ARROWS','W A S D','MOUSE'],score:'SCORE'},
- ludo:{title:'Ludo',icon:'LU',sub:'BOARD GAME / MULTIPLAYER',help:'Roll a six to bring a token out of the yard. Move around the board, capture opponents and bring all four tokens home.',keys:['ROLL DICE','SELECT TOKEN','2–4 PLAYERS'],score:'TOKENS HOME'},
- breakout:{title:'Block Breaker',icon:'BB',sub:'ARCADE / ACTION',help:'Move the paddle to bounce the ball into the bricks. Clear the wall before you run out of lives. Move with the arrow keys or your mouse.',keys:['← →','MOUSE'],score:'SCORE'},
- space:{title:'Space Defender',icon:'SD',sub:'ARCADE / SHOOTER',help:'Move your ship, shoot the incoming invaders and survive each wave. Use the arrow keys or A and D to move, and Space to fire.',keys:['← →','SPACE'],score:'SCORE'},
- '2048':{title:'2048',icon:'24',sub:'PUZZLE / NUMBER',help:'Slide all tiles in one direction. Matching numbers merge into one larger tile. Keep merging until you reach 2048.',keys:['ARROWS','W A S D'],score:'SCORE'},
- memory:{title:'Memory Match',icon:'MM',sub:'PUZZLE / MEMORY',help:'Turn over two cards at a time. Find every matching pair using as few moves as possible.',keys:['MOUSE / TAP'],score:'MOVES'},
- tic:{title:'Tic Tac Toe',icon:'XO',sub:'STRATEGY / VS CPU',help:'You are X. The computer is O. Take turns placing marks and make a line of three to win.',keys:['MOUSE / TAP'],score:'WINS'},
- cupshuffle:{title:'Three-Cup Shuffle',icon:'3C',sub:'ARCADE / MEMORY',help:'Choose one or two balls and a shuffle level before starting. Follow the cups and select one cup; finding either ball wins.',keys:['1 OR 2 BALLS','LOW / MEDIUM / HIGH','SELECT ONE CUP'],score:'WINS'},
- mines:{title:'Minefield',icon:'MF',sub:'STRATEGY / LOGIC',help:'Reveal every safe square without hitting a mine. Numbers show how many mines touch that square. Right-click or long-press a square to flag it.',keys:['CLICK','RIGHT-CLICK FLAG'],score:'SAFE CELLS'},
- reaction:{title:'Reaction Rush',icon:'RR',sub:'REFLEX / SPEED TEST',help:'Press START, wait for the panel to turn green, then click as fast as possible. Five rounds make your average.',keys:['MOUSE / TAP'],score:'BEST TIME'},
- word:{title:'Word Scramble',icon:'WS',sub:'PUZZLE / WORD GAME',help:'Unscramble the letters using the clue. Solve five words before the 60-second timer reaches zero.',keys:['TYPE','ENTER TO SUBMIT'],score:'POINTS'},
- simon:{title:'Simon Says',icon:'SS',sub:'REFLEX / SEQUENCE',help:'Watch the coloured pads light up, then repeat the sequence in the same order. Each successful round adds one more step.',keys:['MOUSE / TAP'],score:'LEVEL'},
- stickman:{title:'Stickman Battle',icon:'SB',sub:'ACTION / PHYSICS FIGHTER',help:'Defeat the CPU opponent in the arena. Move with A/D or mouse movement, jump with W, block and parry with S, kick with F, use quick punches with J or left click, combos with K or middle click, heavy strikes with L or right click, dodge with Shift, and use Force Strike with E or the lightning button. Choose Easy (60%), Medium (80%) or Hard (100%).',keys:['A / D MOVE','MOUSE MOVE','W JUMP','S BLOCK / PARRY','F KICK','J / LEFT CLICK PUNCH','K / MIDDLE CLICK COMBO','L / RIGHT CLICK HEAVY','SHIFT DODGE','E / LIGHTNING FORCE'],score:'WINS'},
- chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'}
-};
+const gameInfo=window.ONLINE_GAMES_CATALOGUE;
 function renderRotatingFeaturedGames(){
  const grid=$('.feature-grid');
  if(!grid)return;
