@@ -219,8 +219,20 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 .community-divider{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:17px 2px 2px;margin-top:5px}
 .community-divider strong{font:10px 'IBM Plex Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--red)}
 .community-divider span{font:9px 'IBM Plex Mono',monospace;color:#7d7f76;text-align:right}
-#communityGameModal .game-window{width:min(1100px,100%);overflow:hidden}
-.community-frame-wrap{height:min(78vh,760px);background:#fff}
+#communityGameModal .game-window{
+ width:min(1100px,100%);
+ max-height:95vh;
+ overflow-x:hidden;
+ overflow-y:auto;
+}
+.community-frame-wrap{
+ position:relative;
+ isolation:isolate;
+ height:min(64vh,640px);
+ min-height:220px;
+ overflow:hidden;
+ background:#fff;
+}
 #communityGameFrame{display:block;width:100%;height:100%;border:0;background:#fff}
 
 /* About and contact section */
@@ -271,7 +283,9 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 #memberAuthSubmit{min-width:0;overflow:visible;text-overflow:clip}
 
 .room-chat-panel{width:100%;margin:16px 0 2px;padding:13px;background:#f8f6ef;border:1px solid #c9c4b8;text-align:left}.room-chat-head{display:flex;justify-content:space-between;margin-bottom:9px}.room-chat-head strong{font:700 9px 'IBM Plex Mono',monospace}.room-chat-head span{font:8px 'IBM Plex Mono',monospace;color:var(--muted)}.room-chat-messages{height:118px;overflow:auto;background:#efede5;border:1px solid #e0dccf;padding:8px;display:flex;flex-direction:column;gap:6px}.room-chat-line{font-size:10px;line-height:1.5;overflow-wrap:anywhere}.room-chat-line strong{font:700 9px 'IBM Plex Mono',monospace;margin-right:6px}.room-chat-empty{font-size:9px;color:var(--muted);margin:auto}.room-chat-form{display:flex;gap:7px;margin-top:8px}.room-chat-form input{flex:1;min-width:0;border:1px solid #c9c4b8;padding:9px;font-size:10px}.room-chat-form button,.room-chat-signin{border:0;background:var(--ink);color:#fff;padding:9px 12px;font:700 8px 'IBM Plex Mono',monospace}.room-chat-signin{margin-top:8px}.room-chat-locked{font-size:9px;color:var(--muted);margin-top:8px;line-height:1.6}
-.game-reviews{width:100%;margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.15);color:var(--ink)}.game-reviews h3{font:700 10px 'IBM Plex Mono',monospace;margin-bottom:8px}.game-review-summary{font-size:10px;color:var(--muted);margin-bottom:10px}.game-review-item{background:#f5f2e9;border:1px solid #d6d0c1;padding:8px 10px;margin-top:6px}.game-review-stars{color:#b27b21;letter-spacing:.12em}.game-review-item p{font-size:10px;line-height:1.6;margin-top:3px}.game-review-item small{font:8px 'IBM Plex Mono',monospace;color:var(--muted)}.game-review-form{display:grid;grid-template-columns:110px 1fr;gap:7px;margin-top:10px}.game-review-form textarea{grid-column:1/-1;min-height:58px}.game-review-form button{grid-column:1/-1;justify-self:start;border:0;background:var(--ink);color:white;padding:10px 13px;font:700 8px 'IBM Plex Mono',monospace}.game-review-signin{border:1px solid #bdb8a9;background:transparent;padding:9px 12px;font:700 8px 'IBM Plex Mono',monospace}.community-modal-reviews{padding:15px 18px 20px;background:#f2efe6}@media(max-width:650px){.community-head{display:block}.community-compose-actions{margin-top:14px}.community-post{padding:14px}.community-comment-form{flex-direction:column}.community-comment-form button{padding:10px}.game-review-form{grid-template-columns:1fr}.game-review-form textarea,.game-review-form button{grid-column:1}.member-auth-card{padding:20px}}
+.game-reviews{width:100%;margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.15);color:var(--ink)}.game-reviews h3{font:700 10px 'IBM Plex Mono',monospace;margin-bottom:8px}.game-review-summary{font-size:10px;color:var(--muted);margin-bottom:10px}.game-review-item{background:#f5f2e9;border:1px solid #d6d0c1;padding:8px 10px;margin-top:6px}.game-review-stars{color:#b27b21;letter-spacing:.12em}.game-review-item p{font-size:10px;line-height:1.6;margin-top:3px}.game-review-item small{font:8px 'IBM Plex Mono',monospace;color:var(--muted)}.game-review-form{display:grid;grid-template-columns:110px 1fr;gap:7px;margin-top:10px}.game-review-form select,.game-review-form textarea{min-width:0;border:1px solid var(--line);background:var(--white);color:var(--ink);padding:9px;font:10px Archivo,Arial,sans-serif}.game-review-form textarea{grid-column:1/-1;min-height:58px;resize:vertical}.game-review-form button{grid-column:1/-1;justify-self:start;border:0;background:var(--ink);color:white;padding:10px 13px;font:700 8px 'IBM Plex Mono',monospace}.game-review-signin{border:1px solid #bdb8a9;background:transparent;padding:9px 12px;font:700 8px 'IBM Plex Mono',monospace}.community-modal-reviews{padding:15px 18px 20px;background:#f2efe6}.community-modal-reviews[hidden]{display:none!important}
+:root[data-theme="dark"] .game-review-form select,:root[data-theme="dark"] .game-review-form textarea{background:#26332b;border-color:#59665a;color:#eef1e8}
+:root[data-theme="dark"] .game-review-form textarea::placeholder{color:#aab4a8}@media(max-width:650px){.community-head{display:block}.community-compose-actions{margin-top:14px}.community-post{padding:14px}.community-comment-form{flex-direction:column}.community-comment-form button{padding:10px}.game-review-form{grid-template-columns:1fr}.game-review-form textarea,.game-review-form button{grid-column:1}.member-auth-card{padding:20px}}
 
 /* Dark mode */
 .header-inner>.theme-toggle{position:absolute;right:12px;top:50%;margin:0;flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--ink);border-radius:50%;background:var(--ink);color:var(--paper);font-size:20px;line-height:1;cursor:pointer;transform:translateY(-50%);transition:opacity .18s,transform .18s}
@@ -1285,21 +1299,9 @@ renderRotatingFeaturedGames();
 const modal=$('#gameModal'),gameWindow=$('.game-window',modal),content=$('#gameContent'),message=$('#gameMessage');
 let activeGame=null,cleanupGame=function(){},currentFilter='All',allGamesExpanded=false,plays=0,chessModeChoice=null,chessDifficulty=null,gameDifficulty=null;
 let gameResultOutcome=null;
-function resetGameResult(){
- gameResultOutcome=null;
- const existing=content.querySelector('.game-result-overlay');
- if(existing)existing.remove();
-}
-function showGameResult(outcome,options={}){
- if(outcome!=='win'&&outcome!=='lose')return false;
- if(!modal.classList.contains('open')||gameResultOutcome!==null)return false;
- gameResultOutcome=outcome;
- // Every reported win/loss uses the same visible result and rating behaviour.
- $('#hudStatus').textContent=outcome==='win'?'YOU WIN!':'YOU LOSE!';
- if(activeGame!=='cupshuffle'){
-  const reviewPanel=$('#gameReviewPanel');
-  if(reviewPanel)reviewPanel.hidden=false;
- }
+let communityGameResultOutcome=null;
+let communityGameSessionId='';
+function appendSharedGameResultOverlay(outcome,host){
  const overlay=document.createElement('div');
  overlay.className='game-result-overlay game-result-'+outcome;
  overlay.setAttribute('role','status');
@@ -1323,18 +1325,55 @@ function showGameResult(outcome,options={}){
    piece.style.setProperty('--result-spin',((Math.random()-.5)*1100)+'deg');
    overlay.appendChild(piece);
   }
-  content.appendChild(overlay);
+  host.appendChild(overlay);
   window.setTimeout(()=>{if(overlay.isConnected&&overlay.dataset.dismiss!=='kept')overlay.remove()},4200);
  }else{
   const badge=document.createElement('div');badge.className='game-result-sad-badge';
-  const width=content.clientWidth||500,height=content.clientHeight||340;
+  const width=host.clientWidth||500,height=host.clientHeight||340;
   badge.style.setProperty('--result-sad-dx',Math.max(0,width/2-84)+'px');
   badge.style.setProperty('--result-sad-dy',-Math.max(0,height/2-65)+'px');
   const face=document.createElement('div');face.className='game-result-sad-face';face.textContent='😢';face.setAttribute('aria-hidden','true');
   const title=document.createElement('div');title.className='game-result-sad-title';title.textContent='YOU LOSE!';
   const caption=document.createElement('div');caption.className='game-result-sad-caption';caption.textContent='BETTER LUCK NEXT TIME';
-  badge.append(face,title,caption);overlay.appendChild(badge);content.appendChild(overlay);
+  badge.append(face,title,caption);overlay.appendChild(badge);host.appendChild(overlay);
  }
+ return overlay;
+}
+function resetCommunityGameResult(){
+ communityGameResultOutcome=null;
+ const wrap=$('#communityGameFrame')?.parentElement;
+ if(wrap){const existing=wrap.querySelector('.game-result-overlay');if(existing)existing.remove();}
+ const reviewPanel=$('#communityGameReviews');
+ if(reviewPanel)reviewPanel.hidden=true;
+}
+function showCommunityGameResult(outcome){
+ if(outcome!=='win'&&outcome!=='lose')return false;
+ const communityModal=$('#communityGameModal');
+ if(!communityModal.classList.contains('open')||communityGameResultOutcome!==null)return false;
+ const wrap=$('#communityGameFrame')?.parentElement;
+ if(!wrap)return false;
+ communityGameResultOutcome=outcome;
+ appendSharedGameResultOverlay(outcome,wrap);
+ const reviewPanel=$('#communityGameReviews');
+ if(reviewPanel)reviewPanel.hidden=false;
+ return true;
+}
+function resetGameResult(){
+ gameResultOutcome=null;
+ const existing=content.querySelector('.game-result-overlay');
+ if(existing)existing.remove();
+}
+function showGameResult(outcome,options={}){
+ if(outcome!=='win'&&outcome!=='lose')return false;
+ if(!modal.classList.contains('open')||gameResultOutcome!==null)return false;
+ gameResultOutcome=outcome;
+ // Every reported win/loss uses the same visible result and rating behaviour.
+ $('#hudStatus').textContent=outcome==='win'?'YOU WIN!':'YOU LOSE!';
+ if(activeGame!=='cupshuffle'){
+  const reviewPanel=$('#gameReviewPanel');
+  if(reviewPanel)reviewPanel.hidden=false;
+ }
+ appendSharedGameResultOverlay(outcome,content);
  return true;
 }
 window.showGameResult=showGameResult;
@@ -1342,6 +1381,25 @@ window.resetGameResult=resetGameResult;
 // Public completion API for future built-in games and embedded game frames.
 window.completeArcadeGame=function(outcome){return showGameResult(outcome)};
 window.addEventListener('message',event=>{
+ const communityModal=$('#communityGameModal');
+ const communityFrame=$('#communityGameFrame');
+ if(communityModal.classList.contains('open')&&event.source===communityFrame.contentWindow){
+  const data=event.data;
+  if(!data||typeof data!=='object'||data.sessionId!==communityGameSessionId)return;
+  if(data.type==='arcade-game-bridge-ready'){
+   communityFrame.dataset.arcadeBridgeReady='true';
+   return;
+  }
+  if(data.type==='arcade-game-result'){
+   showCommunityGameResult(data.outcome);
+   return;
+  }
+  if(data.type==='arcade-game-reset'){
+   resetCommunityGameResult();
+   return;
+  }
+  return;
+ }
  if(!modal.classList.contains('open')||!activeGame)return;
  const frame=content.querySelector('iframe');
  if(!frame||event.source!==frame.contentWindow)return;
@@ -3154,16 +3212,32 @@ function openCommunityGame(path,title,gameId){
  if(!publicGamesClient)return;
  const result=publicGamesClient.storage.from('community-games').getPublicUrl(path);
  if(!result||!result.data||!result.data.publicUrl)return;
+ const communityModal=$('#communityGameModal');
+ const frame=$('#communityGameFrame');
+ resetCommunityGameResult();
+ communityGameSessionId=(window.crypto&&typeof crypto.randomUUID==='function')
+  ?crypto.randomUUID()
+  :'arcade-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+ frame.dataset.arcadeBridgeReady='false';
+ frame.onload=()=>{
+  if(!communityModal.classList.contains('open')||!frame.contentWindow)return;
+  frame.contentWindow.postMessage({type:'arcade-host-init',sessionId:communityGameSessionId},'*');
+ };
  $('#communityGameTitle').textContent=title||'Community game';
- $('#communityGameFrame').src=result.data.publicUrl;
- $('#communityGameModal').classList.add('open');
- $('#communityGameModal').setAttribute('aria-hidden','false');
+ communityModal.classList.add('open');
+ communityModal.setAttribute('aria-hidden','false');
  document.body.style.overflow='hidden';
- renderGameReviews(gameId||('community-'+path),$('#communityGameReviews'));
+ const reviewPanel=$('#communityGameReviews');
+ reviewPanel.hidden=true;
+ renderGameReviews(gameId||('community-'+path),reviewPanel);
+ frame.src=result.data.publicUrl;
 }
 function closeCommunityGame(){
- $('#communityGameModal').classList.remove('open');
- $('#communityGameModal').setAttribute('aria-hidden','true');
+ const communityModal=$('#communityGameModal');
+ communityModal.classList.remove('open');
+ communityModal.setAttribute('aria-hidden','true');
+ communityGameSessionId='';
+ resetCommunityGameResult();
  $('#communityGameFrame').src='about:blank';
  document.body.style.overflow='';
 }
