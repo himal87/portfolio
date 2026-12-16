@@ -76,7 +76,7 @@ The public upload flow stores a private library copy and publishes a second copy
 
 The homepage Community section displays public member posts, questions, comments and game reviews. Review `community-social-setup.sql` and `community-games-setup.sql` against the live database. The existing SQL defines public reads and authenticated member submissions; it does not provide a complete moderator queue, pre-publication approval or a dedicated report-management dashboard.
 
-Before enabling advertising, establish and operate a moderation process. Review reports, inspect uploaded HTML before allowing it to remain public, remove content that violates law or publisher policy, restrict repeat offenders and keep ads away from unreviewed user-generated content. The site includes a report-by-email link, but that link is not a substitute for a monitored process.
+Before enabling advertising, establish and operate a moderation process. Review reports, inspect uploaded HTML before allowing it to remain public, remove content that violates law or publisher policy, restrict repeat offenders and keep ads away from unreviewed user-generated content. The site includes a private contact form for content reports and privacy requests. Configure and test it using `CONTACT_SETUP.md`; the destination mailbox is stored only in Supabase Edge Function secrets, not in public website files.
 
 Read `privacy.html` and `terms.html` before deployment. Update them whenever collection, storage, authentication, upload visibility, third-party providers or advertising integrations change.
 
@@ -91,6 +91,10 @@ Read `privacy.html` and `terms.html` before deployment. Update them whenever col
 - [ ] Test the advertising enquiry form, notification email, Resend delivery and rate limiting.
 - [ ] Review every user-generated page before placing advertisements on it.
 
+
+## Private contact form
+
+Follow `CONTACT_SETUP.md` to apply the private contact-message migration, deploy the `contact-message` Edge Function and configure its private Resend notification secrets. The public form does not display or embed the destination mailbox. Do not place a private recipient address or a service-role key in browser code.
 
 ## Moderation workflow
 
