@@ -2335,7 +2335,7 @@ function renderBreakout(){
   if(ball.x<ball.r||ball.x>640-ball.r)ball.dx*=-1;if(ball.y<ball.r)ball.dy=Math.abs(ball.dy);
   if(ball.dy>0&&ball.y+ball.r>=paddle.y&&ball.y<paddle.y+paddle.h&&ball.x>=paddle.x&&ball.x<=paddle.x+paddle.w){ball.dy=-Math.abs(ball.dy);ball.dx=((ball.x-(paddle.x+paddle.w/2))/(paddle.w/2))*ballSpeed*1.25}
   for(const b of bricks){if(!b.on)continue;if(ball.x+ball.r>b.x&&ball.x-ball.r<b.x+b.w&&ball.y+ball.r>b.y&&ball.y-ball.r<b.y+b.h){b.on=false;ball.dy*=-1;score+=10;setStats(score);saveBest('breakout',score);break}}
-  if(ball.y>430){lives--;setStats(score);if(lives<=0){draw();finish('The ball got away.','lose');return}ball={x:320,y:350,dx:ballSpeed,dy:-ballSpeed};say('Ball lost. '+lives+' lives left.')}
+  if(ball.y>430){lives--;setStats(score);if(lives<=0){draw();finish('The ball got away.','lose');return}ball={x:320,y:350,dx:ballSpeed,dy:-ballSpeed,r:8};say('Ball lost. '+lives+' lives left.')}
   if(bricks.every(b=>!b.on)){draw();finish('Amazing run. You cleared every brick.','win');return}
   draw();
  },16);
