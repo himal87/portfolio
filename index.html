@@ -3215,13 +3215,14 @@ function openCommunityGame(path,title,gameId){
  const communityModal=$('#communityGameModal');
  const frame=$('#communityGameFrame');
  resetCommunityGameResult();
- communityGameSessionId=(window.crypto&&typeof crypto.randomUUID==='function')
+ const sessionId=(window.crypto&&typeof crypto.randomUUID==='function')
   ?crypto.randomUUID()
   :'arcade-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+ communityGameSessionId=sessionId;
  frame.dataset.arcadeBridgeReady='false';
  frame.onload=()=>{
   if(!communityModal.classList.contains('open')||!frame.contentWindow)return;
-  frame.contentWindow.postMessage({type:'arcade-host-init',sessionId:communityGameSessionId},'*');
+  frame.contentWindow.postMessage({type:'arcade-host-init',sessionId:sessionId},'*');
  };
  $('#communityGameTitle').textContent=title||'Community game';
  communityModal.classList.add('open');
