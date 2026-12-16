@@ -25,7 +25,7 @@ const communityGuidesRemainDynamic =
   guideHtml.includes(".from('community_games')") &&
   guideHtml.includes(".eq('moderation_status','approved')");
 
-const rendererMarker = 'const catalogue=window.ONLINE_GAMES_CATALOGUE||{};';
+const rendererMarker = 'catalogue=window.ONLINE_GAMES_CATALOGUE||{};';
 const rendererOffset = guideHtml.indexOf(rendererMarker);
 const scriptOpen = rendererOffset >= 0 ? guideHtml.lastIndexOf('<script>', rendererOffset) : -1;
 const rendererEnd = rendererOffset >= 0 ? guideHtml.indexOf('</script>', rendererOffset) : -1;
