@@ -1073,6 +1073,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
    <article class="game-card" data-id="memory" data-category="Puzzle" data-name="Memory Match"><div class="game-art art-memory"><span class="art-badge">12 / PUZZLE</span><svg viewBox="0 0 220 130"><g stroke="#775b6a" stroke-width="2"><rect x="34" y="22" width="47" height="78" fill="#e9e1dc"/><rect x="89" y="15" width="47" height="78" fill="#e9e1dc"/><rect x="144" y="22" width="47" height="78" fill="#b7c3ae"/></g><path d="M57 46L68 57L57 68L46 57Z" fill="#c84e36"/><circle cx="112.5" cy="53" r="12" fill="#6b8796"/><path d="M158 58L168 43L178 58L168 73Z" fill="#526c58"/></svg><span class="art-play">OPEN ↗</span></div><div class="game-info"><div class="game-title-row"><span class="game-title">Memory Match</span><span class="game-type">MEMORY</span></div><p class="game-desc">Find the pairs using as few turns as you can.</p><div class="game-meta"><span class="difficulty">RELAXED</span><span class="launch">PLAY ↗</span></div></div></article>
    <article class="game-card" data-id="reaction" data-category="Reflex" data-name="Reaction Rush"><div class="game-art art-reaction"><span class="art-badge">13 / REFLEX</span><svg viewBox="0 0 220 130"><circle cx="110" cy="65" r="42" fill="none" stroke="#bc7256" stroke-width="5"/><circle cx="110" cy="65" r="25" fill="none" stroke="#bc7256" stroke-width="5"/><circle cx="110" cy="65" r="8" fill="#c84e36"/><path d="M110 65L151 27" stroke="#35443a" stroke-width="5" stroke-linecap="round"/><path d="M143 27L154 24L151 36" fill="none" stroke="#35443a" stroke-width="3"/></svg><span class="art-play">OPEN ↗</span></div><div class="game-info"><div class="game-title-row"><span class="game-title">Reaction Rush</span><span class="game-type">SPEED</span></div><p class="game-desc">Wait for the signal. Then react.</p><div class="game-meta"><span class="difficulty">QUICK FIRE</span><span class="launch">PLAY ↗</span></div></div></article>
    <article class="game-card" data-id="simon" data-category="Reflex" data-name="Simon Says"><div class="game-art art-simon"><span class="art-badge">14 / REFLEX</span><svg viewBox="0 0 220 130"><path d="M58 22H83V47H58ZM137 22H162V47H137ZM58 83H83V108H58ZM137 83H162V108H137Z" fill="#587b5d" stroke="#f2efe6" stroke-width="3"/><path d="M137 22H162V47H137Z" fill="#b75a49"/><path d="M58 83H83V108H58Z" fill="#637f9b"/><path d="M137 83H162V108H137Z" fill="#d0ad4e"/></svg><span class="art-play">OPEN ↗</span></div><div class="game-info"><div class="game-title-row"><span class="game-title">Simon Says</span><span class="game-type">SEQUENCE</span></div><p class="game-desc">Remember the pattern. Repeat it in order.</p><div class="game-meta"><span class="difficulty">FOCUS</span><span class="launch">PLAY ↗</span></div></div></article>
+    <article class="game-card" data-id="targettap" data-category="Reflex" data-name="Target Tap"><div class="game-art art-targettap"><span class="art-badge">15 / REFLEX</span><svg viewBox="0 0 220 130" aria-hidden="true"><circle cx="110" cy="65" r="48" fill="#f2efe6" stroke="#344d3b" stroke-width="4"/><circle cx="110" cy="65" r="34" fill="#c84e36"/><circle cx="110" cy="65" r="20" fill="#f2efe6"/><circle cx="110" cy="65" r="8" fill="#c84e36"/><path d="M148 24L183 10L169 45L158 34Z" fill="#526c58" stroke="#263b2e" stroke-width="2"/><path d="M154 31L128 55" stroke="#263b2e" stroke-width="5" stroke-linecap="round"/></svg><span class="art-play">OPEN ↗</span></div><div class="game-info"><div class="game-title-row"><span class="game-title">Target Tap</span><span class="game-type">AIM / REFLEX</span></div><p class="game-desc">Hit the moving target as many times as you can before time runs out.</p><div class="game-meta"><span class="difficulty">QUICK PLAY</span><span class="launch">PLAY ↗</span></div></div></article>
   <div class="more-games-wrap"><button class="more-games-btn" id="moreGamesBtn" type="button" aria-expanded="false">MORE GAMES <span class="more-count" id="moreGamesCount"></span><span aria-hidden="true">↓</span></button></div>
   <div class="no-results" id="noResults">Nothing in the collection matches that search.</div>
  </section><section class="guide-promo" id="gameGuides" aria-labelledby="gameGuidesTitle">
@@ -1637,7 +1638,7 @@ function openGame(id,keepChessMode){
  $('#endOnlineRoom').hidden=!(roomPeer||roomConn||ludoMode==='friends');
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
  if(!onlineRoomGame&&!keepChessMode&&['tic','chess','ludo','stickman'].includes(id)){renderMultiplayerModePicker(id);return;}
- const renderers={stickman:renderStickmanBattle,cupshuffle:renderCupShuffle,snake:renderSnake,chess:renderChess,tic:renderTic,ludo:renderLudo,breakout:renderBreakout,mines:renderMines,word:renderWord,space:renderSpace,'2048':render2048,memory:renderMemory,reaction:renderReaction,simon:renderSimon};
+ const renderers={stickman:renderStickmanBattle,cupshuffle:renderCupShuffle,snake:renderSnake,chess:renderChess,tic:renderTic,ludo:renderLudo,breakout:renderBreakout,mines:renderMines,word:renderWord,space:renderSpace,'2048':render2048,memory:renderMemory,reaction:renderReaction,simon:renderSimon,targettap:renderTargetTap};
  if(id==='cupshuffle'){
   markPlay();renderCupShuffle();
   // Cup Shuffle returns early from openGame, so create its review panel here.
@@ -2473,6 +2474,49 @@ function renderWord(){
  $('#submitWord').addEventListener('click',submit);$('#wordInput').addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
  next();setStats(0,'POINTS');timer=setInterval(()=>{remaining--;$('#wordTime').textContent=remaining+' SECONDS LEFT';if(remaining<=0)end()},1000);
  cleanupGame=function(){clearInterval(timer)};
+}
+
+function renderTargetTap(){
+ const duration=gameDifficulty==='easy'?30:gameDifficulty==='hard'?18:24;
+ const targetSize=gameDifficulty==='easy'?72:gameDifficulty==='hard'?46:58;
+ let timeLeft=duration,score=0,phase='ready',timer=null;
+ content.innerHTML='<div style="width:100%;max-width:620px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;color:#eef2e8"><div style="width:100%;display:flex;justify-content:space-between;gap:12px;font:10px IBM Plex Mono,monospace;color:#aebba9"><span>TIME LEFT <strong id="targetTapClock" style="color:#f2cf78">'+duration+'s</strong></span><span>HITS <strong id="targetTapHits" style="color:#f2cf78">0</strong></span><span>'+gameDifficulty.toUpperCase()+'</span></div><div id="targetTapArena" style="position:relative;width:100%;height:min(55vh,390px);min-height:260px;overflow:hidden;border:1px solid #526c58;border-radius:14px;background:radial-gradient(ellipse at 50% 45%,#294b38 0%,#172b23 58%,#101b19 100%);box-shadow:inset 0 0 45px rgba(0,0,0,.45);touch-action:manipulation"><div id="targetTapOverlay" style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#e8eadc;font:700 15px IBM Plex Mono,monospace;letter-spacing:.08em;pointer-events:none">PRESS START TO BEGIN</div><button id="targetTapTarget" type="button" aria-label="Tap the moving target" hidden style="position:absolute;width:'+targetSize+'px;height:'+targetSize+'px;border:5px solid #f6e7c5;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff5d9 0 12%,#d95841 14% 35%,#f2d7a0 38% 52%,#a73e31 56% 100%);box-shadow:0 0 0 5px rgba(232,198,109,.18),0 8px 20px rgba(0,0,0,.45);padding:0;cursor:pointer;touch-action:manipulation"></button></div><button id="targetTapStart" type="button" style="border:0;background:#c84e36;color:white;padding:12px 22px;font:700 11px IBM Plex Mono,monospace;letter-spacing:.08em;cursor:pointer">START ROUND</button><p style="margin:0;color:#9eac9e;font:10px IBM Plex Mono,monospace;text-align:center">Tap or click the target. Each hit moves it to a new position.</p></div>';
+ const arena=$('#targetTapArena'),target=$('#targetTapTarget'),overlay=$('#targetTapOverlay'),startButton=$('#targetTapStart'),clock=$('#targetTapClock'),hits=$('#targetTapHits');
+ function placeTarget(){
+  const maxX=Math.max(0,arena.clientWidth-targetSize),maxY=Math.max(0,arena.clientHeight-targetSize);
+  target.style.left=(Math.random()*maxX)+'px';
+  target.style.top=(Math.random()*maxY)+'px';
+ }
+ function finish(){
+  if(phase!=='running')return;
+  phase='finished';clearInterval(timer);timer=null;target.hidden=true;
+  overlay.hidden=false;overlay.textContent='TIME UP — '+score+' HITS';
+  startButton.disabled=false;startButton.textContent='PLAY AGAIN';
+  setStats(score,'HITS');saveBest('targettap',score);
+  setStatus(score>=8?'YOU WIN':'TIME UP');
+  say('Time is up. You scored '+score+' hits.');
+  scheduleAutoRestart('Target Tap round finished.');
+ }
+ function start(){
+  resetGameResult();clearInterval(timer);score=0;timeLeft=duration;phase='running';
+  hits.textContent='0';clock.textContent=timeLeft+'s';overlay.hidden=true;target.hidden=false;
+  startButton.disabled=true;startButton.textContent='ROUND IN PROGRESS';
+  setStats(0,'HITS');setStatus('PLAYING');say('Hit the moving target before the timer reaches zero.');
+  placeTarget();
+  timer=setInterval(()=>{
+   timeLeft--;clock.textContent=timeLeft+'s';
+   if(timeLeft<=0)finish();
+  },1000);
+ }
+ target.addEventListener('click',()=>{
+  if(phase!=='running')return;
+  score++;hits.textContent=String(score);setStats(score,'HITS');saveBest('targettap',score);
+  say('Target hit. Total: '+score+'.');
+  placeTarget();
+ });
+ startButton.addEventListener('click',start);
+ setStats(0,'HITS');setStatus('READY');
+ cleanupGame=function(){clearInterval(timer);timer=null;phase='finished'};
 }
 
 function chessMoveVisual(boardEl,result){
