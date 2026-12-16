@@ -89,6 +89,10 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 <div class="field"><label for="gameTitle">Game title</label><input id="gameTitle" maxlength="60" required placeholder="My arcade game"></div>
 <div class="field"><label for="gameFile">Game file</label><label class="dropzone" for="gameFile"><input id="gameFile" type="file" accept=".html,.htm,text/html" required><span class="drop-icon">↑</span><strong id="fileLabel">Choose an HTML file</strong><small>Click to browse · Maximum 5 MB</small></label></div>
 <div class="field wide"><label for="gameDescription">Description (optional)</label><textarea id="gameDescription" maxlength="240" placeholder="What is this game about?"></textarea></div>
+<div class="field wide"><label for="gameObjective">Game guide — Objective</label><textarea id="gameObjective" maxlength="500" minlength="10" rows="3" required placeholder="What is the player trying to achieve?"></textarea><p class="upload-help">Required. 10–500 characters.</p></div>
+<div class="field wide"><label for="gameControls">Game guide — Controls</label><textarea id="gameControls" maxlength="400" minlength="3" rows="3" required placeholder="Example: Move with the arrow keys. Press Space to jump. Click or tap to select."></textarea><p class="upload-help">Required. Explain keyboard, mouse and touch controls where supported.</p></div>
+<div class="field wide"><label for="gameInstructions">Game guide — How to play</label><textarea id="gameInstructions" maxlength="2000" minlength="20" rows="5" required placeholder="Explain how a round starts, what the player should do, and how to win or finish."></textarea><p class="upload-help">Required. 20–2,000 characters.</p></div>
+<div class="field wide"><label for="gameTips">Game guide — Tips (optional)</label><textarea id="gameTips" maxlength="1000" rows="4" placeholder="Share useful strategies, mistakes to avoid or ways to improve."></textarea><p class="upload-help">Optional. Up to 1,000 characters.</p></div>
 <div class="field wide publish-consent"><label><input id="publishConsent" type="checkbox" required><span>I submit this game for moderator review before it appears publicly in All Games. I confirm that I own or have permission to publish the file and its contents.</span></label><p class="upload-help">Public uploads are subject to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Do not upload private information, copyrighted material without permission, malware or deceptive code. <a href="/?contact=1">Report an unsafe or infringing upload using the contact form</a>.</p></div>
 <div class="wide"><button class="primary" id="uploadButton" type="submit">SUBMIT FOR REVIEW</button></div>
 </div>
@@ -206,7 +210,7 @@ async function deleteGame(game,button){
 function showLibrary(user){
  currentUser=user;$('#authLayout').style.display='none';$('#libraryPanel').style.display='block';
  $('#userIdentity').textContent=user.email||'Signed-in account';
- $('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#publishConsent').checked=false;$('#fileLabel').textContent='Choose an HTML file';
+ $('#gameTitle').value='';$('#gameDescription').value='';$('#gameObjective').value='';$('#gameControls').value='';$('#gameInstructions').value='';$('#gameTips').value='';$('#gameFile').value='';$('#publishConsent').checked=false;$('#fileLabel').textContent='Choose an HTML file';
  message(uploadStatus,'');loadGames();
 }
 function renderSession(session){
@@ -276,10 +280,15 @@ $('#gameFile').addEventListener('change',()=>{
 $('#uploadForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!client||!currentUser)return;
  const file=$('#gameFile').files[0],title=$('#gameTitle').value.trim(),description=$('#gameDescription').value.trim();
+ const guideObjective=$('#gameObjective').value.trim(),guideControls=$('#gameControls').value.trim(),guideInstructions=$('#gameInstructions').value.trim(),guideTips=$('#gameTips').value.trim();
  if(!file){message(uploadStatus,'Choose an HTML file first.','error');return}
  if(!/\.html?$/i.test(file.name)){message(uploadStatus,'Only .html or .htm files are accepted.','error');return}
  if(file.size>5*1024*1024){message(uploadStatus,'The file is larger than 5 MB.','error');return}
  if(!title){message(uploadStatus,'Enter a title for your game.','error');return}
+ if(guideObjective.length<10||guideObjective.length>500){message(uploadStatus,'Write a game objective between 10 and 500 characters.','error');return}
+ if(guideControls.length<3||guideControls.length>400){message(uploadStatus,'Describe the game controls in 3 to 400 characters.','error');return}
+ if(guideInstructions.length<20||guideInstructions.length>2000){message(uploadStatus,'Write gameplay instructions between 20 and 2,000 characters.','error');return}
+ if(guideTips.length>1000){message(uploadStatus,'Keep gameplay tips within 1,000 characters.','error');return}
  if(!$('#publishConsent').checked){message(uploadStatus,'Confirm that this game may be published publicly in All Games.','error');return}
  setBusy($('#uploadButton'),true);
  const path=currentUser.id+'/'+crypto.randomUUID()+'.html';
@@ -291,7 +300,7 @@ $('#uploadForm').addEventListener('submit',async e=>{
   await client.storage.from('user-games').remove([path]);
   setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');message(uploadStatus,saved.error.message,'error');return;
  }
- const published=await client.from('community_games').insert({user_id:currentUser.id,title,description,storage_path:path,original_file_name:file.name,file_size:file.size});
+ const published=await client.from('community_games').insert({user_id:currentUser.id,title,description,storage_path:path,original_file_name:file.name,file_size:file.size,guide_objective:guideObjective,guide_controls:guideControls,guide_instructions:guideInstructions,guide_tips:guideTips});
  if(published.error){
   await client.from('user_games').delete().eq('storage_path',path);
   await client.storage.from('community-games').remove([path]);
