@@ -491,6 +491,8 @@ body{
   ballsAt.forEach(index=>{if(cups[index])cups[index].querySelector('.ball').classList.add('show')});
   updateControls();
   message('Session stopped.','Press START SESSION to begin continuous play again.');
+  // The host site reveals its rating form only after this explicit stop action.
+  try{if(window.parent!==window)window.parent.postMessage({type:'cupshuffle-session-stopped'},location.origin)}catch(error){}
  }
  cups.forEach(c=>{
   c.addEventListener('click',()=>choose(cups.indexOf(c)));
