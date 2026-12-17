@@ -216,9 +216,9 @@
     "anchor": "target-tap",
     "category": "REFLEX",
     "tag": "MOUSE · TAP · KEYBOARD",
-    "objective": "Reach 30 hits in 50 seconds on Easy, 35 hits in 45 seconds on Medium, or 40 hits in 40 seconds on Hard. Avoid red danger targets: the first hit costs one chance and the second ends the game.",
+    "objective": "Reach 30 hits in 50 seconds on Easy, 40 hits in 45 seconds on Medium, or 50 hits in 40 seconds on Hard. Avoid red danger targets: the first hit costs one chance and the second ends the game.",
     "howToPlay": [
-      "Choose a level and press START GAME. Easy requires 30 hits in 50 seconds; Medium requires 35 hits in 45 seconds; Hard requires 40 hits in 40 seconds.",
+      "Choose a level and press START GAME. Easy requires 30 hits in 50 seconds; Medium requires 40 hits in 45 seconds; Hard requires 50 hits in 40 seconds.",
       "Tap or click the falling coloured targets to increase your hit count.",
       "Avoid red danger targets. The first dangerous hit uses one chance; a second dangerous hit ends the round.",
       "Reach the selected level goal before the countdown reaches zero."
