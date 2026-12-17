@@ -174,6 +174,8 @@ const moderatorAuthorBadgesAreServerVerified =
   indexHtml.includes('font:800 11px/1.1') &&
   indexHtml.includes('color:#202720;font-size:12px;font-weight:700') &&
   indexHtml.includes('color:#f4f1e8;font-size:12px;font-weight:700') &&
+  indexHtml.includes('.community-comment-form input{color:#202720;font-weight:700}') &&
+  indexHtml.includes(':root[data-theme="dark"] .community-comment-form input{color:#f4f1e8;font-weight:700}') &&
   moderatorSubmissionPolicyMigration.includes('private.moderation_admins') &&
   moderatorSubmissionPolicyMigration.includes("moderation_status = 'approved'") &&
   moderatorSubmissionPolicyMigration.includes("moderation_status = 'pending'") &&
