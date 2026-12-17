@@ -164,11 +164,11 @@ const guideIndexLimitIsShared =
 const homepageGuideLinksAreSpacedAndExpandable =
   indexHtml.includes('.guide-promo-links{display:grid;') && indexHtml.includes('gap:10px') &&
   indexHtml.includes('.guide-promo-links a{display:flex;') && indexHtml.includes('id="guidePromoMore"') &&
-  indexHtml.includes('GUIDE_PROMO_VISIBLE_LIMIT=16') && indexHtml.includes('refreshGuidePromoLinkVisibility();') &&
+  indexHtml.includes('const GUIDE_PROMO_VISIBLE_LIMIT=window.ONLINE_GAMES_GUIDE_LIST_LIMIT||16;') && indexHtml.includes('refreshGuidePromoLinkVisibility();') &&
   indexHtml.includes('button.hidden=!hasMore;');
 
 const builtInAndCommunityGuideIndexesAreExpandable =
-  guideHtml.includes('GUIDE_JUMP_VISIBLE_LIMIT=16') && guideHtml.includes('window.refreshGuideJumpList=refreshGuideJumpList;') &&
+  guideHtml.includes('const GUIDE_JUMP_VISIBLE_LIMIT=window.ONLINE_GAMES_GUIDE_LIST_LIMIT||16;') && guideHtml.includes('window.refreshGuideJumpList=refreshGuideJumpList;') &&
   guideHtml.includes("refreshGuideJumpList(jumpList,'builtInGuideJumpMore','BUILT-IN GAMES');") &&
   guideHtml.includes("window.refreshGuideJumpList(jumpList,'communityGuideJumpMore','COMMUNITY GAMES');") &&
   guideHtml.includes('.jump-more[hidden]{display:none!important}') &&
