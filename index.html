@@ -2400,7 +2400,7 @@ function openFriendRoomSection(game){
   $('#joinRoomStatus').textContent='Live Stickman Battle synchronization is not available yet.';
   $('#friendGameStatus').textContent='Stickman Battle is selected. You have been redirected to the Play with a Friend section. CPU play is available now; synchronized online matches for this game have not been implemented, so room creation and joining are disabled.';
  }
- $('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
+ $$('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';
  try{history.replaceState(history.state,'',location.pathname+location.search+'#friendPlay')}catch(e){}
  section.scrollIntoView({behavior:'smooth',block:'start'});
@@ -4413,7 +4413,7 @@ function syncSectionNavigationFromUrl(){
  if(friend)friend.classList.toggle('section-nav-hidden',target!=='friendPlay');
  if(popular)popular.classList.toggle('section-nav-hidden',target!=='popular');
  const activeKey=target==='friendPlay'?'friend':target==='popular'?'popular':target==='gameLibrary'?'games':target==='about'?'about':target==='home'?'home':'';
- $('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',!!activeKey&&link.dataset.nav===activeKey));
+ $$('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',!!activeKey&&link.dataset.nav===activeKey));
 }
 function disposeGameFrames(){
  if(!content)return;
