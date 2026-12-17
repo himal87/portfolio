@@ -30,8 +30,8 @@ const targetTapGuideHasRuntimeFallback =
   guideHtml.includes("anchor:'target-tap'") &&
   guideHtml.includes("Hit the moving target as many times as possible");
 const catalogueAssetsUseSameFreshVersion =
-  indexHtml.includes('src="game-catalogue.js?v=20261217-targettap1"') &&
-  guideHtml.includes('src="game-catalogue.js?v=20261217-targettap1"');
+  indexHtml.includes('src="game-catalogue.js?v=20261217-targettap2"') &&
+  guideHtml.includes('src="game-catalogue.js?v=20261217-targettap2"');
 const homepageGameCountsMatchCards =
   indexHtml.includes('id="heroGameCount">' + cardIds.length + '</strong>') &&
   indexHtml.includes('id="headerGameCount">' + cardIds.length + '</strong>') &&
