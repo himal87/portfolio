@@ -24,6 +24,7 @@ const moderatorPolicyInitplanMigration = read('supabase/migrations/2026121704331
 const communityActivityPageHtml = read('community.html');
 const communityLikesMigration = read('supabase/migrations/20261217044229_add_public_community_likes.sql');
 const communityLikesPrivateMigration = read('supabase/migrations/20261217044254_move_community_likes_aggregate_to_private.sql');
+const communityLikesSecurityMigration = read('supabase/migrations/20261217044644_secure_and_index_community_likes.sql');
 
 const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="([^"]+)"/g)]
   .map((match) => match[1]);
@@ -217,6 +218,11 @@ const communityActivityPageIsComplete =
   communityLikesPrivateMigration.includes('security invoker') &&
   communityLikesPrivateMigration.includes('private.get_public_content_like_counts') &&
   communityLikesPrivateMigration.includes('revoke all on function public.get_public_content_like_counts');
+  communityLikesSecurityMigration.includes('revoke select on public.community_post_likes') &&
+  communityLikesSecurityMigration.includes('revoke select on public.game_review_likes') &&
+  communityLikesSecurityMigration.includes('community_post_likes_user_id_idx') &&
+  communityLikesSecurityMigration.includes('game_review_likes_user_id_idx') &&
+  guideRefreshWorkflow.includes('supabase/migrations/20261217044644_secure_and_index_community_likes.sql');
  
 const homepageBuiltInGuideLinksAreDynamic =
   indexHtml.includes('function renderBuiltInGuideShortcuts()') &&
