@@ -26,7 +26,7 @@
 };
  const guideData = {
   "2048": {
-    "order": 11,
+    "order": 12,
     "anchor": "game-2048",
     "category": "NUMBER PUZZLE",
     "tag": "ARROWS · WASD",
@@ -145,7 +145,7 @@
     "tips": "Look for common letter pairs, prefixes and endings. Separate vowels from consonants, then test likely word shapes that match the clue. Do not spend the whole timer on one difficult answer; make a reasoned attempt and keep moving. Check that every supplied letter is used once before submitting."
   },
   "space": {
-    "order": 10,
+    "order": 11,
     "anchor": "space-defender",
     "category": "ARCADE SHOOTER",
     "tag": "ARROWS / A D · SPACE",
@@ -158,7 +158,7 @@
     "tips": "Fire while repositioning rather than staying in one lane. Track the movement pattern of the nearest threats and move early to avoid being trapped at an edge. Aim at groups when their paths align. A clear escape route is more useful than holding a position that gives you a few extra shots."
   },
   "memory": {
-    "order": 12,
+    "order": 13,
     "anchor": "memory-match",
     "category": "MEMORY",
     "tag": "MOUSE · TAP",
@@ -171,7 +171,7 @@
     "tips": "Remember both the symbol and the position of every card you reveal. When a new card appears, compare it with all previously seen unmatched cards before choosing the second card. Work through the board in a consistent order so you can recall where earlier symbols appeared."
   },
   "reaction": {
-    "order": 13,
+    "order": 14,
     "anchor": "reaction-rush",
     "category": "REFLEX TEST",
     "tag": "START · WAIT · CLICK",
@@ -184,7 +184,7 @@
     "tips": "Keep your pointer or finger ready without pressing early. Look at the signal area rather than moving your attention around the screen. Use the same input method across all five rounds to keep the comparison consistent. Browser performance, display refresh rate, device input and system load can affect measured results."
   },
   "simon": {
-    "order": 14,
+    "order": 15,
     "anchor": "simon-says",
     "category": "SEQUENCE",
     "tag": "MOUSE · TAP",
@@ -197,7 +197,7 @@
     "tips": "Group the sequence into smaller chunks instead of memorising a long chain as unrelated flashes. Say the colours quietly or associate each pad with a position such as top-left or bottom-right. Wait for the cue sequence to finish before entering your response, and avoid rapid taps that can skip a pad."
   },
   "stickman": {
-    "order": 15,
+    "order": 16,
     "anchor": "stickman-battle",
     "category": "ACTION FIGHTER",
     "tag": "A / D · MOUSE · KEYBOARD",
@@ -228,7 +228,7 @@
     "tips": "Prioritise safe targets while keeping the red danger symbols in view. In Unlimited, the rising object density and speed become the main challenge; save your two lives by avoiding every danger target. The elapsed clock and hit counter keep running for the entire session."
   },
   "rift": {
-    "order": 16,
+    "order": 10,
     "anchor": "rift-runner",
     "category": "ADVENTURE PLATFORMER",
     "tag": "LEFT / RIGHT CLICK · HOLD TO MOVE",

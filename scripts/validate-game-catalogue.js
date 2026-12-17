@@ -44,8 +44,8 @@ const targetTapHasPlayableRenderer =
   indexHtml.includes('role="button" tabindex="0"');
 const riftRunnerHasCard =
   indexHtml.includes('data-id="rift"') &&
-  indexHtml.includes('16 / ADVENTURE') &&
-  cardIds.includes('rift');
+  indexHtml.includes('10 / ADVENTURE') &&
+  cardIds.indexOf('rift') === 9;
 const riftRunnerHasRenderer =
   indexHtml.includes('function renderRiftRunner()') &&
   indexHtml.includes('rift:renderRiftRunner') &&
@@ -63,9 +63,19 @@ const riftRunnerPageIsComplete =
   riftRunnerHtml.includes("data-control");
 const riftRunnerGuideIsComplete =
   Boolean(catalogue.rift && catalogue.rift.guide) &&
-  catalogue.rift.guide.order === 16 &&
+  catalogue.rift.guide.order === 10 &&
   catalogue.rift.guide.anchor === 'rift-runner' &&
   catalogue.rift.guide.howToPlay.length >= 4;
+const riftRunnerSlotTenOrderIsComplete =
+  cardIds.indexOf('rift') === 9 &&
+  cardIds.indexOf('targettap') === 8 &&
+  cardIds.indexOf('word') === 10 &&
+  catalogue.space.guide.order === 11 &&
+  catalogue['2048'].guide.order === 12 &&
+  catalogue.memory.guide.order === 13 &&
+  catalogue.reaction.guide.order === 14 &&
+  catalogue.simon.guide.order === 15 &&
+  catalogue.stickman.guide.order === 16;
 const riftRunnerInputLifecycleIsComplete =
   riftRunnerHtml.includes("c==='Enter'&&!e.repeat&&state==='between'") &&
   riftRunnerHtml.includes('runFinished=false') &&
@@ -276,6 +286,7 @@ if (!riftRunnerHasCard) errors.push('Rift Runner is missing from the homepage bu
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner standalone page is missing a required stage, gameplay or input system.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
+if (!riftRunnerSlotTenOrderIsComplete) errors.push('Rift Runner must be the tenth game and its guide order must match the shifted guide sequence.');
 if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner is missing the Enter-to-advance action or fresh-run result reset.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
 if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
