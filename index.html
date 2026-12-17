@@ -1022,6 +1022,68 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 .game-review-item .community-author-identity>span:not(.community-moderator-badge){font:9px 'IBM Plex Mono',monospace;color:var(--muted)}
 .community-comment-authorline .community-author-identity>span:not(.community-moderator-badge){font:700 9px 'IBM Plex Mono',monospace}
 :root[data-theme="dark"] .community-moderator-badge{color:#e6c36b}
+/* Community refresh: compact homepage previews and reliable light/dark contrast. */
+.community-preview-shell{margin-top:18px;padding:18px;background:#e9e6dc;border:1px solid var(--line);color:#202720}
+.community-preview-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px}
+.community-preview-kicker{font:700 8px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#9c4934}
+.community-preview-heading h3{font:700 clamp(17px,2vw,21px) Archivo,Arial,sans-serif;margin:5px 0;color:#202720}
+.community-preview-heading p{font:11px/1.6 Archivo,Arial,sans-serif;color:#555e53;max-width:520px;margin:0}
+.community-see-all{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 13px;border:1px solid #344b38;background:#253a2c;color:#fff;font:700 9px 'IBM Plex Mono',monospace;text-decoration:none}
+.community-see-all:hover{background:#a94730;border-color:#a94730}
+.community-feed{gap:9px;margin-top:0}
+.community-preview-card{min-width:0;padding:13px 15px;background:#fffefa;border:1px solid #c9c4b7;border-radius:5px;color:#202720}
+.community-preview-meta,.community-preview-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.community-preview-meta{justify-content:space-between;margin-bottom:8px}
+.community-preview-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 Archivo,Arial,sans-serif;color:#29352c;margin:8px 0 10px}
+.community-preview-game{font:700 12px/1.5 Archivo,Arial,sans-serif;color:#253a2c;margin:6px 0}
+.community-preview-actions{border-top:1px solid #e0ddd3;padding-top:9px}
+.community-comment-count{font:8px 'IBM Plex Mono',monospace;color:#687064}
+.community-read-link{margin-left:auto;color:#344b38;font:700 8px 'IBM Plex Mono',monospace;text-decoration:none}
+.community-read-link:hover{color:#a94730;text-decoration:underline}
+.community-like-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:30px;padding:6px 9px;border:1px solid #9fa998;border-radius:4px;background:#f0f2eb;color:#26392c;font:700 9px 'IBM Plex Mono',monospace;cursor:pointer}
+.community-like-button:hover,.community-like-button.is-liked{background:#e9d8d0;border-color:#b85a43;color:#8e3828}
+.community-like-heart{font-size:13px;line-height:1}
+.community-like-count{font-variant-numeric:tabular-nums}
+.community-like-button:disabled{opacity:.6;cursor:wait}
+.community-comment-form{align-items:flex-end}
+.community-comment-form input{flex:1 1 0;width:auto;max-width:calc(100% - 108px);min-height:42px;padding:10px 12px;border-radius:4px;font:12px/1.45 Archivo,Arial,sans-serif;color:#202720;background:#fffefa}
+.community-comment-form button{flex:0 0 100px;min-height:42px;padding:8px 10px;border-radius:4px;align-self:stretch;font:700 9px 'IBM Plex Mono',monospace}
+.community-comment{border:1px solid #d2cec2;border-radius:5px;background:#f4f1e9;color:#202720;padding:11px 13px;font:500 13px/1.65 Archivo,Arial,sans-serif}
+.community-comment-authorline{margin-bottom:7px}
+.game-review-item{border-radius:5px}
+.game-review-item p{font:500 12px/1.65 Archivo,Arial,sans-serif;color:#344238}
+.game-review-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.game-review-actions .community-report-button{margin-left:auto}
+.game-review-form select,.game-review-form textarea{font:12px/1.5 Archivo,Arial,sans-serif;min-height:42px;border-radius:4px}
+.game-review-form textarea{min-height:74px}
+.community-composer textarea,.community-composer select{font:12px/1.5 Archivo,Arial,sans-serif;border-radius:4px}
+:root[data-theme="dark"] .community-preview-shell{background:#1b261f;border-color:#526153;color:#f0f2e8}
+:root[data-theme="dark"] .community-preview-heading h3{color:#f0f2e8}
+:root[data-theme="dark"] .community-preview-heading p{color:#c2cbbb}
+:root[data-theme="dark"] .community-preview-kicker{color:#e7a28c}
+:root[data-theme="dark"] .community-see-all{background:#d7e1d4;border-color:#b3c2b1;color:#17251c}
+:root[data-theme="dark"] .community-preview-card{background:#202c24;border-color:#58695a;color:#f2f3e9}
+:root[data-theme="dark"] .community-preview-text{color:#edf1e7}
+:root[data-theme="dark"] .community-preview-game{color:#f1e6bf}
+:root[data-theme="dark"] .community-preview-actions{border-color:#4a594d}
+:root[data-theme="dark"] .community-comment-count,:root[data-theme="dark"] .community-read-link{color:#d1dbcd}
+:root[data-theme="dark"] .community-like-button{background:#17231b;border-color:#657a66;color:#edf2e8}
+:root[data-theme="dark"] .community-like-button:hover,:root[data-theme="dark"] .community-like-button.is-liked{background:#58372f;border-color:#ce8069;color:#fff0e9}
+:root[data-theme="dark"] .community-comment{background:#202d24!important;border-color:#586b5b!important;color:#f1f4e9!important;font:500 13px/1.65 Archivo,Arial,sans-serif!important}
+:root[data-theme="dark"] .community-comment-form input,:root[data-theme="dark"] .community-composer textarea,:root[data-theme="dark"] .community-composer select{background:#111a14!important;border:1px solid #627564!important;color:#f2f4e9!important;font:500 12px/1.5 Archivo,Arial,sans-serif!important;caret-color:#f2f4e9}
+:root[data-theme="dark"] .community-comment-form input::placeholder,:root[data-theme="dark"] .community-composer textarea::placeholder{color:#b7c4b5!important;opacity:1}
+:root[data-theme="dark"] .community-comment-form button{background:#d8e2d4!important;color:#17251b!important;border:1px solid #a9b9a6!important}
+:root[data-theme="dark"] .game-reviews{background:#19241d!important;color:#f2f4e9!important;border-color:#536454!important}
+:root[data-theme="dark"] .game-reviews h3,:root[data-theme="dark"] .game-review-summary{color:#e5ecdf!important}
+:root[data-theme="dark"] .game-review-item,:root[data-theme="dark"] .game-reviews.stickman-wide .game-review-item{background:#202e25!important;border:1px solid #5b705e!important;color:#f1f4e9!important}
+:root[data-theme="dark"] .game-review-item p,:root[data-theme="dark"] .game-reviews.stickman-wide .game-review-item p{color:#edf2e7!important;font:500 12px/1.65 Archivo,Arial,sans-serif!important}
+:root[data-theme="dark"] .game-review-item small,:root[data-theme="dark"] .game-review-date{color:#c5d0c1!important}
+:root[data-theme="dark"] .game-review-form select,:root[data-theme="dark"] .game-review-form textarea,:root[data-theme="dark"] .game-reviews.stickman-wide .game-review-form select,:root[data-theme="dark"] .game-reviews.stickman-wide .game-review-form textarea{background:#111a14!important;color:#f2f4e9!important;border:1px solid #627564!important;font:500 12px/1.5 Archivo,Arial,sans-serif!important;caret-color:#f2f4e9}
+:root[data-theme="dark"] .game-review-form select option{background:#111a14!important;color:#f2f4e9!important}
+:root[data-theme="dark"] .game-review-form textarea::placeholder{color:#b7c4b5!important;opacity:1}
+:root[data-theme="dark"] .game-review-form button,:root[data-theme="dark"] .game-review-signin{background:#d8e2d4!important;color:#17251b!important;border-color:#a9b9a6!important}
+:root[data-theme="dark"] .community-preview-card .community-author,:root[data-theme="dark"] .community-preview-card .community-date{color:#bdc9bb!important}
+@media(max-width:650px){.community-preview-heading{align-items:flex-start;flex-direction:column}.community-see-all{width:100%}.community-comment-form input{max-width:100%;width:100%;flex-basis:100%}.community-comment-form button{flex-basis:auto;width:100%}.community-feed{gap:8px}}
 </style>
 </head>
 <body>
@@ -1754,68 +1816,6 @@ function renderDifficultyPicker(id){
   return '<button class="difficulty-option" data-level="'+item.level+'" aria-label="'+item.label+' difficulty"><span class="difficulty-copy"><strong>'+item.label+'</strong>'+(item.detail?'<small>'+item.detail+'</small>':'')+'</span><span class="difficulty-bars">'+bars+'</span></button>';
  }).join('');
  content.innerHTML='<style>.targettap-difficulty-options{grid-template-columns:repeat(4,minmax(0,1fr))}.targettap-difficulty-options .difficulty-option{min-height:150px}.targettap-difficulty-options .difficulty-option small{display:block;max-width:125px;text-align:center}.targettap-difficulty-options .difficulty-option .difficulty-bars i:nth-child(4){height:12px}@media(max-width:760px){.targettap-difficulty-options{grid-template-columns:repeat(2,minmax(0,1fr))}.targettap-difficulty-options .difficulty-option{min-height:118px;flex-direction:column;align-items:center}.targettap-difficulty-options .difficulty-copy{text-align:center}}
-/* Community refresh: compact homepage previews and reliable light/dark contrast. */
-.community-preview-shell{margin-top:18px;padding:18px;background:#e9e6dc;border:1px solid var(--line);color:#202720}
-.community-preview-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px}
-.community-preview-kicker{font:700 8px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:#9c4934}
-.community-preview-heading h3{font:700 clamp(17px,2vw,21px) Archivo,Arial,sans-serif;margin:5px 0;color:#202720}
-.community-preview-heading p{font:11px/1.6 Archivo,Arial,sans-serif;color:#555e53;max-width:520px;margin:0}
-.community-see-all{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 13px;border:1px solid #344b38;background:#253a2c;color:#fff;font:700 9px 'IBM Plex Mono',monospace;text-decoration:none}
-.community-see-all:hover{background:#a94730;border-color:#a94730}
-.community-feed{gap:9px;margin-top:0}
-.community-preview-card{min-width:0;padding:13px 15px;background:#fffefa;border:1px solid #c9c4b7;border-radius:5px;color:#202720}
-.community-preview-meta,.community-preview-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.community-preview-meta{justify-content:space-between;margin-bottom:8px}
-.community-preview-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 Archivo,Arial,sans-serif;color:#29352c;margin:8px 0 10px}
-.community-preview-game{font:700 12px/1.5 Archivo,Arial,sans-serif;color:#253a2c;margin:6px 0}
-.community-preview-actions{border-top:1px solid #e0ddd3;padding-top:9px}
-.community-comment-count{font:8px 'IBM Plex Mono',monospace;color:#687064}
-.community-read-link{margin-left:auto;color:#344b38;font:700 8px 'IBM Plex Mono',monospace;text-decoration:none}
-.community-read-link:hover{color:#a94730;text-decoration:underline}
-.community-like-button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:30px;padding:6px 9px;border:1px solid #9fa998;border-radius:4px;background:#f0f2eb;color:#26392c;font:700 9px 'IBM Plex Mono',monospace;cursor:pointer}
-.community-like-button:hover,.community-like-button.is-liked{background:#e9d8d0;border-color:#b85a43;color:#8e3828}
-.community-like-heart{font-size:13px;line-height:1}
-.community-like-count{font-variant-numeric:tabular-nums}
-.community-like-button:disabled{opacity:.6;cursor:wait}
-.community-comment-form{align-items:flex-end}
-.community-comment-form input{flex:1 1 0;width:auto;max-width:calc(100% - 108px);min-height:42px;padding:10px 12px;border-radius:4px;font:12px/1.45 Archivo,Arial,sans-serif;color:#202720;background:#fffefa}
-.community-comment-form button{flex:0 0 100px;min-height:42px;padding:8px 10px;border-radius:4px;align-self:stretch;font:700 9px 'IBM Plex Mono',monospace}
-.community-comment{border:1px solid #d2cec2;border-radius:5px;background:#f4f1e9;color:#202720;padding:11px 13px;font:500 13px/1.65 Archivo,Arial,sans-serif}
-.community-comment-authorline{margin-bottom:7px}
-.game-review-item{border-radius:5px}
-.game-review-item p{font:500 12px/1.65 Archivo,Arial,sans-serif;color:#344238}
-.game-review-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
-.game-review-actions .community-report-button{margin-left:auto}
-.game-review-form select,.game-review-form textarea{font:12px/1.5 Archivo,Arial,sans-serif;min-height:42px;border-radius:4px}
-.game-review-form textarea{min-height:74px}
-.community-composer textarea,.community-composer select{font:12px/1.5 Archivo,Arial,sans-serif;border-radius:4px}
-:root[data-theme="dark"] .community-preview-shell{background:#1b261f;border-color:#526153;color:#f0f2e8}
-:root[data-theme="dark"] .community-preview-heading h3{color:#f0f2e8}
-:root[data-theme="dark"] .community-preview-heading p{color:#c2cbbb}
-:root[data-theme="dark"] .community-preview-kicker{color:#e7a28c}
-:root[data-theme="dark"] .community-see-all{background:#d7e1d4;border-color:#b3c2b1;color:#17251c}
-:root[data-theme="dark"] .community-preview-card{background:#202c24;border-color:#58695a;color:#f2f3e9}
-:root[data-theme="dark"] .community-preview-text{color:#edf1e7}
-:root[data-theme="dark"] .community-preview-game{color:#f1e6bf}
-:root[data-theme="dark"] .community-preview-actions{border-color:#4a594d}
-:root[data-theme="dark"] .community-comment-count,:root[data-theme="dark"] .community-read-link{color:#d1dbcd}
-:root[data-theme="dark"] .community-like-button{background:#17231b;border-color:#657a66;color:#edf2e8}
-:root[data-theme="dark"] .community-like-button:hover,:root[data-theme="dark"] .community-like-button.is-liked{background:#58372f;border-color:#ce8069;color:#fff0e9}
-:root[data-theme="dark"] .community-comment{background:#202d24!important;border-color:#586b5b!important;color:#f1f4e9!important;font:500 13px/1.65 Archivo,Arial,sans-serif!important}
-:root[data-theme="dark"] .community-comment-form input,:root[data-theme="dark"] .community-composer textarea,:root[data-theme="dark"] .community-composer select{background:#111a14!important;border:1px solid #627564!important;color:#f2f4e9!important;font:500 12px/1.5 Archivo,Arial,sans-serif!important;caret-color:#f2f4e9}
-:root[data-theme="dark"] .community-comment-form input::placeholder,:root[data-theme="dark"] .community-composer textarea::placeholder{color:#b7c4b5!important;opacity:1}
-:root[data-theme="dark"] .community-comment-form button{background:#d8e2d4!important;color:#17251b!important;border:1px solid #a9b9a6!important}
-:root[data-theme="dark"] .game-reviews{background:#19241d!important;color:#f2f4e9!important;border-color:#536454!important}
-:root[data-theme="dark"] .game-reviews h3,:root[data-theme="dark"] .game-review-summary{color:#e5ecdf!important}
-:root[data-theme="dark"] .game-review-item,:root[data-theme="dark"] .game-reviews.stickman-wide .game-review-item{background:#202e25!important;border:1px solid #5b705e!important;color:#f1f4e9!important}
-:root[data-theme="dark"] .game-review-item p,:root[data-theme="dark"] .game-reviews.stickman-wide .game-review-item p{color:#edf2e7!important;font:500 12px/1.65 Archivo,Arial,sans-serif!important}
-:root[data-theme="dark"] .game-review-item small,:root[data-theme="dark"] .game-review-date{color:#c5d0c1!important}
-:root[data-theme="dark"] .game-review-form select,:root[data-theme="dark"] .game-review-form textarea,:root[data-theme="dark"] .game-reviews.stickman-wide .game-review-form select,:root[data-theme="dark"] .game-reviews.stickman-wide .game-review-form textarea{background:#111a14!important;color:#f2f4e9!important;border:1px solid #627564!important;font:500 12px/1.5 Archivo,Arial,sans-serif!important;caret-color:#f2f4e9}
-:root[data-theme="dark"] .game-review-form select option{background:#111a14!important;color:#f2f4e9!important}
-:root[data-theme="dark"] .game-review-form textarea::placeholder{color:#b7c4b5!important;opacity:1}
-:root[data-theme="dark"] .game-review-form button,:root[data-theme="dark"] .game-review-signin{background:#d8e2d4!important;color:#17251b!important;border-color:#a9b9a6!important}
-:root[data-theme="dark"] .community-preview-card .community-author,:root[data-theme="dark"] .community-preview-card .community-date{color:#bdc9bb!important}
-@media(max-width:650px){.community-preview-heading{align-items:flex-start;flex-direction:column}.community-see-all{width:100%}.community-comment-form input{max-width:100%;width:100%;flex-basis:100%}.community-comment-form button{flex-basis:auto;width:100%}.community-feed{gap:8px}}
 </style><div class="chess-mode-select difficulty-select"><div class="chess-mode-kicker">ONLINE GAMES / '+gameInfo[id].title.toUpperCase()+'</div><h3>Select difficulty</h3><p>Choose your level before the game begins.</p><div class="'+gridClass+'">'+options+'</div>'+(isTargetTap?'<p class="unlimited-mode-note">Unlimited has no hit quota or time limit. It starts at Medium intensity, rises quickly to twice Hard speed, then keeps rising gradually. Use CANCEL RUN or exit the game to stop.</p>':'')+'</div>';
  syncHudDifficulty(id);setStatus('SELECT LEVEL');setHelp(['EASY','MEDIUM','HARD'].concat(isTargetTap?['UNLIMITED']:[]),isTargetTap?'Timed challenges have hit goals. Unlimited has no hit goal or countdown; it ends when you cancel/exit or hit danger twice.':'Choose a level to begin. You can change it at any time from the game screen.');
  Array.from(content.querySelectorAll('[data-level]')).forEach(option=>option.addEventListener('click',()=>{gameDifficulty=option.dataset.level;if(id==='ludo'){ludoStartLocal('bots');return;}openGame(id,true)}));
