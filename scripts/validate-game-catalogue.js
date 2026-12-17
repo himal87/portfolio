@@ -21,6 +21,12 @@ const unreferenced = Object.keys(catalogue).filter((id) => !cardIds.includes(id)
 const targetTapHasCard = indexHtml.includes('data-id="targettap"') && indexHtml.includes('15 / REFLEX');
 const targetTapHasPlayableRenderer =
   indexHtml.includes('function renderTargetTap()') &&
+  indexHtml.includes('TARGET TO WIN') &&
+  indexHtml.includes('objects.length>=5') &&
+  indexHtml.includes('YOU LOSE') &&
+  indexHtml.includes('YOU WIN!') &&
+  indexHtml.includes('requestAnimationFrame(frame)') &&
+  indexHtml.includes('min-height:540px') &&
   indexHtml.includes('targettap:renderTargetTap') &&
   indexHtml.includes("if(!gameInfo.targettap)") &&
   indexHtml.includes("openGame('targettap')") &&
@@ -28,10 +34,10 @@ const targetTapHasPlayableRenderer =
 const targetTapGuideHasRuntimeFallback =
   guideHtml.includes("if(!catalogue.targettap)") &&
   guideHtml.includes("anchor:'target-tap'") &&
-  guideHtml.includes("Hit the moving target as many times as possible");
+  guideHtml.includes("Tap falling targets before they leave the bottom of the arena");
 const catalogueAssetsUseSameFreshVersion =
-  indexHtml.includes('src="game-catalogue.js?v=20261217-targettap2"') &&
-  guideHtml.includes('src="game-catalogue.js?v=20261217-targettap2"');
+  indexHtml.includes('src="game-catalogue.js?v=20261217-targettap3"') &&
+  guideHtml.includes('src="game-catalogue.js?v=20261217-targettap3"');
 const homepageGameCountsMatchCards =
   indexHtml.includes('id="heroGameCount">' + cardIds.length + '</strong>') &&
   indexHtml.includes('id="headerGameCount">' + cardIds.length + '</strong>') &&
