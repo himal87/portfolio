@@ -2528,9 +2528,11 @@ function renderTargetTap(){
  let css=document.getElementById('targetTapRuntimeStyles');
  if(!css){css=document.createElement('style');css.id='targetTapRuntimeStyles';document.head.appendChild(css);}
  css.textContent=`
- #gameModal .game-window-body:has(#targetTapArena){grid-template-columns:minmax(0,1fr)!important;padding:10px!important;gap:12px!important}
- #gameModal .game-help:has(#targetTapArena){display:none!important}
- #gameModal #gameContent:has(#targetTapArena){display:block!important;width:100%!important;height:min(68vh,700px)!important;min-height:440px!important;padding:0!important;overflow:visible!important;background:transparent!important;border:0!important}
+ #gameModal .game-window-body:has(#targetTapArena){grid-template-columns:minmax(0,1fr) 180px!important;padding:10px!important;gap:12px!important;align-items:stretch!important}
+ #gameModal .game-help:has(#targetTapArena){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:9px!important;min-width:0!important}
+ #gameModal .game-help:has(#targetTapArena) h3,#gameModal .game-help:has(#targetTapArena) p,#gameModal .game-help:has(#targetTapArena) .key-list,#gameModal .game-help:has(#targetTapArena) .game-message{display:none!important}
+ #gameModal #gameContent:has(#targetTapArena){display:block!important;width:100%!important;max-width:none!important;height:min(68vh,700px)!important;min-height:440px!important;padding:0!important;overflow:visible!important;background:transparent!important;border:0!important}
+ #gameModal .game-help:has(#targetTapArena) .restart-btn{display:block!important;width:100%!important;margin:0!important;white-space:normal!important}
  #targetTapShell{width:100%;height:100%;min-height:440px;display:flex;flex-direction:column;gap:10px;color:#eef2e8}
  #targetTapStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
  .target-tap-stat{padding:9px 13px;border:1px solid #526c58;border-radius:9px;background:linear-gradient(145deg,#213b2d,#14241e);box-shadow:0 4px 12px #0003}
@@ -2579,13 +2581,32 @@ function renderTargetTap(){
   if(score>=goal){setTimeout(()=>finish(true),180);return;}
   setTimeout(()=>removeObject(obj),190);
  }
- arena.addEventListener('click',event=>{
-  const target=event.target.closest('.target-tap-object');
-  if(!target||!arena.contains(target))return;
-  event.preventDefault();event.stopPropagation();
-  const obj=objects.find(item=>item.el===target);
-  if(obj)handleTargetHit(obj);
- });
+ function findTargetAtPoint(clientX,clientY,eventTarget){
+  const direct=eventTarget&&eventTarget.closest?eventTarget.closest('.target-tap-object'):null;
+  if(direct&&arena.contains(direct)){const found=objects.find(item=>item.el===direct);if(found&&!found.hit)return found;}
+  let nearest=null,nearestDistance=Infinity;
+  objects.forEach(obj=>{
+   if(obj.hit||!obj.el.isConnected)return;
+   const rect=obj.el.getBoundingClientRect();
+   const pad=10;
+   if(clientX<rect.left-pad||clientX>rect.right+pad||clientY<rect.top-pad||clientY>rect.bottom+pad)return;
+   const dx=clientX-(rect.left+rect.width/2),dy=clientY-(rect.top+rect.height/2);
+   const distance=dx*dx+dy*dy;
+   if(distance<nearestDistance){nearest=obj;nearestDistance=distance;}
+  });
+  return nearest;
+ }
+ function handleArenaInput(event){
+  if(phase!=='running')return;
+  if(event.type==='pointerdown'&&event.pointerType==='mouse'&&event.button!==0)return;
+  const obj=findTargetAtPoint(event.clientX,event.clientY,event.target);
+  if(!obj)return;
+  if(event.cancelable)event.preventDefault();
+  event.stopPropagation();
+  handleTargetHit(obj);
+ }
+ arena.addEventListener('pointerdown',handleArenaInput,{capture:true,passive:false});
+ arena.addEventListener('click',handleArenaInput,true);
  function spawn(){
   if(phase!=='running'||objects.length>=5)return;
   const danger=Math.random()<.16;
