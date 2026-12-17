@@ -470,6 +470,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
    window.__rift3dReady=false;
    window.__rift3dFallback=true;
    window.__rift3dFallbackLocked=true;
+   if(window.__rift3dStartupTimer)clearTimeout(window.__rift3dStartupTimer);
    window.__rift3dAssetStatus="render-failed";
    window.__rift3dError=String(error&&error.message||error);
    releaseStartButton("The 3D runner could not be rendered. A single backup character will be used for this run.");
@@ -489,23 +490,28 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
   }
  }
 
- window.__rift3dReady=false;
- window.__rift3dFallback=false;
- window.__rift3dFallbackLocked=false;
- window.__rift3dAssetStatus="loading";
+ if(typeof window.__rift3dReady!=="boolean")window.__rift3dReady=false;
+ if(typeof window.__rift3dFallback!=="boolean")window.__rift3dFallback=false;
+ if(typeof window.__rift3dFallbackLocked!=="boolean")window.__rift3dFallbackLocked=false;
+ if(!window.__rift3dAssetStatus)window.__rift3dAssetStatus="loading";
  const startControl=document.getElementById("overlayAction");
- if(startControl){
+ if(startControl&&!window.__rift3dFallbackLocked){
   startControl.disabled=true;
   startControl.textContent="LOADING 3D RUNNER...";
  }
 
  window.__rift3dError=null;
+ // The classic-script watchdog may have already chosen the fallback while
+ // the CDN module imports were still downloading. Do not start a late model
+ // request or replace that selected character after the four-second deadline.
+ if(window.__rift3dFallbackLocked)return;
  window.addEventListener("resize",resize,{passive:true});
  init().catch(error=>{
   failed=true;
   window.__rift3dReady=false;
   window.__rift3dFallback=true;
   window.__rift3dFallbackLocked=true;
+  if(window.__rift3dStartupTimer)clearTimeout(window.__rift3dStartupTimer);
   window.__rift3dAssetStatus="load-failed";
   window.__rift3dError=String(error&&error.message||error);
   releaseStartButton("The 3D runner could not be loaded. A single backup character will be used for this run.");
