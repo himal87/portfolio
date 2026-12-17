@@ -1333,7 +1333,7 @@ if(!gameInfo.targettap){
    tips:'Watch for red warning targets and leave them alone. Normal targets glow when successfully tapped.'}
  };
 }
-const GUIDE_PROMO_VISIBLE_LIMIT=16;
+const GUIDE_PROMO_VISIBLE_LIMIT=window.ONLINE_GAMES_GUIDE_LIST_LIMIT||16;
 function refreshGuidePromoLinkVisibility(){
  const links=Array.from(document.querySelectorAll('#gameGuides .guide-promo-links a'));
  const button=document.getElementById('guidePromoMore');

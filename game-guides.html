@@ -80,7 +80,7 @@ document.write('<script src="game-catalogue.js?v=' + Date.now() + '"><\/script>'
  const jump=document.getElementById('builtInGuideJump');
  const jumpList=document.getElementById('builtInGuideJumpList');
 
- const GUIDE_JUMP_VISIBLE_LIMIT=16;
+ const GUIDE_JUMP_VISIBLE_LIMIT=window.ONLINE_GAMES_GUIDE_LIST_LIMIT||16;
 function refreshGuideJumpList(list,buttonId,label){
  if(!list)return;
  const nav=list.closest('.jump');if(!nav)return;

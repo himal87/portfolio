@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const catalogue = require(path.join(__dirname, '..', 'game-catalogue.js'));
+const catalogueSource = read('game-catalogue.js');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const indexHtml = read('index.html');
@@ -154,6 +155,11 @@ const homepageBuiltInGuideLinksAreDynamic =
   indexHtml.includes("link.href='/game-guides.html#'+encodeURIComponent(anchor)") &&
   indexHtml.includes('link.dataset.builtInGuideLink=id') &&
   indexHtml.includes('renderBuiltInGuideShortcuts();');
+
+const guideIndexLimitIsShared =
+  catalogueSource.includes('root.ONLINE_GAMES_GUIDE_LIST_LIMIT=16;') &&
+  indexHtml.includes('window.ONLINE_GAMES_GUIDE_LIST_LIMIT||16') &&
+  guideHtml.includes('window.ONLINE_GAMES_GUIDE_LIST_LIMIT||16');
 
 const homepageGuideLinksAreSpacedAndExpandable =
   indexHtml.includes('.guide-promo-links{display:grid;') && indexHtml.includes('gap:10px') &&
@@ -310,6 +316,7 @@ if (!bothPagesFetchFreshGuideMetadata) errors.push('The homepage and Game Guides
 if (!appChangesRequireGuideCatalogueChanges) errors.push('CI must require game-catalogue.js to change whenever built-in app source in index.html changes.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
 if (!homepageBuiltInGuideLinksAreDynamic) errors.push('The homepage guide shortcuts are not generated dynamically from every built-in game in the shared catalogue.');
+if (!guideIndexLimitIsShared) errors.push('The homepage, built-in index and community index must use the same shared 16-game guide limit.');
 if (!homepageGuideLinksAreSpacedAndExpandable) errors.push('Homepage game-guide links must have individual spacing and reveal games after the first 16 through a More button.');
 if (!builtInAndCommunityGuideIndexesAreExpandable) errors.push('Built-in and community guide indexes must show the first 16 games and reveal the remaining names through More buttons.');
 if (!homepageApprovedCommunityGuideLinksAreDynamic) errors.push('The homepage guide section is not generating links for all approved community-game guide articles.');
