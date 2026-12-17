@@ -195,8 +195,8 @@ const moderatorAuthorBadgesAreServerVerified =
   moderatorSubmissionPolicyMigration.includes('update public.game_reviews') &&
   moderatorPolicyInitplanMigration.includes('(select auth.jwt())') &&
   moderatorPolicyInitplanMigration.includes('Members and moderators submit comments according to role') &&
-  guideRefreshWorkflow.includes('supabase/migrations/20261217043127_publish_moderator_authored_content.sql') &&
-  guideRefreshWorkflow.includes('supabase/migrations/20261217041040_add_public_moderator_badge_lookup.sql') &&
+  guideRefreshWorkflow.includes("      - 'supabase/migrations/**'") &&
+  guideRefreshWorkflow.includes("      - 'supabase/migrations/**'") &&
   moderationDocs.includes('supabase/migrations/20261217041040_add_public_moderator_badge_lookup.sql');
 
 const communityActivityPageIsComplete =
@@ -227,18 +227,21 @@ const communityActivityPageIsComplete =
   communityLikesSecurityMigration.includes('revoke select on public.game_review_likes') &&
   communityLikesSecurityMigration.includes('community_post_likes_user_id_idx') &&
   communityLikesSecurityMigration.includes('game_review_likes_user_id_idx') &&
-  guideRefreshWorkflow.includes('supabase/migrations/20261217044644_secure_and_index_community_likes.sql');
+  guideRefreshWorkflow.includes("      - 'supabase/migrations/**'");
  
 const homepageBuiltInGuideLinksAreDynamic =
   indexHtml.includes('function renderBuiltInGuideShortcuts()') &&
-  indexHtml.includes('Object.entries(gameInfo)') &&
+  indexHtml.includes("$('#gameGrid .game-card[data-id]').map(function(card){") &&
+  indexHtml.includes('gameInfo[card.dataset.id]') &&
   indexHtml.includes("link.href='/game-guides.html#'+encodeURIComponent(anchor)") &&
   indexHtml.includes('link.dataset.builtInGuideLink=id') &&
   indexHtml.includes('renderBuiltInGuideShortcuts();');
 
-const homepageGuideLimitIsSix =
-  catalogueSource.includes('root.ONLINE_GAMES_HOME_GUIDE_LIST_LIMIT=6;') &&
-  indexHtml.includes('window.ONLINE_GAMES_HOME_GUIDE_LIST_LIMIT||6');
+const homepageGuidePageSizeIsTwelve =
+  indexHtml.includes('const GAME_PAGE_SIZE=12;') &&
+  indexHtml.includes('id="gamePagination"') &&
+  indexHtml.includes('id="guidePageIndicator"') &&
+  indexHtml.includes('function updateGamePagination(pageCount)');
 
 const guidePageIndexLimitIsSixteen =
   catalogueSource.includes('root.ONLINE_GAMES_GUIDE_LIST_LIMIT=16;') &&
@@ -404,7 +407,7 @@ if (!bothPagesFetchFreshGuideMetadata) errors.push('The homepage and Game Guides
 if (!catalogueValidationRunsForAppAndGuideChanges) errors.push('CI must run the shared catalogue validator for homepage, catalogue and guide changes.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
 if (!homepageBuiltInGuideLinksAreDynamic) errors.push('The homepage guide shortcuts are not generated dynamically from every built-in game in the shared catalogue.');
-if (!homepageGuideLimitIsSix) errors.push('The homepage game guide shortcut preview must use a six-game limit.');
+if (!homepageGuidePageSizeIsTwelve) errors.push('The homepage game and guide preview must use the shared 12-game page size.');
 if (!guidePageIndexLimitIsSixteen) errors.push('The built-in and community indexes on the Game Guides page must retain their 16-game limit.');
 if (!homepageGameAndGuidePaginationIsSynchronized) errors.push('The homepage game and guide sections must share 12-item pagination, matching page indicators and synchronized guide links.');
 if (!builtInAndCommunityGuideIndexesAreExpandable) errors.push('Built-in and community guide indexes must show the first 16 games and reveal the remaining names through More buttons.');
