@@ -2740,7 +2740,7 @@ function renderTargetTap(){
  function start(){
   resetGameResult();clearInterval(timer);clearTimeout(spawnTimer);cancelAnimationFrame(raf);clearObjects();
   score=0;lives=2;dangerHits=0;timeLeft=duration;elapsedSeconds=0;phase='running';updateHud();
-  startButton.disabled=false;startButton.textContent=isUnlimited?'CANCEL RUN':'IN PROGRESS';startButton.classList.toggle('is-cancel',isUnlimited);
+  startButton.disabled=!isUnlimited;startButton.textContent=isUnlimited?'CANCEL RUN':'IN PROGRESS';startButton.classList.toggle('is-cancel',isUnlimited);
   setStats(0,'HITS');setStatus('PLAYING');
   say(isUnlimited?'Unlimited run started at Medium intensity. Speed and falling-target frequency rise quickly toward twice Hard, then continue increasing gradually. The run ends only when you cancel/exit or hit danger twice.':'Reach '+goal+' hits in '+duration+' seconds. Tap normal falling targets and avoid red danger objects.');
   lastFrame=performance.now();scheduleNextSpawn();raf=requestAnimationFrame(frame);
