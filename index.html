@@ -1855,7 +1855,7 @@ function renderMultiplayerModePicker(id){
  setStatus('CHOOSE HOW TO PLAY');setHelp(['PLAY WITH BOTS','PLAY WITH FRIEND'],'Choose Bots for a solo game against computer opponents, or Friend to open the private room controls.');
  $('#restartGame').hidden=true;$('#changeOnlineGame').hidden=true;$('#endOnlineRoom').hidden=true;
  $('#multiplayerPlayBots').addEventListener('click',()=>{
-  gameDifficulty=null;
+  gameDifficulty=id==='tic'?'hard':null;
   if(id==='chess'){chessModeChoice='bot';chessDifficulty=null}
   if(id==='ludo')ludoMode='bots';
   openGame(id,true);
@@ -2378,16 +2378,28 @@ function ludoStartLocal(mode){
  ludoShowBoard();ludoScheduleCpu();
 }
 function openFriendRoomSection(game){
- exitGameFullscreen();preferredRoomGame=game;
+ exitGameFullscreen();
+ preferredRoomGame=game;
  if(ludoPartyMode){if(ludoPartyPeer||ludoPartyGuestConn)leaveLudoParty(true);else resetLudoPartySection();}
  const section=$('#friendPlay');
- section.classList.remove('section-nav-hidden');section.hidden=false;section.style.setProperty('display','block','important');section.style.visibility='visible';
+ // Always reveal the actual room-code controls, even when arriving from a game modal.
+ section.hidden=false;
+ section.removeAttribute('hidden');
+ section.classList.remove('section-nav-hidden');
+ section.style.setProperty('display','block','important');
+ section.style.setProperty('visibility','visible','important');
+ const roomGrid=$('.friend-room-grid',section);
+ if(roomGrid){roomGrid.hidden=false;roomGrid.style.setProperty('display','grid','important');}
  const title=gameInfo[game]?.title||'Multiplayer game';
+ section.dataset.selectedGame=game;
  section.querySelector('.section-kicker').textContent=title.toUpperCase()+' / PRIVATE MULTIPLAYER';
  section.querySelector('.section-head h2').textContent='Play '+title+' with a friend';
  section.querySelector('.section-note').textContent='2 players · One match';
- $('#friendPlay .friend-multiplayer').hidden=true;
- $('#createRoomBtn').disabled=false;$('#joinRoomBtn').disabled=false;
+ // The code-entry form is the destination; hide only the optional game catalogue below it.
+ const catalogue=$('.friend-multiplayer',section);
+ if(catalogue)catalogue.hidden=true;
+ $('#createRoomBtn').disabled=false;
+ $('#joinRoomBtn').disabled=false;
  if(!(roomPeer&&roomRole==='host'&&roomPeer.open&&roomCode))$('#roomCodeWrap').hidden=true;
  $('#hostRoomStatus').textContent='Create a private '+title+' room. Your four-digit code will appear here.';
  $('#joinRoomStatus').textContent='Enter your friend’s four-digit '+title+' room code.';
@@ -2398,13 +2410,16 @@ function openFriendRoomSection(game){
   $('#roomCodeWrap').hidden=true;
   $('#hostRoomStatus').textContent='Online Stickman Battle is not supported by the room engine yet.';
   $('#joinRoomStatus').textContent='Live Stickman Battle synchronization is not available yet.';
-  $('#friendGameStatus').textContent='Stickman Battle is selected. You have been redirected to the Play with a Friend section. CPU play is available now; synchronized online matches for this game have not been implemented, so room creation and joining are disabled.';
+  $('#friendGameStatus').textContent='Stickman Battle is selected. CPU play is available now; synchronized online matches are not implemented, so room creation and joining are disabled.';
  }
- $('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
- modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';
- section.scrollIntoView({behavior:'smooth',block:'start'});
+ $$('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
+ modal.classList.remove('open');
+ modal.setAttribute('aria-hidden','true');
+ document.body.style.overflow='';
  try{history.replaceState(history.state,'',location.pathname+location.search+'#friendPlay')}catch(e){}
  section.scrollIntoView({behavior:'smooth',block:'start'});
+ const joinInput=$('#joinRoomInput');
+ if(joinInput)joinInput.focus({preventScroll:true});
 }
 function ludoOpenFriendsSection(){
  exitGameFullscreen();ludoCancelMoveAnimation();ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;ludoPartyMode=true;
@@ -2778,21 +2793,66 @@ function renderMemory(){
 }
 function renderTic(){
  if(roomConn&&roomConn.open&&onlineGame==='tic'){renderOnlineTic();return}
- let cells=Array(9).fill(''),done=false,turnTimer=null;
- content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px"><div class="tic-grid" id="ticGrid"></div><div style="font-size:10px;color:#91a1b6">YOU ARE <b style="color:#5de1e6">X</b> · COMPUTER IS <b style="color:#ff6da8">O</b> · '+gameDifficulty.toUpperCase()+'</div></div>';
+ let cells=Array(9).fill(''),done=false,turnTimer=null,cpuPending=false;
+ content.innerHTML='<div style="width:100%;display:flex;flex-direction:column;align-items:center;gap:14px"><div class="tic-grid" id="ticGrid"></div><div style="font-size:10px;color:#91a1b6">YOU ARE <b style="color:#5de1e6">X</b> · COMPUTER IS <b style="color:#ff6da8">O</b> · '+gameDifficulty.toUpperCase()+(gameDifficulty==='hard'?' · COMPUTER OPENS':'')+'</div></div>';
  const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
  function winner(b){for(const l of lines)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]];return b.every(Boolean)?'T':''}
- function draw(){const g=$('#ticGrid');g.innerHTML=cells.map((v,i)=>'<button class="tic-cell '+(v==='O'?'o':'')+'" data-cell="'+i+'" '+(v||done?'disabled':'')+'>'+v+'</button>').join('')}
- function minimax(b,depth,isMax){const w=winner(b);if(w==='O')return 10-depth;if(w==='X')return depth;if(w==='T')return 0;let best=isMax?-Infinity:Infinity;for(let i=0;i<9;i++)if(!b[i]){b[i]=isMax?'O':'X';const val=minimax(b,depth+1,!isMax);b[i]='';best=isMax?Math.max(best,val):Math.min(best,val)}return best}
- function conclude(){const w=winner(cells);if(!w)return false;done=true;if(w==='X'){setStatus('YOU WIN');say('You beat the computer.')}else if(w==='O'){setStatus('CPU WINS');say('The computer won this round.')}else{setStatus('DRAW');say('The game ended in a draw.')}draw();scheduleAutoRestart(w==='X'?'You won.':w==='O'?'The computer won.':'Draw game.');return true}
- function cpu(){if(done)return;const available=cells.map((v,i)=>v?null:i).filter(i=>i!==null);let choice=-1,best=-Infinity,bestMoves=[];
-  if(gameDifficulty==='easy')choice=available[Math.floor(Math.random()*available.length)];
-  else{for(const i of available){cells[i]='O';const score=minimax(cells,0,false);cells[i]='';if(score>best){best=score;bestMoves=[i]}else if(score===best)bestMoves.push(i)}
-   if(gameDifficulty==='medium'&&Math.random()<.30)choice=available[Math.floor(Math.random()*available.length)];else choice=bestMoves[Math.floor(Math.random()*bestMoves.length)]}
-  if(choice>=0)cells[choice]='O';if(!conclude())draw();
+ function draw(){const g=$('#ticGrid');g.innerHTML=cells.map((v,i)=>'<button class="tic-cell '+(v==='O'?'o':'')+'" data-cell="'+i+'" '+(v||done||cpuPending?'disabled':'')+'>'+v+'</button>').join('')}
+ const moveOrder=[4,0,2,6,8,1,3,5,7];
+ function minimax(b,depth,isMax,alpha,beta){
+  const w=winner(b);
+  if(w==='O')return 10-depth;
+  if(w==='X')return -10+depth;
+  if(w==='T')return 0;
+  let best=isMax?-Infinity:Infinity;
+  for(const i of moveOrder){
+   if(b[i])continue;
+   b[i]=isMax?'O':'X';
+   const score=minimax(b,depth+1,!isMax,alpha,beta);
+   b[i]='';
+   if(isMax){best=Math.max(best,score);alpha=Math.max(alpha,best)}
+   else{best=Math.min(best,score);beta=Math.min(beta,best)}
+   if(beta<=alpha)break;
+  }
+  return best;
  }
- $('#ticGrid').addEventListener('click',e=>{const b=e.target.closest('[data-cell]');if(!b||done)return;const i=Number(b.dataset.cell);if(cells[i])return;cells[i]='X';draw();if(!conclude())turnTimer=setTimeout(cpu,320)});
- draw();setStats(0,'WINS');cleanupGame=function(){clearTimeout(turnTimer)};
+ function conclude(){const w=winner(cells);if(!w)return false;done=true;if(w==='X'){setStatus('YOU WIN');say('You beat the computer.')}else if(w==='O'){setStatus('CPU WINS');say('The computer won this round.')}else{setStatus('DRAW');say('The game ended in a draw.')}draw();scheduleAutoRestart(w==='X'?'You won.':w==='O'?'The computer won.':'Draw game.');return true}
+ function cpu(){
+  if(done)return;
+  const available=moveOrder.filter(i=>!cells[i]);
+  let choice=-1,best=-Infinity,bestMoves=[];
+  if(gameDifficulty==='easy'){
+   choice=available[Math.floor(Math.random()*available.length)];
+  }else{
+   for(const i of available){
+    cells[i]='O';
+    const score=minimax(cells,0,false,-Infinity,Infinity);
+    cells[i]='';
+    if(score>best){best=score;bestMoves=[i]}
+    else if(score===best)bestMoves.push(i);
+   }
+   choice=bestMoves[0];
+  }
+  if(choice>=0)cells[choice]='O';
+  if(!conclude())draw();
+ }
+ function scheduleCpu(){
+  if(done||cpuPending)return;
+  cpuPending=true;
+  draw();
+  turnTimer=setTimeout(()=>{cpuPending=false;cpu()},320);
+ }
+ $('#ticGrid').addEventListener('click',e=>{
+  const b=e.target.closest('[data-cell]');
+  if(!b||done||cpuPending)return;
+  const i=Number(b.dataset.cell);
+  if(cells[i])return;
+  cells[i]='X';draw();
+  if(!conclude())scheduleCpu();
+ });
+ draw();setStats(0,'WINS');
+ if(gameDifficulty==='hard')scheduleCpu();
+ cleanupGame=function(){clearTimeout(turnTimer)};
 }
 function renderMines(){
  const rows=9,cols=9,total=gameDifficulty==='easy'?6:gameDifficulty==='hard'?16:10;let cells=[],over=false,revealed=0,flags=0;
@@ -4368,7 +4428,7 @@ function syncSectionNavigationFromUrl(){
  if(friend)friend.classList.toggle('section-nav-hidden',target!=='friendPlay');
  if(popular)popular.classList.toggle('section-nav-hidden',target!=='popular');
  const activeKey=target==='friendPlay'?'friend':target==='popular'?'popular':target==='gameLibrary'?'games':target==='about'?'about':target==='home'?'home':'';
- $('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',!!activeKey&&link.dataset.nav===activeKey));
+ $$('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',!!activeKey&&link.dataset.nav===activeKey));
 }
 function disposeGameFrames(){
  if(!content)return;
