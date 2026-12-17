@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2efe6">
-<meta name="description" content="Play free browser games in your browser: 16 built-in games plus moderator-approved community uploads. Read clear objectives, controls and game guides. No downloads required.">
+<meta name="description" content="Play free browser games in your browser: 16 built-in games plus admin-approved community uploads. Read clear objectives, controls and game guides. No downloads required.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <title>Free Online Browser Games — Play 16 Games | Online Games</title>
 <link rel="canonical" href="https://himalkoirala.com.np/">
@@ -1014,24 +1014,24 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 .game-reviews.stickman-wide .game-review-item p{margin:5px 0 0;color:#f4f5eb;font:11px/1.6 Archivo,Arial,sans-serif;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:650px){.game-reviews.stickman-wide{margin:0 9px 10px;padding:12px}.game-reviews.stickman-wide .game-review-form{grid-template-columns:minmax(0,1fr);gap:7px}.game-reviews.stickman-wide .game-review-form select,.game-reviews.stickman-wide .game-review-form textarea,.game-reviews.stickman-wide .game-review-form button,.game-reviews.stickman-wide .game-review-signin{grid-column:1;grid-row:auto;width:100%;min-height:42px}.game-reviews.stickman-wide .game-review-form textarea{height:64px}}
 </style>
-<style id="community-moderator-badge-styles">
+<style id="community-admin-badge-styles">
 .community-author-identity{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;vertical-align:top}
-.community-moderator-badge{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;border-radius:0;background:transparent;color:#9a741b;font:800 11px/1.1 'IBM Plex Mono',monospace;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap}
-.community-moderator-star{font:700 19px/1 Arial,sans-serif}
-.community-moderator-label{font:800 11px/1.1 'IBM Plex Mono',monospace}
+.community-admin-badge{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;border-radius:0;background:transparent;color:#9a741b;font:800 11px/1.1 'IBM Plex Mono',monospace;letter-spacing:.11em;text-transform:uppercase;white-space:nowrap}
+.community-admin-star{font:700 19px/1 Arial,sans-serif}
+.community-admin-label{font:800 11px/1.1 'IBM Plex Mono',monospace}
 .community-comment-authorline{margin:0 0 6px}
 .community-comment{color:#202720;font-size:12px;font-weight:700;line-height:1.7}
 :root[data-theme="dark"] .community-comment{background:#27332b;color:#f4f1e8;font-size:12px;font-weight:700}
-:root[data-theme="dark"] .community-moderator-badge{background:transparent;border:0;color:#f0cf73}
+:root[data-theme="dark"] .community-admin-badge{background:transparent;border:0;color:#f0cf73}
 .community-comment-form input{color:#202720;font-weight:700}
 .community-comment-form input::placeholder{color:#626b60;opacity:1}
 :root[data-theme="dark"] .community-comment-form input{color:#f4f1e8;font-weight:700}
 :root[data-theme="dark"] .community-comment-form input::placeholder{color:#abb7aa;opacity:1}
 .game-review-authorline{display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px;margin-top:5px}
 .game-review-date{font:8px 'IBM Plex Mono',monospace;color:var(--muted)}
-.game-review-item .community-author-identity>span:not(.community-moderator-badge){font:9px 'IBM Plex Mono',monospace;color:var(--muted)}
-.community-comment-authorline .community-author-identity>span:not(.community-moderator-badge){font:700 9px 'IBM Plex Mono',monospace}
-:root[data-theme="dark"] .community-moderator-badge{color:#e6c36b}
+.game-review-item .community-author-identity>span:not(.community-admin-badge){font:9px 'IBM Plex Mono',monospace;color:var(--muted)}
+.community-comment-authorline .community-author-identity>span:not(.community-admin-badge){font:700 9px 'IBM Plex Mono',monospace}
+:root[data-theme="dark"] .community-admin-badge{color:#e6c36b}
 /* Community refresh: compact homepage previews and reliable light/dark contrast. */
 .community-preview-shell{margin-top:18px;padding:18px;background:#e9e6dc;border:1px solid var(--line);color:#202720}
 .community-preview-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px}
@@ -1095,10 +1095,10 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 :root[data-theme="dark"] .community-preview-card .community-author,:root[data-theme="dark"] .community-preview-card .community-date{color:#bdc9bb!important}
 @media(max-width:650px){.community-preview-heading{align-items:flex-start;flex-direction:column}.community-see-all{width:100%}.community-comment-form input{max-width:100%;width:100%;flex-basis:100%}.community-comment-form button{flex-basis:auto;width:100%}.community-feed{gap:8px}}
 
-/* Match the moderator label and star with one high-contrast gold treatment in light theme. */
-:root:not([data-theme="dark"]) .community-moderator-badge,
-:root:not([data-theme="dark"]) .community-moderator-star,
-:root:not([data-theme="dark"]) .community-moderator-label{
+/* Match the admin label and star with one high-contrast gold treatment in light theme. */
+:root:not([data-theme="dark"]) .community-admin-badge,
+:root:not([data-theme="dark"]) .community-admin-star,
+:root:not([data-theme="dark"]) .community-admin-label{
  color:#d49a00!important;
  text-shadow:0 0 1px #765000,0 1px 0 rgba(83,55,0,.28);
  font-weight:900;
@@ -1357,7 +1357,7 @@ document.write('<script src="game-catalogue.js?v=' + Date.now() + '"><\/script>'
   meta.setAttribute('content',title);
  });
  const description=document.querySelector('meta[name="description"]');
- if(description)description.setAttribute('content','Play free browser games in your browser: '+value+' built-in games plus moderator-approved community uploads. Read clear objectives, controls and game guides. No downloads required.');
+ if(description)description.setAttribute('content','Play free browser games in your browser: '+value+' built-in games plus admin-approved community uploads. Read clear objectives, controls and game guides. No downloads required.');
 })();
 </script>
 <script>
@@ -1378,13 +1378,13 @@ let memberSession=null,memberUser=null,memberAuthMode='signin',memberGoogleEnabl
 const memberAuthModal=$('#memberAuthModal');
 function memberDisplayName(user){const m=user&&user.user_metadata||{},n=m.full_name||m.name||m.preferred_username||m.user_name;return n&&String(n).trim()?String(n).trim().slice(0,80):user&&user.email?user.email.split('@')[0].slice(0,80):'Member'}
 function memberIsSignedIn(){return !!(memberUser&&memberUser.id&&!memberUser.is_anonymous)}
-async function currentMemberIsModerator(){
+async function currentMemberIsAdmin(){
  if(!memberIsSignedIn()||!publicGamesClient)return false;
  try{
   const {data,error}=await publicGamesClient.rpc('is_current_user_moderator');
-  if(error){console.warn('Moderator status could not be verified:',error.message);return false}
+  if(error){console.warn('Admin status could not be verified:',error.message);return false}
   return data===true;
- }catch(error){console.warn('Moderator status check failed:',error);return false}
+ }catch(error){console.warn('Admin status check failed:',error);return false}
 }
 function setMemberAuthStatus(t,success){const e=$('#memberAuthStatus');e.textContent=t||'';e.className='member-auth-status'+(success?' success':'')}
 function openMemberAuth(intent){memberAuthIntent=intent||'community';$('#memberAuthCopy').textContent=memberAuthIntent==='chat'?'You can join and play in a room without signing in. Sign in is required only to send room chat.':memberAuthIntent==='rating'?'Sign in to rate this game and write a review. Existing reviews remain public.':'Browsing stays public. Sign in to publish posts, ask questions and comment.';memberAuthModal.classList.add('open');memberAuthModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setMemberAuthStatus('');if(memberUser)$('#memberAuthEmail').value=memberUser.email||'';setTimeout(()=>$('#memberAuthEmail').focus(),30)}
@@ -1393,7 +1393,7 @@ function setMemberAuthMode(mode){memberAuthMode=mode;$('#memberAuthTitle').textC
 function renderMemberAuthState(){const b=$('#memberAuthBtn');if(b){b.textContent=memberIsSignedIn()?'SIGN OUT':'SIGN IN';b.title=memberIsSignedIn()?'Sign out':'Sign in to participate'};$('#communityReadNote').textContent=memberIsSignedIn()?'Signed in as '+memberDisplayName(memberUser)+'. You can now publish, comment, chat and rate games.':'Viewing is open to everyone. Sign in is required to contribute.';if(typeof loadCommunityFeed==='function')loadCommunityFeed();if(typeof refreshRoomChatPanel==='function')refreshRoomChatPanel()}
 function checkMemberGoogleProvider(){const button=$('#memberGoogleBtn'),label=$('#memberGoogleLabel');if(!publicGamesClient){memberGoogleEnabled=false;if(label)label.textContent='GOOGLE SIGN-IN UNAVAILABLE';button.disabled=true;return}/* Let the Auth endpoint report provider configuration errors; do not silently disable the sign-in action based on a separate settings request. */memberGoogleEnabled=true;button.disabled=false;if(label)label.textContent='CONTINUE WITH GOOGLE'}
 function communityReportButton(type,id){return '<button type="button" class="community-report-button" data-community-report data-report-type="'+type+'" data-report-id="'+id+'">REPORT</button>'}
-async function loadPublicModeratorIds(userIds){
+async function loadPublicAdminIds(userIds){
  const ids=Array.from(new Set((userIds||[]).map(id=>String(id||'').trim()).filter(Boolean)));
  if(!publicGamesClient||!ids.length)return new Set();
  try{
@@ -1401,16 +1401,16 @@ async function loadPublicModeratorIds(userIds){
   const lookups=await Promise.all(chunks.map(target_user_ids=>publicGamesClient.rpc('get_public_moderator_ids',{target_user_ids})));
   const verified=new Set();
   for(const result of lookups){
-   if(result.error){console.warn('Moderator badges could not be verified:',result.error.message);return new Set();}
+   if(result.error){console.warn('Admin badges could not be verified:',result.error.message);return new Set();}
    (result.data||[]).forEach(row=>{const id=String(row.user_id||'').toLowerCase();if(id)verified.add(id)});
   }
   return verified;
- }catch(error){console.warn('Moderator badge lookup failed:',error);return new Set();}
+ }catch(error){console.warn('Admin badge lookup failed:',error);return new Set();}
 }
-function communityAuthorMarkup(name,userId,moderatorIds){
- const isModerator=!!(moderatorIds&&moderatorIds.has(String(userId||'').toLowerCase()));
- const badge=isModerator?'<span class="community-moderator-badge" role="img" aria-label="Verified moderator" title="Verified moderator"><span class="community-moderator-star" aria-hidden="true">★</span><span class="community-moderator-label">MODERATOR</span></span>':'';
- const authorName=isModerator?'':'<span>'+escapeCommunityText(name||'Member')+'</span>';
+function communityAuthorMarkup(name,userId,adminIds){
+ const isAdmin=!!(adminIds&&adminIds.has(String(userId||'').toLowerCase()));
+ const badge=isAdmin?'<span class="community-admin-badge" role="img" aria-label="Verified admin" title="Verified admin"><span class="community-admin-star" aria-hidden="true">★</span><span class="community-admin-label">ADMIN</span></span>':'';
+ const authorName=isAdmin?'':'<span>'+escapeCommunityText(name||'Member')+'</span>';
  return '<span class="community-author-identity">'+badge+authorName+'</span>';
 }
 async function loadPublicLikeStats(type,contentIds){
@@ -1466,17 +1466,17 @@ async function loadCommunityFeed(){
    if(result.error)console.warn('Comment counts:',result.error.message);else comments=result.data||[];
   }
   const commentCounts=new Map();comments.forEach(c=>commentCounts.set(String(c.post_id),(commentCounts.get(String(c.post_id))||0)+1));
-  const [postLikes,reviewLikes,moderatorIds]=await Promise.all([
+  const [postLikes,reviewLikes,adminIds]=await Promise.all([
    loadPublicLikeStats('post',posts.map(p=>p.id)),
    loadPublicLikeStats('review',reviews.map(r=>r.id)),
-   loadPublicModeratorIds([...posts.map(p=>p.user_id),...reviews.map(r=>r.user_id)])
+   loadPublicAdminIds([...posts.map(p=>p.user_id),...reviews.map(r=>r.user_id)])
   ]);
   const catalogue=window.ONLINE_GAMES_CATALOGUE||{};
   const items=[...posts.map(p=>({kind:'post',item:p,created_at:p.created_at})),...reviews.map(r=>({kind:'review',item:r,created_at:r.created_at}))]
    .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,4);
   if(!items.length){feed.innerHTML='<div class="community-feed-empty">No public posts or game reviews yet. Be the first to contribute.</div>';return}
   feed.innerHTML=items.map(({kind,item})=>{
-   const author=communityAuthorMarkup(item.author_name,item.user_id,moderatorIds);
+   const author=communityAuthorMarkup(item.author_name,item.user_id,adminIds);
    if(kind==='post'){
     const label=item.post_type==='question'?'QUESTION':'COMMUNITY POST',count=commentCounts.get(String(item.id))||0;
     return '<article class="community-preview-card"><div class="community-preview-meta"><span class="community-tag">'+label+'</span><span class="community-date">'+new Date(item.created_at).toLocaleDateString()+'</span></div><div class="community-author">'+author+'</div><p class="community-preview-text">'+escapeCommunityText(item.body)+'</p><div class="community-preview-actions">'+communityLikeButton('post',item.id,postLikes)+'<span class="community-comment-count">'+count+' '+(count===1?'COMMENT':'COMMENTS')+'</span><a class="community-read-link" href="/community.html#post-'+encodeURIComponent(item.id)+'" target="_blank" rel="noopener noreferrer">READ DISCUSSION ↗</a></div></article>';
@@ -1489,9 +1489,9 @@ async function loadCommunityFeed(){
   console.warn('Community feed:',error.message||error);
  }
 }
-document.addEventListener('click',async e=>{const button=e.target.closest('[data-community-report]');if(!button)return;const reason=prompt('Why are you reporting this '+button.dataset.reportType+'?');if(!reason||reason.trim().length<3)return;const details=prompt('Additional details (optional):','')||'';const payload={content_type:button.dataset.reportType,content_id:button.dataset.reportId,content_label:button.dataset.reportType,reason:reason.trim().slice(0,120),details:details.slice(0,1500),reporter_user_id:memberIsSignedIn()?memberUser.id:null};const {error}=await publicGamesClient.from('content_reports').insert(payload);alert(error?'Report could not be sent: '+error.message:'Report submitted for moderator review.');});
-async function publishCommunityPost(){if(!memberIsSignedIn()){openMemberAuth('community');return}const body=$('#communityPostBody').value.trim(),type=$('#communityPostType').value;if(!body){$('#communityComposerStatus').textContent='Write something before publishing.';return}const b=$('#publishCommunityPostBtn');b.disabled=true;b.textContent='PUBLISHING…';const isModerator=await currentMemberIsModerator();const {error}=await publicGamesClient.from('community_posts').insert({user_id:memberUser.id,author_name:memberDisplayName(memberUser),post_type:type,body,moderation_status:isModerator?'approved':'pending'});b.disabled=false;b.textContent='PUBLISH';if(error){$('#communityComposerStatus').textContent='Could not submit: '+error.message;return}$('#communityPostBody').value='';$('#communityComposer').hidden=true;$('#communityComposerStatus').textContent=isModerator?'Published immediately.':'Submitted. Your post will appear publicly after moderator approval.';loadCommunityFeed()}
-async function submitCommunityComment(form){if(!memberIsSignedIn()){openMemberAuth('community');return}const body=form.elements.comment.value.trim();if(!body)return;const b=form.querySelector('button');b.disabled=true;b.textContent='SENDING…';const isModerator=await currentMemberIsModerator();const {error}=await publicGamesClient.from('community_comments').insert({post_id:form.dataset.postId,user_id:memberUser.id,author_name:memberDisplayName(memberUser),body,moderation_status:isModerator?'approved':'pending'});b.disabled=false;b.textContent='COMMENT';if(error){b.textContent='RETRY';console.warn('Comment error:',error.message);return}b.textContent=isModerator?'POSTED':'SUBMITTED';loadCommunityFeed()}
+document.addEventListener('click',async e=>{const button=e.target.closest('[data-community-report]');if(!button)return;const reason=prompt('Why are you reporting this '+button.dataset.reportType+'?');if(!reason||reason.trim().length<3)return;const details=prompt('Additional details (optional):','')||'';const payload={content_type:button.dataset.reportType,content_id:button.dataset.reportId,content_label:button.dataset.reportType,reason:reason.trim().slice(0,120),details:details.slice(0,1500),reporter_user_id:memberIsSignedIn()?memberUser.id:null};const {error}=await publicGamesClient.from('content_reports').insert(payload);alert(error?'Report could not be sent: '+error.message:'Report sent for admin review.');});
+async function publishCommunityPost(){if(!memberIsSignedIn()){openMemberAuth('community');return}const body=$('#communityPostBody').value.trim(),type=$('#communityPostType').value;if(!body){$('#communityComposerStatus').textContent='Write something before publishing.';return}const b=$('#publishCommunityPostBtn');b.disabled=true;b.textContent='PUBLISHING…';const isAdmin=await currentMemberIsAdmin();const {error}=await publicGamesClient.from('community_posts').insert({user_id:memberUser.id,author_name:memberDisplayName(memberUser),post_type:type,body,moderation_status:isAdmin?'approved':'pending'});b.disabled=false;b.textContent='PUBLISH';if(error){$('#communityComposerStatus').textContent='Could not submit: '+error.message;return}$('#communityPostBody').value='';$('#communityComposer').hidden=true;$('#communityComposerStatus').textContent=isAdmin?'Published immediately.':'Submitted. Your post will appear publicly after admin approval.';loadCommunityFeed()}
+async function submitCommunityComment(form){if(!memberIsSignedIn()){openMemberAuth('community');return}const body=form.elements.comment.value.trim();if(!body)return;const b=form.querySelector('button');b.disabled=true;b.textContent='SENDING…';const isAdmin=await currentMemberIsAdmin();const {error}=await publicGamesClient.from('community_comments').insert({post_id:form.dataset.postId,user_id:memberUser.id,author_name:memberDisplayName(memberUser),body,moderation_status:isAdmin?'approved':'pending'});b.disabled=false;b.textContent='COMMENT';if(error){b.textContent='RETRY';console.warn('Comment error:',error.message);return}b.textContent=isAdmin?'POSTED':'SUBMITTED';loadCommunityFeed()}
 function starsText(r){return '★'.repeat(Number(r)||0)+'☆'.repeat(5-(Number(r)||0))}
 async function renderGameReviews(gameId,target){
  if(!target)return;
@@ -1501,19 +1501,19 @@ async function renderGameReviews(gameId,target){
  const {data,error}=await publicGamesClient.from('game_reviews').select('id,user_id,author_name,rating,review,created_at,moderation_status').eq('game_id',key).order('created_at',{ascending:false}).limit(30);
  if(error){target.innerHTML='<h3>PLAYER RATINGS & REVIEWS</h3><div class="game-review-summary">Ratings are temporarily unavailable.</div>';return}
  const rows=data||[],publicRows=rows.filter(r=>r.moderation_status==='approved');
- const [moderatorIds,likeStats]=await Promise.all([
-  loadPublicModeratorIds(rows.map(r=>r.user_id)),
+ const [adminIds,likeStats]=await Promise.all([
+  loadPublicAdminIds(rows.map(r=>r.user_id)),
   loadPublicLikeStats('review',publicRows.map(r=>r.id))
  ]);
  const avg=publicRows.length?publicRows.reduce((a,r)=>a+Number(r.rating),0)/publicRows.length:0;
- target.innerHTML='<h3>PLAYER RATINGS & REVIEWS</h3><div class="game-review-summary">'+(publicRows.length?avg.toFixed(1)+' / 5 · '+publicRows.length+' review'+(publicRows.length===1?'':'s'):'No approved ratings yet')+'</div><div class="game-review-list">'+(rows.length?rows.map(r=>'<div class="game-review-item"><div class="game-review-stars">'+starsText(r.rating)+'</div>'+(r.moderation_status==='pending'?'<em class="community-pending">PENDING REVIEW</em>':'')+'<div class="game-review-authorline">'+communityAuthorMarkup(r.author_name,r.user_id,moderatorIds)+'<span class="game-review-date">'+new Date(r.created_at).toLocaleDateString()+'</span></div><p>'+escapeCommunityText(r.review||'No written review.')+'</p><div class="game-review-actions">'+(r.moderation_status==='approved'?communityLikeButton('review',r.id,likeStats):'')+communityReportButton('review',r.id)+'</div></div>').join(''):'<div class="game-review-summary">Be the first to rate this game.</div>')+'</div>'+(memberIsSignedIn()?'<form class="game-review-form" id="gameReviewForm"><select name="rating" required><option value="">YOUR RATING</option><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Average</option><option value="2">2 — Poor</option><option value="1">1 — Very poor</option></select><textarea name="review" maxlength="500" placeholder="Write a short review (optional)…"></textarea><button type="submit">SAVE MY RATING</button></form>':'<button class="game-review-signin" type="button" data-auth-intent="rating">SIGN IN TO RATE THIS GAME</button>');
+ target.innerHTML='<h3>PLAYER RATINGS & REVIEWS</h3><div class="game-review-summary">'+(publicRows.length?avg.toFixed(1)+' / 5 · '+publicRows.length+' review'+(publicRows.length===1?'':'s'):'No approved ratings yet')+'</div><div class="game-review-list">'+(rows.length?rows.map(r=>'<div class="game-review-item"><div class="game-review-stars">'+starsText(r.rating)+'</div>'+(r.moderation_status==='pending'?'<em class="community-pending">PENDING REVIEW</em>':'')+'<div class="game-review-authorline">'+communityAuthorMarkup(r.author_name,r.user_id,adminIds)+'<span class="game-review-date">'+new Date(r.created_at).toLocaleDateString()+'</span></div><p>'+escapeCommunityText(r.review||'No written review.')+'</p><div class="game-review-actions">'+(r.moderation_status==='approved'?communityLikeButton('review',r.id,likeStats):'')+communityReportButton('review',r.id)+'</div></div>').join(''):'<div class="game-review-summary">Be the first to rate this game.</div>')+'</div>'+(memberIsSignedIn()?'<form class="game-review-form" id="gameReviewForm"><select name="rating" required><option value="">YOUR RATING</option><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Average</option><option value="2">2 — Poor</option><option value="1">1 — Very poor</option></select><textarea name="review" maxlength="500" placeholder="Write a short review (optional)…"></textarea><button type="submit">SAVE MY RATING</button></form>':'<button class="game-review-signin" type="button" data-auth-intent="rating">SIGN IN TO RATE THIS GAME</button>');
  const form=$('#gameReviewForm',target);
  if(form)form.addEventListener('submit',async e=>{
   e.preventDefault();
   if(!memberIsSignedIn()){openMemberAuth('rating');return}
   const b=form.querySelector('button');b.disabled=true;b.textContent='SAVING…';
-  const isModerator=await currentMemberIsModerator();
-  const {error:saveError}=await publicGamesClient.from('game_reviews').upsert({game_id:key,user_id:memberUser.id,author_name:memberDisplayName(memberUser),rating:Number(form.elements.rating.value),review:form.elements.review.value.trim(),moderation_status:isModerator?'approved':'pending'},{onConflict:'game_id,user_id'});
+  const isAdmin=await currentMemberIsAdmin();
+  const {error:saveError}=await publicGamesClient.from('game_reviews').upsert({game_id:key,user_id:memberUser.id,author_name:memberDisplayName(memberUser),rating:Number(form.elements.rating.value),review:form.elements.review.value.trim(),moderation_status:isAdmin?'approved':'pending'},{onConflict:'game_id,user_id'});
   if(saveError){b.disabled=false;b.textContent='SAVE MY RATING';b.title=saveError.message;return}
   renderGameReviews(key,target);
  });
@@ -3867,7 +3867,7 @@ function renderOnlineTic(){
  drawOnlineBoard();$('#ticGrid').addEventListener('click',function(e){const b=e.target.closest('[data-online-cell]');if(b)makeOnlineMove(Number(b.dataset.onlineCell))});
  setStatus(onlineTurn===onlineSymbol?'YOUR TURN':'THEIR TURN');if(onlineOver)finishOnlineBoard();
 }
-// One shared page size for built-in games and every moderator-approved upload.
+// One shared page size for built-in games and every admin-approved upload.
 const GAME_PAGE_SIZE=12;
 function updateGameCount(){
  const total=$$('#gameGrid .game-card').length;
@@ -4003,7 +4003,7 @@ function renderCommunityGuideShortcuts(games){
 }
 async function loadCommunityGames(){
  if(!publicGamesClient)return;
- // Fetch every moderator-approved upload, whether submitted by the site owner or a visitor.
+ // Fetch every admin-approved upload, whether submitted by the site owner or a visitor.
  // Bounded batches avoid API limits; the loop continues until every approved game is loaded.
  // All returned uploads then join the same 12-per-page game and guide sequence.
  const PAGE_SIZE=200;
