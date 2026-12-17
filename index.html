@@ -1095,18 +1095,12 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 :root[data-theme="dark"] .community-preview-card .community-author,:root[data-theme="dark"] .community-preview-card .community-date{color:#bdc9bb!important}
 @media(max-width:650px){.community-preview-heading{align-items:flex-start;flex-direction:column}.community-see-all{width:100%}.community-comment-form input{max-width:100%;width:100%;flex-basis:100%}.community-comment-form button{flex-basis:auto;width:100%}.community-feed{gap:8px}}
 
-/* High-contrast gold moderator identity in light theme. */
+/* Match the moderator label and star with one high-contrast gold treatment in light theme. */
 :root:not([data-theme="dark"]) .community-moderator-badge,
-.community-moderator-badge{
- color:#a66d00!important;
-}
 :root:not([data-theme="dark"]) .community-moderator-star,
-.community-moderator-star{
+:root:not([data-theme="dark"]) .community-moderator-label{
  color:#d49a00!important;
  text-shadow:0 0 1px #765000,0 1px 0 rgba(83,55,0,.28);
-}
-:root:not([data-theme="dark"]) .community-moderator-label{
- color:#8b5c00!important;
  font-weight:900;
 }
 </style>
