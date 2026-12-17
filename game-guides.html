@@ -161,7 +161,10 @@
  jump.hidden=false;
  games.forEach(function(entry,index){
   const id=entry[0],info=entry[1];
-  const anchor=(info.guide&&info.guide.anchor)||('built-in-guide-'+id);
+  const existing=Array.from(list.querySelectorAll('.built-in-guide-card')).find(function(card){
+   return card.dataset.builtInGuideId===String(id);
+  });
+  const anchor=existing?existing.id:((info.guide&&info.guide.anchor)||('built-in-guide-'+id));
   addJumpLink(anchor,info.title||id);
   list.appendChild(renderGuide(id,info,index));
  });
@@ -268,6 +271,8 @@
     offset+=PAGE_SIZE;
    }
    if(!data.length){
+    list.querySelectorAll('.community-guide-card').forEach(card=>card.remove());
+    jumpList.replaceChildren();jump.hidden=true;
     status.textContent='No community game guides are published yet. Every approved community game will appear here automatically.';
     return;
    }
