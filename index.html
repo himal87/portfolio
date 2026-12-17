@@ -4296,4 +4296,62 @@ function renderRiftRunner(){
  else restore();
 })();
 </script>
+
+<style id="community-contrast-layout-fix">
+/* Final theme overrides: keep every editable field readable in dark mode. */
+.community-comment-form{width:min(100%,680px);align-items:flex-end}
+.community-comment-form input{flex:1 1 0;width:76%;max-width:76%;min-width:0;min-height:44px;align-self:flex-end;padding:10px 12px;border:1px solid #b9c2b3;border-radius:4px;background:#fffefa;color:#202720;font:500 13px/1.5 Archivo,Arial,sans-serif}
+.community-comment-form button{flex:0 0 100px;min-height:44px;align-self:stretch;border-radius:4px}
+.community-comment,.community-preview-text,.community-preview-heading p{font-family:Archivo,Arial,sans-serif}
+.community-comment{font-size:13px;line-height:1.7}
+.game-review-form select,.game-review-form textarea,.community-composer textarea,.community-composer select{font:500 13px/1.5 Archivo,Arial,sans-serif}
+.game-review-form textarea::placeholder,.community-composer textarea::placeholder{color:#626b60;opacity:1}
+:root[data-theme="dark"] .game-review-form select,
+:root[data-theme="dark"] .game-review-form textarea,
+:root[data-theme="dark"] .community-composer textarea,
+:root[data-theme="dark"] .community-composer select,
+:root[data-theme="dark"] .community-comment-form input{
+ color:#f2f4e9!important;
+ background:#111a14!important;
+ border:1px solid #657866!important;
+ -webkit-text-fill-color:#f2f4e9!important;
+ caret-color:#f2f4e9!important;
+ color-scheme:dark;
+ font:500 13px/1.5 Archivo,Arial,sans-serif!important;
+ opacity:1!important;
+}
+:root[data-theme="dark"] .game-review-form select option,
+:root[data-theme="dark"] .community-composer select option{
+ color:#f2f4e9!important;background:#18231c!important
+}
+:root[data-theme="dark"] .game-review-form textarea::placeholder,
+:root[data-theme="dark"] .community-composer textarea::placeholder,
+:root[data-theme="dark"] .community-comment-form input::placeholder{
+ color:#bdc9b9!important;-webkit-text-fill-color:#bdc9b9!important;opacity:1!important
+}
+:root[data-theme="dark"] .community-comment{
+ color:#f1f4e9!important;background:#202d24!important;border-color:#586b5b!important
+}
+:root[data-theme="dark"] .community-preview-shell{
+ background:#17221b!important;border-color:#657966!important;color:#f3f5ec!important
+}
+:root[data-theme="dark"] .community-preview-heading h3,
+:root[data-theme="dark"] .community-preview-text,
+:root[data-theme="dark"] .community-preview-game{color:#f3f5ec!important}
+:root[data-theme="dark"] .community-preview-heading p,
+:root[data-theme="dark"] .community-comment-count,
+:root[data-theme="dark"] .community-read-link{color:#d4dfd1!important}
+:root[data-theme="dark"] .community-preview-card{
+ background:#202d24!important;border-color:#5b6e5e!important;color:#f3f5ec!important
+}
+@media(max-width:650px){
+ .community-comment-form{width:100%;flex-direction:column;align-items:stretch}
+ .community-comment-form input{width:100%;max-width:100%;flex:1 1 auto;align-self:stretch}
+ .community-comment-form button{width:100%;flex:0 0 auto}
+ .community-preview-shell{padding:14px}
+ .community-preview-heading{align-items:flex-start;flex-direction:column}
+ .community-see-all{width:100%}
+}
+</style>
+
 </body></html>
