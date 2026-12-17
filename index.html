@@ -1306,12 +1306,12 @@ const gameInfo=window.ONLINE_GAMES_CATALOGUE||{};
 if(!gameInfo.targettap){
  gameInfo.targettap={
   title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',
-  help:'Tap falling targets before they leave the arena. Reach the required hit goal before the countdown ends to win. Up to five targets can fall at once.',
+  help:'Tap falling targets to build your hit count before time runs out. Avoid red danger targets: the first hit costs one chance, and the second ends the game.',
   keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER'],score:'HITS',
   guide:{order:15,anchor:'target-tap',category:'REFLEX',tag:'MOUSE · TAP · KEYBOARD',
-   objective:'Tap falling targets before they leave the bottom of the arena. Reach the required hit target before the countdown ends to win; if time expires first, you lose.',
-   howToPlay:['Choose Easy, Medium or Hard, then press Start Game.','Tap or click falling bullseyes, stars, gems and orbs before they pass the bottom edge.','Watch HITS, TIME LEFT and TARGET TO WIN. Up to five targets can fall at once.','Reach the displayed hit goal before time expires to win; otherwise you lose.'],
-   tips:'Watch the full width of the arena and prioritise targets closest to the bottom.'}
+   objective:'Tap falling targets to reach the level goal before time runs out. Avoid red danger targets: the first hit costs one chance and the second ends the game.',
+   howToPlay:['Choose Easy, Medium or Hard, then press Start Game.','Tap or click the falling coloured targets to increase your hit count.','Avoid red danger targets. The first dangerous hit uses one chance; a second dangerous hit ends the round.','Reach the level goal before the countdown reaches zero.'],
+   tips:'Watch for red warning targets and leave them alone. Normal targets glow when successfully tapped.'}
  };
 }
 function renderBuiltInGuideShortcuts(){
