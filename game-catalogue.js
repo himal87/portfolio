@@ -1,9 +1,9 @@
 /* Shared built-in game catalogue.
    This is the single source used by the homepage game launcher and Game Guides.
    Adding a built-in game here makes it appear in Game Guides automatically.
-   For a detailed guide, add guide metadata (objective, howToPlay and tips).
-   If guide metadata is omitted, the guide page falls back to the game's help and keys.
-   Keep title, help and keys aligned with the current playable implementation. */
+   Every built-in game must include guide metadata (objective, howToPlay and tips).
+   Update the matching entry whenever gameplay, controls, win conditions or steps change.
+   Keep title, help, keys and guide metadata aligned with the current playable implementation. */
 (function(root){
  'use strict';
  const catalogue = {

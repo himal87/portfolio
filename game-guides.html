@@ -48,7 +48,10 @@
 
 <p class="topline"><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">BACK TO TOP ↑</a></p>
 </main><footer>© 2026 ONLINE GAMES · <a href="/">HOME</a> · <a href="/privacy.html">PRIVACY POLICY</a> · <a href="/terms.html">TERMS OF USE</a> · <a href="/#contact">CONTACT</a></footer>
-<script src="game-catalogue.js?v=20261217-guide-identity2"></script>
+<script>
+/* Load the current built-in gameplay and guide metadata instead of a stale cached copy. */
+document.write('<script src="game-catalogue.js?v=' + Date.now() + '"><\/script>');
+</script>
 <script>
 (function(){
  'use strict';
