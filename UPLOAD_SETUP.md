@@ -193,3 +193,12 @@ The bridge also provides `window.himalArcade.result('win')`, `window.himalArcade
 
 The bridge is installed automatically, but it cannot infer a win or loss from arbitrary game code. Each game must call the appropriate method at its real end-of-round condition. Games uploaded before this integration was deployed do not contain the injected bridge; re-upload those games to equip them automatically, or update their source to use the same reporting contract.
 
+
+
+## Updating an already uploaded game without duplicating its guide
+
+The signed-in upload library distinguishes **Upload a game** from **EDIT / UPDATE** on an existing saved game. A new upload creates a new `community_games` row and therefore a new guide. Editing an existing game updates that same row by its existing database ID; it does not insert another row. The Game Guides anchor remains `uploaded-game-<community_games.id>`, so changing a title, description, source file or guide text updates the existing guide at the same URL.
+
+When an owner saves an edit, a replacement HTML file (if selected) is stored under a fresh private object path. The existing `user_games` row and existing `community_games` row are updated to point to that version. The moderation trigger resets the public record to `pending`; the updated game is hidden from All Games until a moderator approves it again. The previous public object is removed, and the moderator publishes the new private source file on approval. Leaving the replacement-file field empty updates only the title, description or guide text.
+
+Apply `supabase/migrations/20261217010000_allow_owner_game_updates.sql` using the established migration process before enabling the update controls. It grants owners update access only to their own game records and files; owners cannot approve their own edits. This is a forward migration and does not change existing game IDs.
