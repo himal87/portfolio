@@ -16,17 +16,18 @@
 
 1. Review and apply `supabase/migrations/20261216174500_add_community_moderation.sql` to the production Supabase project.
 2. Apply `supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql` after the moderation migration. It enables public badge verification for author IDs already shown in community content.
-3. Sign in to the website with the owner account.
-4. Copy the owner user's UUID from Supabase Dashboard → Authentication → Users.
-5. Run in Supabase SQL Editor, replacing the placeholder:
+3. Apply `supabase/migrations/20261217041133_harden_public_moderator_badge_lookup.sql`. The exposed RPC runs as `SECURITY INVOKER`; its narrowly scoped privileged lookup stays in the non-exposed `private` schema.
+4. Sign in to the website with the owner account.
+5. Copy the owner user's UUID from Supabase Dashboard → Authentication → Users.
+6. Run in Supabase SQL Editor, replacing the placeholder:
    ```sql
    insert into private.moderation_admins (user_id)
    values ('YOUR_AUTH_USER_UUID')
    on conflict (user_id) do nothing;
    ```
-6. Deploy the GitHub branch after merging the PR, then open `https://himalkoirala.com.np/moderation.html`.
-7. Sign in. The page verifies permission through `is_current_user_moderator()`.
-8. Test with a separate ordinary account before reopening public submissions.
+7. Deploy the GitHub branch after merging the PR, then open `https://himalkoirala.com.np/moderation.html`.
+8. Sign in. The page verifies permission through `is_current_user_moderator()`.
+9. Test with a separate ordinary account before reopening public submissions.
 
 ## Set or recover the moderator password
 
