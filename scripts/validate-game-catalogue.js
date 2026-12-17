@@ -10,7 +10,7 @@ const guideHtml = read('game-guides.html');
 const uploadHtml = read('upload.html');
 const moderationHtml = read('moderation.html');
 const uploadDocs = read('UPLOAD_SETUP.md');
-const guideBaseMigration = read('supabase/migrations/20261216154950_add_uploaded_game_guide_details.sql');
+const guideBaseMigration = read('supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql');
 const guideFollowupMigration = read('supabase/migrations/20261217000000_allow_optional_community_game_guide_text.sql');
 
 const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="([^"]+)"/g)]
