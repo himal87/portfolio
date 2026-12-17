@@ -46,7 +46,9 @@ const homepageApprovedCommunityGuideLinksAreDynamic =
   indexHtml.includes("link.dataset.communityGuideLink=game.id") &&
   indexHtml.includes("guideLinks.appendChild(link)") &&
   indexHtml.includes("renderCommunityGuideShortcuts(data);") &&
-  indexHtml.indexOf("renderCommunityGuideShortcuts(data);") < indexHtml.indexOf("if(!data.length)return;", indexHtml.indexOf("async function loadCommunityGames"));
+  indexHtml.indexOf("renderCommunityGuideShortcuts(data);") < indexHtml.indexOf("const grid=$('#gameGrid');", indexHtml.indexOf("async function loadCommunityGames")) &&
+  indexHtml.includes("grid.querySelectorAll('.community-game-card').forEach(card=>card.remove())") &&
+  indexHtml.includes("card.dataset.communityGameId=String(game.id)");
 
 const homepageBuiltInGuideLinksAreDynamic =
   indexHtml.includes('function renderBuiltInGuideShortcuts()') &&
@@ -68,11 +70,12 @@ const staticStickmanJumpLinkExists =
   guideHtml.includes('<a href="#stickman-battle">Stickman Battle</a>');
 
 const builtInJumpLinksAvoidDuplicates =
-  guideHtml.includes("return link.getAttribute('href')===href;") &&
+  guideHtml.includes("return item.getAttribute('href')===href;") &&
   guideHtml.includes("jumpList.appendChild(stickmanJump);");
 
 const rendererPreservesStaticGuides =
-  guideHtml.includes("if(existing&&existing.classList.contains('built-in-guide-card'))return existing;") &&
+  guideHtml.includes("existingByAnchor&&existingByAnchor.classList.contains('built-in-guide-card')") &&
+  guideHtml.includes('article.id=stableArticleId;') &&
   guideHtml.includes('Additional built-in guides could not be loaded. The Stickman Battle guide above remains available.');
 
 const communityGuideFallbacksExist =
@@ -125,7 +128,7 @@ const ownerEditKeepsExistingCommunityId =
   uploadHtml.includes('game.community_game.id') &&
   uploadHtml.includes("client.from('community_games').update(publicValues)") &&
   uploadHtml.includes("client.from('community_games').insert(publicValues)") &&
-  uploadHtml.includes('The guide keeps the same identity and URL.');
+  uploadHtml.includes('Saving changes keeps its existing guide identity.');
 const ownerUpdatePolicyExists =
   read('supabase/migrations/20261217010000_allow_owner_game_updates.sql').includes('Owners can update their own uploaded games') &&
   read('supabase/migrations/20261217010000_allow_owner_game_updates.sql').includes("moderation_status='pending'") &&
