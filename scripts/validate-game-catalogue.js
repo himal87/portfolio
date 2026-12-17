@@ -17,7 +17,7 @@ const guideRefreshWorkflow = read('.github/workflows/validate-game-catalogue.yml
 const updatePermissionsMigration = read('supabase/migrations/20261217010000_restrict_uploaded_game_updates_to_moderators.sql');
 const guideBaseMigration = read('supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql');
 const guideFollowupMigration = read('supabase/migrations/20261217000000_allow_optional_community_game_guide_text.sql');
-const moderatorBadgeMigration = read('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql');
+const moderatorBadgeMigration = read('supabase/migrations/20261217041040_add_public_moderator_badge_lookup.sql');
 const moderatorBadgeHardeningMigration = read('supabase/migrations/20261217041133_harden_public_moderator_badge_lookup.sql');
 const moderatorSubmissionPolicyMigration = read('supabase/migrations/20261217043127_publish_moderator_authored_content.sql');
 const moderatorPolicyInitplanMigration = read('supabase/migrations/20261217043319_optimize_moderator_policy_auth_initplans.sql');
@@ -187,8 +187,8 @@ const moderatorAuthorBadgesAreServerVerified =
   moderatorPolicyInitplanMigration.includes('Members and moderators submit comments according to role') &&
   guideRefreshWorkflow.includes('community-moderator-badge') &&
   guideRefreshWorkflow.includes('supabase/migrations/20261217043127_publish_moderator_authored_content.sql') &&
-  guideRefreshWorkflow.includes('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql') &&
-  moderationDocs.includes('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql');
+  guideRefreshWorkflow.includes('supabase/migrations/20261217041040_add_public_moderator_badge_lookup.sql') &&
+  moderationDocs.includes('supabase/migrations/20261217041040_add_public_moderator_badge_lookup.sql');
 
 const homepageBuiltInGuideLinksAreDynamic =
   indexHtml.includes('function renderBuiltInGuideShortcuts()') &&
