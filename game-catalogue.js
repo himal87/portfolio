@@ -25,7 +25,7 @@
 };
  const guideData = {
   "2048": {
-    "order": 10,
+    "order": 12,
     "anchor": "game-2048",
     "category": "NUMBER PUZZLE",
     "tag": "ARROWS · WASD",
@@ -131,7 +131,7 @@
     "tips": "Read a number together with the covered squares around it. If a one touches exactly one unopened square, that square must contain a mine; mark it. If all mines indicated by a number are already flagged, its other covered neighbours are safe. Avoid guessing when another clue can resolve the area."
   },
   "word": {
-    "order": 8,
+    "order": 10,
     "anchor": "word-scramble",
     "category": "WORD PUZZLE",
     "tag": "TYPE · ENTER · 60 SECONDS",
@@ -144,7 +144,7 @@
     "tips": "Look for common letter pairs, prefixes and endings. Separate vowels from consonants, then test likely word shapes that match the clue. Do not spend the whole timer on one difficult answer; make a reasoned attempt and keep moving. Check that every supplied letter is used once before submitting."
   },
   "space": {
-    "order": 9,
+    "order": 11,
     "anchor": "space-defender",
     "category": "ARCADE SHOOTER",
     "tag": "ARROWS / A D · SPACE",
@@ -157,7 +157,7 @@
     "tips": "Fire while repositioning rather than staying in one lane. Track the movement pattern of the nearest threats and move early to avoid being trapped at an edge. Aim at groups when their paths align. A clear escape route is more useful than holding a position that gives you a few extra shots."
   },
   "memory": {
-    "order": 11,
+    "order": 13,
     "anchor": "memory-match",
     "category": "MEMORY",
     "tag": "MOUSE · TAP",
@@ -170,7 +170,7 @@
     "tips": "Remember both the symbol and the position of every card you reveal. When a new card appears, compare it with all previously seen unmatched cards before choosing the second card. Work through the board in a consistent order so you can recall where earlier symbols appeared."
   },
   "reaction": {
-    "order": 12,
+    "order": 14,
     "anchor": "reaction-rush",
     "category": "REFLEX TEST",
     "tag": "START · WAIT · CLICK",
@@ -183,7 +183,7 @@
     "tips": "Keep your pointer or finger ready without pressing early. Look at the signal area rather than moving your attention around the screen. Use the same input method across all five rounds to keep the comparison consistent. Browser performance, display refresh rate, device input and system load can affect measured results."
   },
   "simon": {
-    "order": 13,
+    "order": 15,
     "anchor": "simon-says",
     "category": "SEQUENCE",
     "tag": "MOUSE · TAP",
@@ -196,7 +196,7 @@
     "tips": "Group the sequence into smaller chunks instead of memorising a long chain as unrelated flashes. Say the colours quietly or associate each pad with a position such as top-left or bottom-right. Wait for the cue sequence to finish before entering your response, and avoid rapid taps that can skip a pad."
   },
   "stickman": {
-    "order": 14,
+    "order": 16,
     "anchor": "stickman-battle",
     "category": "ACTION FIGHTER",
     "tag": "A / D · MOUSE · KEYBOARD",
@@ -212,7 +212,7 @@
     "tips": "Avoid standing still in front of the opponent. Use block or dodge to defend, then counter with a quick attack or combo. Save Force Strike for a clear opening and watch the energy meter so you know when it is available."
   },
   "targettap": {
-    "order": 15,
+    "order": 9,
     "anchor": "target-tap",
     "category": "REFLEX",
     "tag": "MOUSE · TAP · KEYBOARD",
