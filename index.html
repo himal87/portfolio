@@ -1169,9 +1169,9 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
    
     
   <nav class="more-games-wrap game-pagination" id="gamePagination" aria-label="Game collection pages" hidden>
- <button class="more-games-btn" type="button" data-game-page-step="-1" aria-label="Previous game page" disabled>← PREVIOUS</button>
- <span class="game-page-indicator" data-game-page-indicator aria-live="polite">PAGE <span data-game-page-number>1</span> OF <span data-game-page-total>1</span></span>
- <button class="more-games-btn" type="button" data-game-page-step="1" aria-label="Next game page">NEXT →</button>
+ <button class="more-games-btn" type="button" data-game-page-step="-1" aria-label="Previous game page" disabled>PREVIOUS</button>
+ <span class="game-page-indicator" data-game-page-indicator aria-live="polite"><span data-game-page-number>1</span>/<span data-game-page-total>1</span></span>
+ <button class="more-games-btn" type="button" data-game-page-step="1" aria-label="Next game page">NEXT</button>
 </nav>
   <div class="no-results" id="noResults">Nothing in the collection matches that search.</div>
  </section><section class="guide-promo" id="gameGuides" aria-labelledby="gameGuidesTitle">
@@ -1180,7 +1180,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 <a href="/game-guides.html#neon-snake">Neon Snake <span>↗</span></a><a href="/game-guides.html#chess">Chess <span>↗</span></a><a href="/game-guides.html#tic-tac-toe">Tic Tac Toe <span>↗</span></a><a href="/game-guides.html#ludo">Ludo <span>↗</span></a><a href="/game-guides.html#block-breaker">Block Breaker <span>↗</span></a><a href="/game-guides.html#three-cup-shuffle">Three-Cup Shuffle <span>↗</span></a><a href="/game-guides.html#stickman-battle">Stickman Battle <span>↗</span></a><a href="/game-guides.html#minefield">Minefield <span>↗</span></a><a href="/game-guides.html#target-tap">Target Tap <span>↗</span></a><a href="/game-guides.html#rift-runner">Rift Runner <span>↗</span></a><a href="/game-guides.html#word-scramble">Word Scramble <span>↗</span></a><a href="/game-guides.html#space-defender">Space Defender <span>↗</span></a><a hidden href="/game-guides.html#game-2048">2048 <span>↗</span></a><a hidden href="/game-guides.html#memory-match">Memory Match <span>↗</span></a><a hidden href="/game-guides.html#reaction-rush">Reaction Rush <span>↗</span></a><a hidden href="/game-guides.html#simon-says">Simon Says <span>↗</span></a>
 </div>
 <div class="game-pagination guide-promo-pagination" id="guidePageIndicator" role="status" aria-live="polite" hidden>
- <span class="game-page-indicator" data-game-page-indicator>PAGE <span data-game-page-number>1</span> OF <span data-game-page-total>1</span></span>
+ <span class="game-page-indicator" data-game-page-indicator>PAGE: <span data-game-page-number>1</span>/<span data-game-page-total>1</span></span>
 </div>
 <p class="community-report-note"><strong>Community note</strong><span>Posts, comments, reviews and uploaded games are submitted by visitors. Report content that appears unsafe, unlawful or rights-infringing using the REPORT control or the <a href="/?contact=1">contact form</a>.</span></p>
 </section>
@@ -4585,74 +4585,88 @@ syncSectionNavigationFromUrl();
 
 
 <style id="pagination-center-and-contrast">
-/* Center the complete Previous / page / Next group as one compact unit. */
-#gamePagination.game-pagination{
- width:100%;
- display:flex!important;
- flex-direction:row;
+/* The guide indicator is the fixed centerline reference for both sections. */
+#gamePagination.game-pagination:not([hidden]){
+ width:max-content;
+ max-width:100%;
+ display:grid!important;
+ grid-template-columns:82px auto 82px;
  align-items:center;
- justify-content:center!important;
- flex-wrap:nowrap;
- gap:12px;
- margin-left:auto;
- margin-right:auto;
+ justify-content:center;
+ column-gap:12px;
+ margin:17px auto 4px;
+ min-height:44px;
 }
 #gamePagination .more-games-btn{
+ width:82px;
+ min-width:82px;
+ min-height:34px;
  display:inline-flex;
  align-items:center;
  justify-content:center;
- flex:0 0 auto;
- min-width:76px;
- min-height:34px;
- padding:7px 10px;
- gap:6px;
+ padding:7px 8px;
  border-radius:2px;
  font:800 11px/1 Archivo,Arial,sans-serif;
  letter-spacing:.045em;
+ white-space:nowrap;
 }
 #gamePagination .more-games-btn:disabled{opacity:.76}
-#gamePagination .game-page-indicator,
-#guidePageIndicator .game-page-indicator{
+#gamePagination .game-page-indicator{
  display:inline-flex;
  align-items:baseline;
  justify-content:center;
- gap:5px;
+ gap:2px;
  min-width:0;
  white-space:nowrap;
  color:#202720;
- font:800 13px/1.25 'IBM Plex Mono',monospace;
- letter-spacing:.055em;
+ font:800 16px/1.2 'IBM Plex Mono',monospace;
+ letter-spacing:.015em;
  text-align:center;
-}
-#gamePagination [data-game-page-number],
-#guidePageIndicator [data-game-page-number]{
- color:#b53628;
- font-size:18px;
- font-weight:800;
-}
-#gamePagination [data-game-page-total],
-#guidePageIndicator [data-game-page-total]{
- color:#202720;
- font-size:14px;
- font-weight:800;
 }
 #guidePageIndicator.game-pagination{
  width:100%;
  display:flex;
  justify-content:center;
  align-items:center;
- margin-left:auto;
- margin-right:auto;
+ margin:14px 0 0;
+ min-height:44px;
+}
+#guidePageIndicator .game-page-indicator{
+ display:inline-flex;
+ align-items:baseline;
+ justify-content:center;
+ gap:3px;
+ min-width:0;
+ white-space:nowrap;
+ color:#202720;
+ font:800 15px/1.25 'IBM Plex Mono',monospace;
+ letter-spacing:.045em;
+ text-align:center;
+}
+#gamePagination [data-game-page-number],
+#guidePageIndicator [data-game-page-number]{
+ color:#b53628;
+ font-size:19px;
+ font-weight:800;
+}
+#gamePagination [data-game-page-total],
+#guidePageIndicator [data-game-page-total]{
+ color:#202720;
+ font-size:16px;
+ font-weight:800;
 }
 @media(max-width:420px){
- #gamePagination.game-pagination{gap:8px}
- #gamePagination .more-games-btn{min-width:70px;padding:7px 8px;font-size:10px}
- #gamePagination .game-page-indicator,
- #guidePageIndicator .game-page-indicator{font-size:12px;gap:4px}
+ #gamePagination.game-pagination:not([hidden]){
+  grid-template-columns:76px auto 76px;
+  column-gap:8px;
+ }
+ #gamePagination .more-games-btn{width:76px;min-width:76px;padding:7px 6px;font-size:10px}
+ #gamePagination .game-page-indicator{font-size:15px}
+ #guidePageIndicator .game-page-indicator{font-size:14px}
  #gamePagination [data-game-page-number],
- #guidePageIndicator [data-game-page-number]{font-size:17px}
+ #guidePageIndicator [data-game-page-number]{font-size:18px}
  #gamePagination [data-game-page-total],
- #guidePageIndicator [data-game-page-total]{font-size:13px}
+ #guidePageIndicator [data-game-page-total]{font-size:15px}
 }
 </style>
 
