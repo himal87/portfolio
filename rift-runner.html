@@ -171,7 +171,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
  let renderer,scene,camera,characterRoot,rig,mixer,currentAction=null,currentClip="";
  let runAction=null,idleAction=null,jumpAction=null,runningJumpAction=null;
- let shadow=null,previous=performance.now(),failed=false;
+ let shadow=null,previous=performance.now(),failed=false,visibleFrameCount=0;
  const state=()=>window.__rift3dState||null;
 
  function setAction(name){
@@ -181,12 +181,12 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
    "Man_Jump":jumpAction,
    "Man_RunningJump":runningJumpAction
   };
-  const next=clips[name];
+  const next=clips[name]||jumpAction||idleAction;
   if(!next||currentClip===name)return;
   next.reset();
   next.enabled=true;
   next.setEffectiveWeight(1);
-  next.setEffectiveTimeScale(name==="Man_Run"&&state()&&state().dash?1.22:1);
+  next.setEffectiveTimeScale(name==="Man_Run"&&state()&&state().dash?1.2:1);
   if(name==="Man_Idle"||name==="Man_Run"){
    next.setLoop(THREE.LoopRepeat,Infinity);
    next.clampWhenFinished=false;
@@ -195,8 +195,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
    next.clampWhenFinished=true;
   }
   next.play();
-  if(currentAction)currentAction.crossFadeTo(next,.13,false);
-  else next.fadeIn(.13);
+  if(currentAction)currentAction.crossFadeTo(next,.14,false);
+  else next.fadeIn(.14);
   currentAction=next;
   currentClip=name;
  }
@@ -210,10 +210,19 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
  async function init(){
   scene=new THREE.Scene();
-  camera=new THREE.OrthographicCamera(0,W,H,0,.1,100);
-  camera.position.set(W/2,H/2,45);
-  camera.lookAt(W/2,H/2,0);
-  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"});
+
+  // Use a centered camera and convert the game's top-left pixel coordinates
+  // explicitly. This avoids mixing the 2D canvas origin with Three.js world space.
+  camera=new THREE.OrthographicCamera(-W/2,W/2,H/2,-H/2,.1,200);
+  camera.position.set(0,0,75);
+  camera.lookAt(0,0,0);
+
+  renderer=new THREE.WebGLRenderer({
+   canvas,
+   alpha:true,
+   antialias:true,
+   powerPreference:"high-performance"
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.65));
   renderer.setSize(W,H,false);
   renderer.setClearColor(0x000000,0);
@@ -221,26 +230,42 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.12;
 
-  scene.add(new THREE.HemisphereLight(0xe8f5ff,0x263447,2.15));
-  const key=new THREE.DirectionalLight(0xfff4de,2.25);
-  key.position.set(-4,8,12);scene.add(key);
-  const rim=new THREE.DirectionalLight(0x7ff1d0,.72);
-  rim.position.set(8,3,-4);scene.add(rim);
+  scene.add(new THREE.HemisphereLight(0xe8f5ff,0x263447,2.25));
+  const key=new THREE.DirectionalLight(0xfff4de,2.5);
+  key.position.set(-5,9,14);
+  scene.add(key);
+  const fill=new THREE.DirectionalLight(0xffffff,1.1);
+  fill.position.set(5,4,10);
+  scene.add(fill);
+  const rim=new THREE.DirectionalLight(0x7ff1d0,.8);
+  rim.position.set(7,3,-8);
+  scene.add(rim);
 
-  const loader=new GLTFLoader();
-  const gltf=await loader.loadAsync(MODEL_URL);
+  const gltf=await new GLTFLoader().loadAsync(MODEL_URL);
   rig=gltf.scene;
-  rig.rotation.y=1.16;
+  rig.rotation.set(0,0,0);
+  rig.visible=true;
   rig.updateMatrixWorld(true);
-  const bounds=new THREE.Box3().setFromObject(rig);
-  const size=bounds.getSize(new THREE.Vector3());
-  const center=bounds.getCenter(new THREE.Vector3());
-  const targetHeight=112;
-  const scale=targetHeight/Math.max(size.y,.001);
+
+  // Normalize from the model's actual bounds, then put its feet at local y=0.
+  let bounds=new THREE.Box3().setFromObject(rig);
+  const dimensions=bounds.getSize(new THREE.Vector3());
+  const sourceHeight=dimensions.y;
+  if(!Number.isFinite(sourceHeight)||sourceHeight<.001){
+   throw new Error("The 3D character has no usable vertical model bounds.");
+  }
+  const scale=112/sourceHeight;
   rig.scale.setScalar(scale);
-  rig.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+  rig.updateMatrixWorld(true);
+  bounds=new THREE.Box3().setFromObject(rig);
+  const center=bounds.getCenter(new THREE.Vector3());
+  rig.position.x-=center.x;
+  rig.position.y-=bounds.min.y;
+  rig.position.z-=center.z;
+  rig.updateMatrixWorld(true);
 
   rig.traverse(node=>{
+   node.visible=true;
    if(!node.isMesh)return;
    node.castShadow=false;
    node.receiveShadow=false;
@@ -248,78 +273,119 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
    const mats=Array.isArray(node.material)?node.material:[node.material];
    mats.forEach(mat=>{
     if(!mat)return;
-    if("roughness" in mat)mat.roughness=Math.max(.38,mat.roughness||.5);
+    mat.visible=true;
+    if("roughness" in mat)mat.roughness=Math.max(.42,mat.roughness||.55);
     if("metalness" in mat)mat.metalness=0;
+    if("transparent" in mat&&mat.opacity>=.98)mat.transparent=false;
     mat.needsUpdate=true;
    });
   });
 
   characterRoot=new THREE.Group();
   characterRoot.add(rig);
+  characterRoot.visible=true;
   scene.add(characterRoot);
 
   const shadowGeometry=new THREE.CircleGeometry(1,32);
-  const shadowMaterial=new THREE.MeshBasicMaterial({color:0x06121a,transparent:true,opacity:.25,depthWrite:false});
+  const shadowMaterial=new THREE.MeshBasicMaterial({
+   color:0x06121a,
+   transparent:true,
+   opacity:.28,
+   depthWrite:false
+  });
   shadow=new THREE.Mesh(shadowGeometry,shadowMaterial);
   shadow.scale.set(22,5,1);
   shadow.position.z=-.35;
   scene.add(shadow);
 
   mixer=new THREE.AnimationMixer(rig);
-  const findClip=name=>gltf.animations.find(clip=>clip.name===name);
   const actionFor=name=>{
-   const clip=findClip(name);
+   const clip=gltf.animations.find(item=>item.name===name);
    return clip?mixer.clipAction(clip):null;
   };
   idleAction=actionFor("Man_Idle");
   runAction=actionFor("Man_Run");
   jumpAction=actionFor("Man_Jump");
   runningJumpAction=actionFor("Man_RunningJump");
-  if(!runAction||!jumpAction||!idleAction){
-   throw new Error("The downloaded character GLB is missing a required idle, run or jump clip.");
+  if(!idleAction||!runAction||!jumpAction){
+   throw new Error("The GLB is missing one of its required Idle, Run or Jump animation clips.");
   }
+
   setAction("Man_Idle");
-  window.__rift3dReady=true;
-  window.__rift3dAssetStatus="loaded";
+  window.__rift3dAssetStatus="model-loaded-waiting-for-visible-frame";
+  window.__rift3dLoadedClips=gltf.animations.map(clip=>clip.name);
   window.dispatchEvent(new CustomEvent("rift3dloaded"));
  }
 
  function frame(now){
   requestAnimationFrame(frame);
   if(failed||!renderer)return;
-  const dt=Math.min(.05,Math.max(0,(now-previous)/1000));previous=now;
+  const dt=Math.min(.05,Math.max(0,(now-previous)/1000));
+  previous=now;
   if(mixer)mixer.update(dt);
+
   const s=state();
   if(characterRoot&&s){
    const moving=Math.abs(s.vx)>42;
    const inAir=s.active&&!s.grounded;
-   const clip=!s.active?"Man_Idle":inAir?(moving&&runningJumpAction?"Man_RunningJump":"Man_Jump"):(moving?"Man_Run":"Man_Idle");
+   const clip=!s.active
+    ?"Man_Idle"
+    :inAir
+      ?(moving&&runningJumpAction?"Man_RunningJump":"Man_Jump")
+      :(moving?"Man_Run":"Man_Idle");
    setAction(clip);
-   characterRoot.position.set(s.x-s.camera+s.w/2,H-(s.y+s.h)+1,0);
-   characterRoot.rotation.y=s.facing>=0?1.16:-1.16;
+
+   const screenX=s.x-s.camera+s.w/2;
+   const screenBottom=s.y+s.h;
+   characterRoot.position.set(screenX-W/2,H/2-screenBottom+1,0);
+
+   // Quaternius characters face along their local Z axis; rotate to a side view.
+   characterRoot.rotation.set(0,s.facing>=0?Math.PI/2:-Math.PI/2,0);
    characterRoot.visible=!s.flash;
+
    if(shadow){
-    shadow.position.x=s.x-s.camera+s.w/2;
-    shadow.position.y=H-(s.y+s.h)+1;
+    shadow.position.x=screenX-W/2;
+    shadow.position.y=H/2-screenBottom+1;
     shadow.visible=s.grounded;
-    shadow.scale.x=22;
-    shadow.scale.y=5;
+    shadow.scale.set(22,5,1);
    }
   }else if(characterRoot){
    characterRoot.visible=false;
    if(shadow)shadow.visible=false;
   }
-  renderer.render(scene,camera);
+
+  try{
+   renderer.render(scene,camera);
+   if(characterRoot&&s&&renderer.info.render.calls>0){
+    visibleFrameCount++;
+    if(!window.__rift3dReady&&visibleFrameCount>=2){
+     window.__rift3dReady=true;
+     window.__rift3dAssetStatus="visible";
+     console.info("Rift Runner 3D character is rendered.",{
+      clips:window.__rift3dLoadedClips,
+      drawCalls:renderer.info.render.calls
+     });
+    }
+   }
+  }catch(error){
+   failed=true;
+   window.__rift3dReady=false;
+   window.__rift3dAssetStatus="render-failed";
+   window.__rift3dError=String(error&&error.message||error);
+   console.warn("Rift Runner 3D render failed; using the built-in fallback character.",error);
+  }
  }
 
  window.__rift3dReady=false;
  window.__rift3dAssetStatus="loading";
+ window.__rift3dError=null;
  window.addEventListener("resize",resize,{passive:true});
  init().catch(error=>{
   failed=true;
   window.__rift3dReady=false;
-  window.__rift3dAssetStatus="fallback";
-  console.warn("Rift Runner 3D character could not load; retaining the built-in character.",error);
+  window.__rift3dAssetStatus="load-failed";
+  window.__rift3dError=String(error&&error.message||error);
+  console.warn("Rift Runner 3D character failed to load; using the built-in fallback character.",error);
  });
  requestAnimationFrame(frame);
 })();
