@@ -21,11 +21,12 @@
  simon:{title:'Simon Says',icon:'SS',sub:'REFLEX / SEQUENCE',help:'Watch the coloured pads light up, then repeat the sequence in the same order. Each successful round adds one more step.',keys:['MOUSE / TAP'],score:'LEVEL'},
  stickman:{title:'Stickman Battle',icon:'SB',sub:'ACTION / PHYSICS FIGHTER',help:'Defeat the CPU opponent in the arena. Move with A/D or mouse movement, jump with W, block and parry with S, kick with F, use quick punches with J or left click, combos with K or middle click, heavy strikes with L or right click, dodge with Shift, and use Force Strike with E or the lightning button. Choose Easy (60%), Medium (80%) or Hard (100%).',keys:['A / D MOVE','MOUSE MOVE','W JUMP','S BLOCK / PARRY','F KICK','J / LEFT CLICK PUNCH','K / MIDDLE CLICK COMBO','L / RIGHT CLICK HEAVY','SHIFT DODGE','E / LIGHTNING FORCE'],score:'WINS'},
  chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'},
- targettap:{title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',help:'Timed Easy, Medium and Hard modes challenge you to hit their required totals before time runs out. Unlimited starts at Medium intensity, increases falling-object speed, density and danger frequency, and runs without a target quota or time limit. The first danger hit removes one life; the second ends the run. Cancel or exit to stop early.',keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER','CANCEL RUN'],score:'HITS'}
+ targettap:{title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',help:'Timed Easy, Medium and Hard modes challenge you to hit their required totals before time runs out. Unlimited starts at Medium intensity, increases falling-object speed, density and danger frequency, and runs without a target quota or time limit. The first danger hit removes one life; the second ends the run. Cancel or exit to stop early.',keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER','CANCEL RUN'],score:'HITS'},
+ rift:{title:'Rift Runner',icon:'RR',sub:'ADVENTURE / PLATFORMER',help:'Cross three fractured worlds. Collect at least five rift shards in each stage to open the portal. Move with A/D or the arrow keys, jump with W/Up/Space and dash with Shift. Defeat roaming creatures by landing on them, avoid spikes, activate checkpoints and preserve your hearts across the full adventure. The original canvas-drawn character is the only player renderer. A short left-click gives a small step left; hold the left mouse button to keep moving left. A short right-click gives a small step right; hold the right mouse button to keep moving right. While one direction is being held, clicking the opposite mouse button triggers an immediate jump without cancelling the held movement. After collecting enough shards and reaching the portal, press Enter at the NEXT WORLD screen to enter the next stage; clicking NEXT WORLD also works. Keyboard and mobile touch controls remain available. The Sound On/Off toggle sits at the top and starts enabled.',keys:['LEFT-CLICK: STEP LEFT / HOLD: MOVE LEFT','RIGHT-CLICK: STEP RIGHT / HOLD: MOVE RIGHT','OPPOSITE CLICK WHILE MOVING: JUMP','ENTER: NEXT WORLD AFTER CLEAR','A / D OR ← →','W / ↑ / SPACE JUMP','SHIFT DASH','TOUCH CONTROLS','3 WORLDS / 5 SHARDS EACH'],score:'SCORE'}
 };
  const guideData = {
   "2048": {
-    "order": 11,
+    "order": 12,
     "anchor": "game-2048",
     "category": "NUMBER PUZZLE",
     "tag": "ARROWS · WASD",
@@ -144,7 +145,7 @@
     "tips": "Look for common letter pairs, prefixes and endings. Separate vowels from consonants, then test likely word shapes that match the clue. Do not spend the whole timer on one difficult answer; make a reasoned attempt and keep moving. Check that every supplied letter is used once before submitting."
   },
   "space": {
-    "order": 10,
+    "order": 11,
     "anchor": "space-defender",
     "category": "ARCADE SHOOTER",
     "tag": "ARROWS / A D · SPACE",
@@ -157,7 +158,7 @@
     "tips": "Fire while repositioning rather than staying in one lane. Track the movement pattern of the nearest threats and move early to avoid being trapped at an edge. Aim at groups when their paths align. A clear escape route is more useful than holding a position that gives you a few extra shots."
   },
   "memory": {
-    "order": 12,
+    "order": 13,
     "anchor": "memory-match",
     "category": "MEMORY",
     "tag": "MOUSE · TAP",
@@ -170,7 +171,7 @@
     "tips": "Remember both the symbol and the position of every card you reveal. When a new card appears, compare it with all previously seen unmatched cards before choosing the second card. Work through the board in a consistent order so you can recall where earlier symbols appeared."
   },
   "reaction": {
-    "order": 13,
+    "order": 14,
     "anchor": "reaction-rush",
     "category": "REFLEX TEST",
     "tag": "START · WAIT · CLICK",
@@ -183,7 +184,7 @@
     "tips": "Keep your pointer or finger ready without pressing early. Look at the signal area rather than moving your attention around the screen. Use the same input method across all five rounds to keep the comparison consistent. Browser performance, display refresh rate, device input and system load can affect measured results."
   },
   "simon": {
-    "order": 14,
+    "order": 15,
     "anchor": "simon-says",
     "category": "SEQUENCE",
     "tag": "MOUSE · TAP",
@@ -196,7 +197,7 @@
     "tips": "Group the sequence into smaller chunks instead of memorising a long chain as unrelated flashes. Say the colours quietly or associate each pad with a position such as top-left or bottom-right. Wait for the cue sequence to finish before entering your response, and avoid rapid taps that can skip a pad."
   },
   "stickman": {
-    "order": 15,
+    "order": 16,
     "anchor": "stickman-battle",
     "category": "ACTION FIGHTER",
     "tag": "A / D · MOUSE · KEYBOARD",
@@ -225,6 +226,24 @@
       "Unlimited starts at Medium intensity and ramps quickly toward twice Hard falling speed. After that, speed, spawn frequency, simultaneous targets and danger frequency continue increasing slowly."
     ],
     "tips": "Prioritise safe targets while keeping the red danger symbols in view. In Unlimited, the rising object density and speed become the main challenge; save your two lives by avoiding every danger target. The elapsed clock and hit counter keep running for the entire session."
+  },
+  "rift": {
+    "order": 10,
+    "anchor": "rift-runner",
+    "category": "ADVENTURE PLATFORMER",
+    "tag": "LEFT / RIGHT CLICK · HOLD TO MOVE",
+    "objective": "Complete the three-stage Rift Runner adventure. Each world contains more than five glowing rift shards; collect at least five in the current stage to unlock its portal. Reach the portal in all three worlds while keeping at least one heart. The score is built from collected shards, defeated creatures and stage-clear bonuses.",
+    "howToPlay": [
+      "Choose Easy, Medium or Hard before entering the game. The selected difficulty sets the hearts available for the entire three-world run and adjusts enemy speed.",
+      "Move with A and D or the arrow keys. Jump with W, Up or Space. Use Shift to dash through difficult sections; the dash has a short cooldown.",
+      "With the mouse, a short left-click gives a small step left and a short right-click gives a small step right. Hold the left button to keep moving left or hold the right button to keep moving right. Movement continues for as long as the direction button is held.",
+      "While moving continuously in one direction, click the opposite mouse button to jump immediately. The held direction continues unchanged until its own button is released.",
+      "After collecting at least five shards and reaching the portal, press Enter on the WORLD CLEARED / NEXT WORLD screen to enter the next stage. The NEXT WORLD button remains available as an alternative.",
+      "Collect the glowing shards as you travel. Land on roaming creatures from above to defeat them and earn bonus points; touching them from the side causes damage.",
+      "Avoid spike beds and open gaps. Activate the checkpoint in each world so a hit returns you to a safer position. Collect at least five shards, then touch the portal to continue.",
+      "Clear the Lumen Woods, Ember Foundry and Pale Sky to win the full adventure. On touch screens, use the four on-screen movement, jump and dash controls."
+    ],
+    "tips": "Use short mouse clicks for small corrections and hold a direction button for sustained movement. An opposite-direction click is reserved for an immediate jump and does not interrupt the direction already being held. Do not use Dash immediately after every jump; keep it ready for a wide gap or a crowded hazard section. The portal only checks the shards in the current world, so explore the upper platforms before leaving. Stomping an enemy is safer and more rewarding than running into it. The checkpoint preserves your progress in the current stage, but the hearts are shared across all three worlds. Sound starts enabled; use the SOUND ON control above the game to mute or re-enable effects."
   }
 };
  Object.keys(guideData).forEach(function(id){

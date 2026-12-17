@@ -6,6 +6,7 @@ A browser-based games collection hosted at **https://himalkoirala.com.np**.
 
 - `index.html` — homepage, game collection, game launchers, multiplayer interfaces and Community UI.
 - `three-cup-shuffle.html` — standalone Three-Cup Shuffle game embedded by the homepage.
+- `rift-runner.html` — original three-stage canvas platform adventure embedded by the homepage.
 - `upload.html` — account sign-in, HTML game publishing, private library, preview and deletion.
 - `supabase-config.js` — Supabase project URL and public publishable key.
 - `upload-setup.sql` — private user game library and Storage bucket.
@@ -24,7 +25,7 @@ Only a public publishable key belongs in browser code. Never commit a Supabase s
 
 ## Current features
 
-- Thirteen built-in browser games.
+- Sixteen built-in browser games, including Rift Runner's three-stage platform adventure.
 - Search, category filters and expandable game collection.
 - Featured and popular game sections.
 - Local game play and supported private multiplayer room flows.
@@ -43,7 +44,7 @@ The repository is configured for the custom domain `himalkoirala.com.np` using t
 
 - `privacy.html` — privacy notice for account, upload, community and enquiry data.
 - `terms.html` — terms for use, public community contributions and game submissions.
-- `game-guides.html` — original guides for all 13 built-in games plus guides loaded automatically for approved community uploads.
+- `game-guides.html` — original guides for all 16 built-in games plus guides loaded automatically for approved community uploads.
 - `sitemap.xml` and `robots.txt` — public-page discovery for search crawlers.
 - `ADSENSE_SETUP.md` — manual AdSense preparation, policy and launch checklist.
 
