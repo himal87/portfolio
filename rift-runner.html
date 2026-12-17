@@ -51,7 +51,7 @@ const LEVELS=[
 ];
 const themes={forest:{top:'#163a3b',bottom:'#091b27',far:'#224b4a',near:'#143632',ground:'#244d42',edge:'#88bd79',accent:'#73e1bd'},ember:{top:'#502a32',bottom:'#151621',far:'#6a3b43',near:'#37232d',ground:'#57383b',edge:'#d68b5d',accent:'#ffc06b'},sky:{top:'#1e3858',bottom:'#101a35',far:'#59758a',near:'#293a5b',ground:'#35445b',edge:'#a4c8d7',accent:'#b7d9ff'}};
 let state='intro',stage=0,level=null,player=null,camera=0,score=0,lives=config.hearts,shards=0,checkpoint=65,invuln=0,dashCooldown=0,dashTime=0,particles=[],labels=[],last=0,raf=0,clock=0,portalHint=0,shake=0,audio=null,sound=true;
-const input={left:false,right:false},mouse={rightMove:false,leftMove:false,lastRightClickAt:0,lastLeftClickAt:0,rightMoveTimer:null,leftMoveTimer:null},pressed={jump:false,dash:false},keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'},reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const input={left:false,right:false},mouse={leftHeld:false,rightHeld:false,leftTapRemaining:0,rightTapRemaining:0,leftDownAt:0,rightDownAt:0,leftIgnored:false,rightIgnored:false},pressed={jump:false,dash:false},keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'},reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function notify(action,extra){if(window.parent===window)return;try{window.parent.postMessage(Object.assign({channel:'himal-arcade-rift-runner',action:action},extra||{}),location.origin);}catch(error){}}
 function best(){try{return Number(localStorage.getItem('himalArcadeBest_rift')||0)||0;}catch(error){return 0;}}
@@ -71,7 +71,10 @@ function hurt(sourceX){if(invuln>0||state!=='running')return;lives=Math.max(0,li
 function update(dt){
  if(state!=='running'||!player||!level)return;
  clock+=dt;invuln=Math.max(0,invuln-dt);dashCooldown=Math.max(0,dashCooldown-dt);dashTime=Math.max(0,dashTime-dt);portalHint=Math.max(0,portalHint-dt);shake=Math.max(0,shake-dt);
- const dir=((input.right||mouse.rightMove)?1:0)-((input.left||mouse.leftMove)?1:0);
+ mouse.leftTapRemaining=Math.max(0,mouse.leftTapRemaining-dt);mouse.rightTapRemaining=Math.max(0,mouse.rightTapRemaining-dt);
+ const leftActive=input.left||mouse.leftHeld||mouse.leftTapRemaining>0;
+ const rightActive=input.right||mouse.rightHeld||mouse.rightTapRemaining>0;
+ const dir=(rightActive?1:0)-(leftActive?1:0);
  if(dir){player.facing=dir;player.vx+=(dir*285-player.vx)*Math.min(1,13*dt);}else if(!dashTime)player.vx*=Math.pow(.0008,dt);
  if(pressed.jump&&player.grounded){player.vy=-650;player.grounded=false;tone(430,.1,'triangle',.035);burst(player.x+17,player.y+48,'#a4e9c6',5,55);}
  if(pressed.dash&&dashCooldown<=0){dashTime=.16;dashCooldown=1.05;player.vx=player.facing*850;player.vy=Math.min(player.vy,30);burst(player.x+17,player.y+24,'#9df2d2',10,105);tone(620,.12,'sawtooth',.035);}
@@ -113,65 +116,60 @@ function loop(now){
 function setInput(name,value){if(name==='left'||name==='right')input[name]=value;if(value&&name==='jump')pressed.jump=true;if(value&&name==='dash')pressed.dash=true;}
 window.addEventListener('keydown',e=>{const c=e.code;if(['ArrowLeft','ArrowRight','ArrowUp','Space','ShiftLeft','ShiftRight'].includes(c))e.preventDefault();if(keyMap[c])setInput(keyMap[c],true);if(['ArrowUp','KeyW','Space'].includes(c)&&!e.repeat)setInput('jump',true);if(['ShiftLeft','ShiftRight'].includes(c)&&!e.repeat)setInput('dash',true);});
 window.addEventListener('keyup',e=>{if(keyMap[e.code])setInput(keyMap[e.code],false);});
-// Mouse inputs are applied on pointerdown; no single-click waiting timer is used.
-const MOUSE_REPEAT_WINDOW=280;
-const MOUSE_MOVE_RELEASE=260;
-const RIGHT_SINGLE_STEP=130;
-function clearMouseTimer(name){
- const timer=name==='right'?mouse.rightMoveTimer:mouse.leftMoveTimer;
- if(timer)clearTimeout(timer);
- if(name==='right')mouse.rightMoveTimer=null;
- else mouse.leftMoveTimer=null;
+// Mouse controls: a short click gives a small step; holding a button keeps
+// moving in that direction. Clicking the opposite button while moving jumps
+// immediately and leaves the original held direction untouched.
+const MOUSE_TAP_MAX_MS=180;
+const MOUSE_TAP_TOTAL_MS=.18;
+function currentMovementDirection(){
+ const left=input.left||mouse.leftHeld||mouse.leftTapRemaining>0;
+ const right=input.right||mouse.rightHeld||mouse.rightTapRemaining>0;
+ if(left!==right)return left?-1:1;
+ if(player&&Math.abs(player.vx)>70)return player.vx<0?-1:1;
+ return 0;
 }
-function startMouseDirection(name,duration){
- const key=name==='right'?'rightMove':'leftMove';
- clearMouseTimer(name);
- mouse[key]=true;
- const timer=setTimeout(()=>{
-  mouse[key]=false;
-  if(name==='right')mouse.rightMoveTimer=null;
-  else mouse.leftMoveTimer=null;
- },duration);
- if(name==='right')mouse.rightMoveTimer=timer;
- else mouse.leftMoveTimer=timer;
+function beginMouseDirection(name,direction){
+ if(state!=='running')return;
+ const current=currentMovementDirection();
+ if(current!==0&&current!==direction){
+  pressed.jump=true;
+  mouse[name+'Ignored']=true;
+  return;
+ }
+ mouse[name+'Ignored']=false;
+ mouse[name+'Held']=true;
+ mouse[name+'TapRemaining']=0;
+ mouse[name+'DownAt']=performance.now();
+}
+function endMouseDirection(name){
+ if(mouse[name+'Ignored']){
+  mouse[name+'Ignored']=false;
+  return;
+ }
+ if(!mouse[name+'Held'])return;
+ const heldFor=performance.now()-mouse[name+'DownAt'];
+ mouse[name+'Held']=false;
+ mouse[name+'DownAt']=0;
+ if(state==='running'&&heldFor<=MOUSE_TAP_MAX_MS){
+  mouse[name+'TapRemaining']=Math.max(mouse[name+'TapRemaining'],MOUSE_TAP_TOTAL_MS-heldFor/1000);
+ }
 }
 function stopMouseDirections(){
- clearMouseTimer('right');
- clearMouseTimer('left');
- mouse.rightMove=false;
- mouse.leftMove=false;
- mouse.lastRightClickAt=0;
- mouse.lastLeftClickAt=0;
+ ['left','right'].forEach(name=>{
+  mouse[name+'Held']=false;
+  mouse[name+'TapRemaining']=0;
+  mouse[name+'DownAt']=0;
+  mouse[name+'Ignored']=false;
+ });
 }
-canvas.addEventListener('pointerdown',e=>{
- if(e.pointerType!=='mouse')return;
- if(e.button===2){
-  e.preventDefault();
-  const now=performance.now();
-  const repeated=mouse.lastRightClickAt>0&&now-mouse.lastRightClickAt<=MOUSE_REPEAT_WINDOW;
-  mouse.lastRightClickAt=now;
-  startMouseDirection('right',repeated?MOUSE_MOVE_RELEASE:RIGHT_SINGLE_STEP);
-  return;
- }
- if(e.button!==0)return;
+canvas.addEventListener('mousedown',e=>{
+ if(e.button!==0&&e.button!==2)return;
  e.preventDefault();
- const now=performance.now();
- const interruptingRight=mouse.rightMove;
- const repeated=!interruptingRight&&mouse.lastLeftClickAt>0&&now-mouse.lastLeftClickAt<=MOUSE_REPEAT_WINDOW;
- mouse.lastLeftClickAt=now;
- if(repeated){
-  startMouseDirection('left',MOUSE_MOVE_RELEASE);
-  return;
- }
- // A fresh left click is always a jump immediately. If right-click movement
- // was active, cancel that mouse drive and remove horizontal velocity so the
- // jump begins at the current player position rather than after a delay.
- clearMouseTimer('right');
- mouse.rightMove=false;
- clearMouseTimer('left');
- mouse.leftMove=false;
- if(interruptingRight&&player)player.vx=0;
- if(state==='running')pressed.jump=true;
+ beginMouseDirection(e.button===0?'left':'right',e.button===0?-1:1);
+});
+window.addEventListener('mouseup',e=>{
+ if(e.button===0)endMouseDirection('left');
+ if(e.button===2)endMouseDirection('right');
 });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('blur',()=>{
