@@ -21,7 +21,14 @@ const unreferenced = Object.keys(catalogue).filter((id) => !cardIds.includes(id)
 const targetTapHasCard = indexHtml.includes('data-id="targettap"') && indexHtml.includes('15 / REFLEX');
 const targetTapHasPlayableRenderer =
   indexHtml.includes('function renderTargetTap()') &&
-  indexHtml.includes('targettap:renderTargetTap');
+  indexHtml.includes('targettap:renderTargetTap') &&
+  indexHtml.includes("if(!gameInfo.targettap)") &&
+  indexHtml.includes("openGame('targettap')") &&
+  indexHtml.includes('role="button" tabindex="0"');
+const targetTapGuideHasRuntimeFallback =
+  guideHtml.includes("if(!catalogue.targettap)") &&
+  guideHtml.includes("anchor:'target-tap'") &&
+  guideHtml.includes("Hit the moving target as many times as possible");
 const catalogueAssetsUseSameFreshVersion =
   indexHtml.includes('src="game-catalogue.js?v=20261217-targettap1"') &&
   guideHtml.includes('src="game-catalogue.js?v=20261217-targettap1"');
@@ -174,6 +181,7 @@ if (unreferenced.length) errors.push('Catalogue entries without a built-in game 
 if (invalid.length) errors.push('Catalogue entries missing title/help/keys: ' + invalid.join(', '));
 if (!targetTapHasCard || !cardIds.includes('targettap') || cardIds.length < 15) errors.push('The fifteenth Target Tap game card is missing.');
 if (!targetTapHasPlayableRenderer) errors.push('The fifteenth Target Tap game has no playable renderer.');
+if (!targetTapGuideHasRuntimeFallback) errors.push('Target Tap guide has no fallback when an older cached catalogue is served.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
 if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
 if (!homepageGameCountsMatchCards) errors.push('Homepage built-in game counts or SEO title do not match the number of built-in game cards.');
