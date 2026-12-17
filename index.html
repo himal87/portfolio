@@ -1170,7 +1170,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
     
   <nav class="more-games-wrap game-pagination" id="gamePagination" aria-label="Game collection pages" hidden>
  <button class="more-games-btn" type="button" data-game-page-step="-1" aria-label="Previous game page" disabled>← PREVIOUS</button>
- <span class="game-page-indicator" data-game-page-indicator aria-live="polite">PAGE 1 / 1</span>
+ <span class="game-page-indicator" data-game-page-indicator aria-live="polite">PAGE <span data-game-page-number>1</span> OF <span data-game-page-total>1</span></span>
  <button class="more-games-btn" type="button" data-game-page-step="1" aria-label="Next game page">NEXT →</button>
 </nav>
   <div class="no-results" id="noResults">Nothing in the collection matches that search.</div>
@@ -1180,7 +1180,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 <a href="/game-guides.html#neon-snake">Neon Snake <span>↗</span></a><a href="/game-guides.html#chess">Chess <span>↗</span></a><a href="/game-guides.html#tic-tac-toe">Tic Tac Toe <span>↗</span></a><a href="/game-guides.html#ludo">Ludo <span>↗</span></a><a href="/game-guides.html#block-breaker">Block Breaker <span>↗</span></a><a href="/game-guides.html#three-cup-shuffle">Three-Cup Shuffle <span>↗</span></a><a href="/game-guides.html#stickman-battle">Stickman Battle <span>↗</span></a><a href="/game-guides.html#minefield">Minefield <span>↗</span></a><a href="/game-guides.html#target-tap">Target Tap <span>↗</span></a><a href="/game-guides.html#rift-runner">Rift Runner <span>↗</span></a><a href="/game-guides.html#word-scramble">Word Scramble <span>↗</span></a><a href="/game-guides.html#space-defender">Space Defender <span>↗</span></a><a hidden href="/game-guides.html#game-2048">2048 <span>↗</span></a><a hidden href="/game-guides.html#memory-match">Memory Match <span>↗</span></a><a hidden href="/game-guides.html#reaction-rush">Reaction Rush <span>↗</span></a><a hidden href="/game-guides.html#simon-says">Simon Says <span>↗</span></a>
 </div>
 <div class="game-pagination guide-promo-pagination" id="guidePageIndicator" role="status" aria-live="polite" hidden>
- <span class="game-page-indicator" data-game-page-indicator>PAGE 1 / 1</span>
+ <span class="game-page-indicator" data-game-page-indicator>PAGE <span data-game-page-number>1</span> OF <span data-game-page-total>1</span></span>
 </div>
 <p class="community-report-note"><strong>Community note</strong><span>Posts, comments, reviews and uploaded games are submitted by visitors. Report content that appears unsafe, unlawful or rights-infringing using the REPORT control or the <a href="/?contact=1">contact form</a>.</span></p>
 </section>
@@ -3900,8 +3900,12 @@ function syncGuidePromoLinks(visibleCards,allCards){
  });
 }
 function updateGamePagination(pageCount){
- const label='PAGE '+(currentGamePage+1)+' / '+pageCount;
- document.querySelectorAll('[data-game-page-indicator]').forEach(node=>{node.textContent=label;});
+ document.querySelectorAll('[data-game-page-indicator]').forEach(node=>{
+  const current=node.querySelector('[data-game-page-number]');
+  const total=node.querySelector('[data-game-page-total]');
+  if(current)current.textContent=String(currentGamePage+1);
+  if(total)total.textContent=String(pageCount);
+ });
  document.querySelectorAll('.game-pagination').forEach(pager=>{
   pager.hidden=pageCount<=1;
   pager.querySelectorAll('[data-game-page-step]').forEach(button=>{
@@ -4576,6 +4580,67 @@ syncSectionNavigationFromUrl();
  .community-preview-shell{padding:14px}
  .community-preview-heading{align-items:flex-start;flex-direction:column}
  .community-see-all{width:100%}
+}
+</style>
+
+
+<style id="pagination-center-and-contrast">
+/* Keep Previous, page status and Next on one shared horizontal axis. */
+#gamePagination.game-pagination{
+ width:100%;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ align-items:center;
+ justify-content:stretch;
+ gap:10px;
+}
+#gamePagination .more-games-btn{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-width:0;
+ min-height:34px;
+ padding:7px 11px;
+ gap:6px;
+ border-radius:2px;
+ font:800 11px/1 Archivo,Arial,sans-serif;
+ letter-spacing:.045em;
+}
+#gamePagination .more-games-btn:first-child{justify-self:start}
+#gamePagination .more-games-btn:last-child{justify-self:end}
+#gamePagination .game-page-indicator,
+#guidePageIndicator .game-page-indicator{
+ display:inline-flex;
+ align-items:baseline;
+ justify-content:center;
+ gap:5px;
+ min-width:0;
+ white-space:nowrap;
+ color:#343a32;
+ font:700 12px/1.2 'IBM Plex Mono',monospace;
+ letter-spacing:.06em;
+ text-align:center;
+}
+#gamePagination [data-game-page-number],
+#guidePageIndicator [data-game-page-number]{
+ color:var(--red);
+ font-size:16px;
+ font-weight:800;
+}
+#guidePageIndicator.game-pagination{
+ width:100%;
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ justify-items:center;
+ align-items:center;
+}
+@media(max-width:420px){
+ #gamePagination.game-pagination{gap:5px}
+ #gamePagination .more-games-btn{padding:7px 8px;font-size:10px}
+ #gamePagination .game-page-indicator,
+ #guidePageIndicator .game-page-indicator{font-size:11px;gap:4px}
+ #gamePagination [data-game-page-number],
+ #guidePageIndicator [data-game-page-number]{font-size:15px}
 }
 </style>
 
