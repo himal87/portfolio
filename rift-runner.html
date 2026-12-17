@@ -56,7 +56,7 @@ const LEVELS=[
 ];
 const themes={forest:{top:'#163a3b',bottom:'#091b27',far:'#224b4a',near:'#143632',ground:'#244d42',edge:'#88bd79',accent:'#73e1bd'},ember:{top:'#502a32',bottom:'#151621',far:'#6a3b43',near:'#37232d',ground:'#57383b',edge:'#d68b5d',accent:'#ffc06b'},sky:{top:'#1e3858',bottom:'#101a35',far:'#59758a',near:'#293a5b',ground:'#35445b',edge:'#a4c8d7',accent:'#b7d9ff'}};
 let state='intro',stage=0,level=null,player=null,camera=0,score=0,lives=config.hearts,shards=0,checkpoint=65,invuln=0,dashCooldown=0,dashTime=0,particles=[],labels=[],last=0,raf=0,clock=0,portalHint=0,shake=0,audio=null,sound=true;
-const input={left:false,right:false},mouse={move:false,pointerId:null,backward:false,rightPointerId:null,rightClickAt:0,rightClickTimer:null},pressed={jump:false,dash:false},keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'},reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const input={left:false,right:false},mouse={move:false,pointerId:null,backward:false,rightClickAt:0,rightClickTimer:null},pressed={jump:false,dash:false},keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'},reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function notify(action,extra){if(window.parent===window)return;try{window.parent.postMessage(Object.assign({channel:'himal-arcade-rift-runner',action:action},extra||{}),location.origin);}catch(error){}}
 function best(){try{return Number(localStorage.getItem('himalArcadeBest_rift')||0)||0;}catch(error){return 0;}}
@@ -128,17 +128,11 @@ function setInput(name,value){if(name==='left'||name==='right')input[name]=value
 window.addEventListener('keydown',e=>{const c=e.code;if(['ArrowLeft','ArrowRight','ArrowUp','Space','ShiftLeft','ShiftRight'].includes(c))e.preventDefault();if(keyMap[c])setInput(keyMap[c],true);if(['ArrowUp','KeyW','Space'].includes(c)&&!e.repeat)setInput('jump',true);if(['ShiftLeft','ShiftRight'].includes(c)&&!e.repeat)setInput('dash',true);});
 window.addEventListener('keyup',e=>{if(keyMap[e.code])setInput(keyMap[e.code],false);});
 canvas.addEventListener('pointerdown',e=>{
- if(e.pointerType!=='mouse')return;
- if(e.button===0){
-  e.preventDefault();
-  mouse.move=true;
-  mouse.pointerId=e.pointerId;
-  try{canvas.setPointerCapture(e.pointerId);}catch(error){}
- }else if(e.button===2){
-  e.preventDefault();
-  mouse.rightPointerId=e.pointerId;
-  try{canvas.setPointerCapture(e.pointerId);}catch(error){}
- }
+ if(e.pointerType!=='mouse'||e.button!==0)return;
+ e.preventDefault();
+ mouse.move=true;
+ mouse.pointerId=e.pointerId;
+ try{canvas.setPointerCapture(e.pointerId);}catch(error){}
 });
 function stopMouseMove(e){
  if(mouse.pointerId===null||e&&e.pointerId!==mouse.pointerId)return;
@@ -147,14 +141,20 @@ function stopMouseMove(e){
  mouse.pointerId=null;
  try{if(canvas.hasPointerCapture(pointerId))canvas.releasePointerCapture(pointerId);}catch(error){}
 }
-function stopMouseBackward(e){
- if(mouse.rightPointerId===null||e&&e.pointerId!==mouse.rightPointerId)return;
+canvas.addEventListener('pointerup',e=>{if(e.button===0)stopMouseMove(e);});
+canvas.addEventListener('pointercancel',stopMouseMove);
+canvas.addEventListener('lostpointercapture',e=>{
+ if(mouse.pointerId===e.pointerId){mouse.move=false;mouse.pointerId=null;}
+});
+
+// Use the browser's completed secondary-click event, not pointer hold duration.
+// This makes short right-clicks register consistently across mouse devices.
+canvas.addEventListener('auxclick',e=>{
+ if(e.button!==2)return;
+ e.preventDefault();
  const now=performance.now();
- const repeated=mouse.rightClickAt>0&&now-mouse.rightClickAt<=360;
+ const repeated=mouse.rightClickAt>0&&now-mouse.rightClickAt<=850;
  mouse.rightClickAt=now;
- const pointerId=mouse.rightPointerId;
- mouse.rightPointerId=null;
- try{if(canvas.hasPointerCapture(pointerId))canvas.releasePointerCapture(pointerId);}catch(error){}
  if(repeated){
   mouse.backward=true;
  }else{
@@ -166,24 +166,12 @@ function stopMouseBackward(e){
   mouse.backward=false;
   mouse.rightClickAt=0;
   mouse.rightClickTimer=null;
- },420);
-}
-canvas.addEventListener('pointerup',e=>{
- if(e.button===0)stopMouseMove(e);
- if(e.button===2)stopMouseBackward(e);
-});
-canvas.addEventListener('pointercancel',e=>{
- stopMouseMove(e);
- if(mouse.rightPointerId===e.pointerId)mouse.rightPointerId=null;
-});
-canvas.addEventListener('lostpointercapture',e=>{
- if(mouse.pointerId===e.pointerId){mouse.move=false;mouse.pointerId=null;}
- if(mouse.rightPointerId===e.pointerId)mouse.rightPointerId=null;
+ },950);
 });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('blur',()=>{
  input.left=false;input.right=false;mouse.move=false;mouse.pointerId=null;
- mouse.backward=false;mouse.rightPointerId=null;mouse.rightClickAt=0;
+ mouse.backward=false;mouse.rightClickAt=0;
  if(mouse.rightClickTimer){clearTimeout(mouse.rightClickTimer);mouse.rightClickTimer=null;}
 });
 document.querySelectorAll('[data-control]').forEach(b=>{const name=b.dataset.control,release=e=>{if(e)e.preventDefault();setInput(name,false);b.classList.remove('is-held');};b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.setPointerCapture)b.setPointerCapture(e.pointerId);setInput(name,true);b.classList.add('is-held');});b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);b.addEventListener('contextmenu',e=>e.preventDefault());});
