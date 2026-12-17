@@ -17,7 +17,7 @@
 1. Review and apply `supabase/migrations/20261216174500_add_community_moderation.sql` to the production Supabase project.
 2. Apply `supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql` after the moderation migration. It enables public badge verification for author IDs already shown in community content.
 3. Apply `supabase/migrations/20261217041133_harden_public_moderator_badge_lookup.sql`. The exposed RPC runs as `SECURITY INVOKER`; its narrowly scoped privileged lookup stays in the non-exposed `private` schema.
-4. Apply `supabase/migrations/20261217043000_publish_moderator_authored_content.sql`. Registered moderators' own posts, comments and reviews publish immediately; ordinary members still enter the approval queue. Existing pending moderator-authored posts, comments and reviews are approved by this migration. Uploaded HTML games still require approval.
+4. Apply `supabase/migrations/20261217043127_publish_moderator_authored_content.sql`. Registered moderators' own posts, comments and reviews publish immediately; ordinary members still enter the approval queue. Existing pending moderator-authored posts, comments and reviews are approved by this migration. Uploaded HTML games still require approval.
 5. Sign in to the website with the owner account.
 6. Copy the owner user's UUID from Supabase Dashboard → Authentication → Users.
 7. Run in Supabase SQL Editor, replacing the placeholder:
