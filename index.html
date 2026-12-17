@@ -1310,8 +1310,8 @@ if(!gameInfo.targettap){
   help:'Tap falling targets to build your hit count before time runs out. Avoid red danger targets: the first hit costs one chance, and the second ends the game.',
   keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER'],score:'HITS',
   guide:{order:9,anchor:'target-tap',category:'REFLEX',tag:'MOUSE · TAP · KEYBOARD',
-   objective:'Reach 30 hits in 50 seconds on Easy, 35 hits in 45 seconds on Medium, or 40 hits in 40 seconds on Hard. Avoid red danger targets: the first hit costs one chance and the second ends the game.',
-   howToPlay:['Choose a level and press Start Game. Easy requires 30 hits in 50 seconds; Medium requires 35 hits in 45 seconds; Hard requires 40 hits in 40 seconds.','Tap or click the falling coloured targets to increase your hit count.','Avoid red danger targets. The first dangerous hit uses one chance; a second dangerous hit ends the round.','Reach the selected level goal before the countdown reaches zero.'],
+   objective:'Reach 30 hits in 50 seconds on Easy, 40 hits in 45 seconds on Medium, or 50 hits in 40 seconds on Hard. Avoid red danger targets: the first hit costs one chance and the second ends the game.',
+   howToPlay:['Choose a level and press Start Game. Easy requires 30 hits in 50 seconds; Medium requires 40 hits in 45 seconds; Hard requires 50 hits in 40 seconds.','Tap or click the falling coloured targets to increase your hit count.','Avoid red danger targets. The first dangerous hit uses one chance; a second dangerous hit ends the round.','Reach the selected level goal before the countdown reaches zero.'],
    tips:'Watch for red warning targets and leave them alone. Normal targets glow when successfully tapped.'}
  };
 }
@@ -2513,8 +2513,8 @@ function renderTargetTap(){
  const settings={
   // Double the target flow and raise fall speed modestly.
   easy:{duration:50,goal:30,speed:118,spawn:675,maxActive:10},
-  medium:{duration:45,goal:35,speed:162,spawn:525,maxActive:10},
-  hard:{duration:40,goal:40,speed:207,spawn:400,maxActive:10}
+  medium:{duration:45,goal:40,speed:162,spawn:525,maxActive:10},
+  hard:{duration:40,goal:50,speed:207,spawn:400,maxActive:10}
  }[gameDifficulty]||{duration:45,goal:22,speed:162,spawn:525,maxActive:10};
  const duration=settings.duration,goal=settings.goal;
  let timeLeft=duration,score=0,lives=2,phase='ready',timer=null,spawnTimer=null,lastFrame=0,raf=0;
