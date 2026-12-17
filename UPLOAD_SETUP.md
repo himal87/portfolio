@@ -195,10 +195,12 @@ The bridge is installed automatically, but it cannot infer a win or loss from ar
 
 
 
-## Updating an already uploaded game without duplicating its guide
+## Update permissions for visitor-uploaded games
 
-The signed-in upload library distinguishes **Upload a game** from **EDIT / UPDATE** on an existing saved game. A new upload creates a new `community_games` row and therefore a new guide. Editing an existing game updates that same row by its existing database ID; it does not insert another row. The Game Guides anchor remains `uploaded-game-<community_games.id>`, so changing a title, description, source file or guide text updates the existing guide at the same URL.
+A visitor can submit a game, preview their private copy, and delete their own submission. The upload page does not provide an edit or replacement-file control after submission. Contributors cannot change the saved game record or replace its uploaded HTML.
 
-When an owner saves an edit, a replacement HTML file (if selected) is stored under a fresh private object path. The existing `user_games` row and existing `community_games` row are updated to point to that version. The moderation trigger resets the public record to `pending`; the updated game is hidden from All Games until a moderator approves it again. The previous public object is removed, and the moderator publishes the new private source file on approval. Leaving the replacement-file field empty updates only the title, description or guide text.
+Only accounts listed in `private.moderation_admins` can update an existing `community_games` record. The moderator-only update policy is enforced by Supabase row-level security, not just by hiding a browser button. Moderators should update the existing row rather than insert a second one; keeping the same `community_games.id` preserves the guide URL `uploaded-game-<id>`. A moderator controls whether a changed upload remains approved or is returned to the pending queue.
 
-Apply `supabase/migrations/20261217010000_allow_owner_game_updates.sql` using the established migration process before enabling the update controls. It grants owners update access only to their own game records and files; owners cannot approve their own edits. This is a forward migration and does not change existing game IDs.
+Apply `supabase/migrations/20261217010000_restrict_uploaded_game_updates_to_moderators.sql` after the community-moderation migration. It removes contributor update access to their private library records, removes any old owner-update policies, and grants community-game updates only through the moderator allow-list. It does not grant contributors permission to approve or edit their own submissions.
+
+Built-in games are different: update their source and help text in the site's main code, keeping the existing key in `game-catalogue.js`. The guide renderer updates the matching built-in guide in place. Built-in code changes do not enter the visitor-upload approval queue and do not create another guide unless a genuinely new catalogue key is introduced.
