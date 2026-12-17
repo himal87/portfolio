@@ -20,7 +20,8 @@ create index if not exists user_games_user_created_idx
 
 alter table public.user_games enable row level security;
 revoke all on table public.user_games from anon;
-grant select, insert, update (title,description,storage_path,original_file_name,file_size), delete on table public.user_games to authenticated;
+grant select, insert, delete on table public.user_games to authenticated;
+revoke update (title,description,storage_path,original_file_name,file_size) on table public.user_games from authenticated;
 
 drop policy if exists "Users can read their own games" on public.user_games;
 create policy "Users can read their own games"
@@ -38,10 +39,6 @@ create policy "Users can delete their own games"
   using ((select auth.uid()) = user_id);
 
 drop policy if exists "Owners can update their own saved games" on public.user_games;
-create policy "Owners can update their own saved games"
-  on public.user_games for update to authenticated
-  using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id);
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('user-games', 'user-games', false, 5242880, array['text/html', 'application/xhtml+xml'])
