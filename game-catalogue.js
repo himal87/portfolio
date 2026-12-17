@@ -216,14 +216,14 @@
     "anchor": "target-tap",
     "category": "REFLEX",
     "tag": "MOUSE · TAP · KEYBOARD",
-    "objective": "hit the moving target as many times as possible before the round timer reaches zero. Each successful hit increases your score and moves the target to a new position. Your best score is saved on the device.",
+    "objective": "Tap falling targets before they leave the bottom of the arena. Reach the required hit target before the countdown ends to win; if time expires before you reach it, you lose. Up to five different target shapes can fall at once.",
     "howToPlay": [
-      "Choose Easy, Medium or Hard, then press START ROUND.",
-      "Tap or click the circular target whenever it appears in the arena. It moves to a new position after every successful hit.",
-      "Keep hitting targets until the timer reaches zero. Your total hits are shown above the arena.",
-      "Press PLAY AGAIN to start another round and try to beat your personal best."
+      "Choose Easy, Medium or Hard, then press START GAME.",
+      "Tap or click the falling bullseyes, stars, gems and orbs before they pass the bottom edge.",
+      "Watch HITS, TIME LEFT and TARGET TO WIN. The number and speed of falling targets increase as the countdown gets lower, up to five targets at once.",
+      "Reach the displayed hit goal before time expires to win. If the timer reaches zero before the goal, you lose."
     ],
-    "tips": "Keep your pointer or finger near the centre of the arena and watch for the target's new position after each hit. Use short, deliberate movements instead of large sweeps. Easy provides a larger target and more time; Hard makes the target smaller and shortens the round."
+    "tips": "Watch the full width of the arena and prioritise targets that are closest to the bottom. Do not chase one target while several others are falling. Easy gives you more time and a lower goal; Hard shortens the round and raises the required hit count."
   }
 };
  Object.keys(guideData).forEach(function(id){
