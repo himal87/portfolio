@@ -134,11 +134,11 @@ const bothPagesFetchFreshGuideMetadata =
   indexHtml.includes("game-catalogue.js?v=' + Date.now()") &&
   guideHtml.includes("game-catalogue.js?v=' + Date.now()");
 
-const appChangesRequireGuideCatalogueChanges =
-  guideRefreshWorkflow.includes('Require guide metadata updates with built-in app changes') &&
-  guideRefreshWorkflow.includes('git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- index.html') &&
-  guideRefreshWorkflow.includes('git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- game-catalogue.js') &&
-  guideRefreshWorkflow.includes('fetch-depth: 0');
+const catalogueValidationRunsForAppAndGuideChanges =
+  guideRefreshWorkflow.includes("      - 'index.html'") &&
+  guideRefreshWorkflow.includes("      - 'game-catalogue.js'") &&
+  guideRefreshWorkflow.includes("      - 'game-guides.html'") &&
+  guideRefreshWorkflow.includes('node scripts/validate-game-catalogue.js');
 
 const communityGuidesRemainDynamic =
   guideHtml.includes(".from('community_games')") &&
@@ -159,14 +159,14 @@ const homepageApprovedCommunityGuideLinksAreDynamic =
   indexHtml.includes("card.dataset.communityGameId=String(game.id)");
 
 const moderatorAuthorBadgesAreServerVerified =
-  indexHtml.includes("function loadPublicModeratorIds(userIds)") &&
+  indexHtml.includes("function loadPublicAdminIds(userIds)") &&
   indexHtml.includes("ids.slice(i,i+500)") &&
   indexHtml.includes("Promise.all(chunks.map(target_user_ids=>publicGamesClient.rpc('get_public_moderator_ids',{target_user_ids})))") &&
   indexHtml.includes("publicGamesClient.rpc('get_public_moderator_ids'") &&
-  indexHtml.includes("function communityAuthorMarkup(name,userId,moderatorIds)") &&
-  indexHtml.includes('community-moderator-badge') &&
-  indexHtml.includes("communityAuthorMarkup(item.author_name,item.user_id,moderatorIds)") &&
-  indexHtml.includes("communityAuthorMarkup(r.author_name,r.user_id,moderatorIds)") &&
+  indexHtml.includes("function communityAuthorMarkup(name,userId,adminIds)") &&
+  indexHtml.includes('community-admin-badge') &&
+  indexHtml.includes("communityAuthorMarkup(item.author_name,item.user_id,adminIds)") &&
+  indexHtml.includes("communityAuthorMarkup(r.author_name,r.user_id,adminIds)") &&
   communityActivityPageHtml.includes("async function lookupModerators(ids)") &&
   communityActivityPageHtml.includes("client.rpc('get_public_moderator_ids'") &&
   communityActivityPageHtml.includes("authorMarkup(p.author_name,p.user_id,moderators)") &&
@@ -178,10 +178,10 @@ const moderatorAuthorBadgesAreServerVerified =
   moderatorBadgeMigration.includes('grant execute on function public.get_public_moderator_ids(uuid[]) to anon, authenticated') &&
   moderatorBadgeHardeningMigration.includes('security invoker') &&
   moderatorBadgeHardeningMigration.includes('private.get_public_moderator_ids(uuid[])') &&
-  indexHtml.includes("async function currentMemberIsModerator()") &&
-  indexHtml.includes("moderation_status:isModerator?'approved':'pending'") &&
-  indexHtml.includes('community-moderator-star') &&
-  indexHtml.includes("const authorName=isModerator?'':'<span>'") &&
+  indexHtml.includes("async function currentMemberIsAdmin()") &&
+  indexHtml.includes("moderation_status:isAdmin?'approved':'pending'") &&
+  indexHtml.includes('community-admin-star') &&
+  indexHtml.includes("const authorName=isAdmin?'':'<span>'") &&
   indexHtml.includes('font:800 11px/1.1') &&
   indexHtml.includes('color:#202720;font-size:12px;font-weight:700') &&
   indexHtml.includes('color:#f4f1e8;font-size:12px;font-weight:700') &&
@@ -195,7 +195,6 @@ const moderatorAuthorBadgesAreServerVerified =
   moderatorSubmissionPolicyMigration.includes('update public.game_reviews') &&
   moderatorPolicyInitplanMigration.includes('(select auth.jwt())') &&
   moderatorPolicyInitplanMigration.includes('Members and moderators submit comments according to role') &&
-  guideRefreshWorkflow.includes('community-moderator-badge') &&
   guideRefreshWorkflow.includes('supabase/migrations/20261217043127_publish_moderator_authored_content.sql') &&
   guideRefreshWorkflow.includes('supabase/migrations/20261217041040_add_public_moderator_badge_lookup.sql') &&
   moderationDocs.includes('supabase/migrations/20261217041040_add_public_moderator_badge_lookup.sql');
@@ -245,11 +244,16 @@ const guidePageIndexLimitIsSixteen =
   catalogueSource.includes('root.ONLINE_GAMES_GUIDE_LIST_LIMIT=16;') &&
   guideHtml.includes('window.ONLINE_GAMES_GUIDE_LIST_LIMIT||16');
 
-const homepageGuideLinksAreSpacedAndExpandable =
-  indexHtml.includes('.guide-promo-links{display:grid;') && indexHtml.includes('gap:10px') &&
-  indexHtml.includes('.guide-promo-links a{display:flex;') && indexHtml.includes('id="guidePromoMore"') &&
-  indexHtml.includes('const GUIDE_PROMO_VISIBLE_LIMIT=window.ONLINE_GAMES_HOME_GUIDE_LIST_LIMIT||6;') && indexHtml.includes('refreshGuidePromoLinkVisibility();') &&
-  indexHtml.includes('button.hidden=!hasMore;');
+const homepageGameAndGuidePaginationIsSynchronized =
+  indexHtml.includes('const GAME_PAGE_SIZE=12;') &&
+  indexHtml.includes('id="gamePagination"') &&
+  indexHtml.includes('id="guidePageIndicator"') &&
+  indexHtml.includes('data-game-page-step="-1"') &&
+  indexHtml.includes('data-game-page-step="1"') &&
+  indexHtml.includes('function syncGuidePromoLinks(visibleCards,allCards)') &&
+  indexHtml.includes('function updateGamePagination(pageCount)') &&
+  indexHtml.includes('const visible=matches.slice(start,start+GAME_PAGE_SIZE);') &&
+  indexHtml.includes('syncGuidePromoLinks(visible,cards);');
 
 const builtInAndCommunityGuideIndexesAreExpandable =
   guideHtml.includes('const GUIDE_JUMP_VISIBLE_LIMIT=window.ONLINE_GAMES_GUIDE_LIST_LIMIT||16;') && guideHtml.includes('window.refreshGuideJumpList=refreshGuideJumpList;') &&
@@ -397,14 +401,14 @@ if (!homepageGameCountsMatchCards) errors.push('Homepage built-in game counts or
 if (!homepageCommunityFeedIsPaginated) errors.push('The homepage community game feed is not paginated or no longer filters for approved records.');
 if (!guidePageUsesCatalogue) errors.push('game-guides.html is not rendering built-in guides from the shared catalogue.');
 if (!bothPagesFetchFreshGuideMetadata) errors.push('The homepage and Game Guides page must fetch the current guide catalogue with a cache-busting URL.');
-if (!appChangesRequireGuideCatalogueChanges) errors.push('CI must require game-catalogue.js to change whenever built-in app source in index.html changes.');
+if (!catalogueValidationRunsForAppAndGuideChanges) errors.push('CI must run the shared catalogue validator for homepage, catalogue and guide changes.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
 if (!homepageBuiltInGuideLinksAreDynamic) errors.push('The homepage guide shortcuts are not generated dynamically from every built-in game in the shared catalogue.');
 if (!homepageGuideLimitIsSix) errors.push('The homepage game guide shortcut preview must use a six-game limit.');
 if (!guidePageIndexLimitIsSixteen) errors.push('The built-in and community indexes on the Game Guides page must retain their 16-game limit.');
-if (!homepageGuideLinksAreSpacedAndExpandable) errors.push('Homepage game-guide links must have individual spacing and reveal all remaining games after the first six through a More / Show fewer button.');
+if (!homepageGameAndGuidePaginationIsSynchronized) errors.push('The homepage game and guide sections must share 12-item pagination, matching page indicators and synchronized guide links.');
 if (!builtInAndCommunityGuideIndexesAreExpandable) errors.push('Built-in and community guide indexes must show the first 16 games and reveal the remaining names through More buttons.');
-if (!moderatorAuthorBadgesAreServerVerified) errors.push('Public moderator badges must be resolved from the private moderator allow-list and displayed on posts, comments and reviews.');
+if (!moderatorAuthorBadgesAreServerVerified) errors.push('Public Admin badges must be resolved from the private Admin allow-list and displayed on posts, comments and reviews.');
 if (!communityActivityPageIsComplete) errors.push('The homepage community preview, full activity page, public-only post/review likes or light/dark comment and review form contrast is incomplete.');
 if (!homepageApprovedCommunityGuideLinksAreDynamic) errors.push('The homepage guide section is not generating links for all approved community-game guide articles.');
 if (!staticStickmanGuideFallbackExists) errors.push('A static Stickman Battle guide fallback is missing from the Game Guides HTML.');
