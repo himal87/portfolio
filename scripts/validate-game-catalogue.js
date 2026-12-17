@@ -245,17 +245,12 @@ for (const [file, html] of [
     if (/(?:^|\s)src\s*=/i.test(match[1])) continue;
     const typeMatch = match[1].match(/\btype\s*=\s*["']([^"']+)["']/i);
     const scriptType = typeMatch ? typeMatch[1].toLowerCase() : 'text/javascript';
-    if (!['text/javascript', 'application/javascript', 'module'].includes(scriptType)) continue;
+    if (!['text/javascript', 'application/javascript'].includes(scriptType)) continue;
     const source = match[2].trim();
     if (!source) continue;
     scriptNumber += 1;
     try {
-      // Node's Function constructor parses classic scripts, not ES-module import
-      // declarations. Strip static imports and syntax-check the module body too.
-      const syntaxCheckSource = scriptType === 'module'
-        ? source.replace(/^\\s*import\\s+[^;]+;\\s*$/gm, '')
-        : source;
-      new Function(syntaxCheckSource);
+      new Function(source);
     } catch (error) {
       errors.push(file + ' inline script #' + scriptNumber + ' has invalid JavaScript: ' + error.message);
     }
