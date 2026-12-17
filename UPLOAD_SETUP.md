@@ -96,29 +96,66 @@ Read `privacy.html` and `terms.html` before deployment. Update them whenever col
 
 Follow `CONTACT_SETUP.md` to apply the private contact-message migration, deploy the `contact-message` Edge Function and configure its private Resend notification secrets. The public form does not display or embed the destination mailbox. Do not place a private recipient address or a service-role key in browser code.
 
-## Automatic guides for uploaded games
+## Automatic game guides and the upload contract
 
-Every new game submission must include its guide details in the upload form:
+### Built-in game changes must update their guide
+
+All built-in playable game implementations currently live in `index.html`. Whenever a code change changes how a built-in game starts, moves, scores, wins or loses, or changes its controls or gameplay steps, update that game's matching entry in `game-catalogue.js` in the same code change. Keep the existing catalogue key so the guide keeps the same identity and URL. Update the relevant `help`, `keys` and `guide` fields, especially `objective`, `howToPlay` and `tips`.
+
+This is enforced by the Game Guides GitHub Actions workflow: a change to `index.html` without a corresponding change to `game-catalogue.js` fails validation. The validator also requires complete guide metadata for every built-in game. Both the homepage and Game Guides page reload the current catalogue with a cache-busting URL, then render the guide from that data. After the app update is deployed, reloading the page shows the updated controls and instructions, and the existing guide is replaced in place rather than duplicated.
+
+The system does not reverse-engineer arbitrary JavaScript to guess what a gameplay change means. The matching guide text must be updated by the person making the gameplay change; CI makes that paired update mandatory so it cannot be silently missed.
+
+The **Game Guides** page generates built-in guide articles from the shared `game-catalogue.js` registry. The homepage **Game guides and instructions** section also generates its built-in text links from that same registry, so adding a built-in game and its catalogue entry creates its guide article and homepage shortcut without separately editing the link list. The homepage and Game Guides page also load approved community games from the shared Supabase `community_games` table in pages of 200. For every approved upload, the homepage automatically adds a named link to the same community guide article generated on the Game Guides page. Pending, rejected and removed uploads stay hidden. After moderator approval, the links and article appear on the next page load; no per-upload HTML edit or redeployment is required.
+
+### Current website upload form
+
+The current `upload.html` form accepts one self-contained `.html` or `.htm` game file up to 5 MB. It stores the private source file in the `user-games` Storage bucket, creates a matching `community_games` record and includes the guide fields below:
 
 - **Objective** — what the player is trying to achieve.
 - **Controls** — keyboard, mouse and touch controls supported by the game.
 - **How to play** — how to start, play and complete or win a round.
 - **Tips** — optional strategies and common mistakes to avoid.
 
-The upload form stores these fields with the community-game record. They are shown in the moderation queue so the moderator can review the guide before approval. After approval, the game appears automatically in both the homepage **All Games** collection and the **Game Guides** page. The guide page reads the approved records directly from Supabase whenever it loads; adding another upload does not require editing HTML or deploying the site again. Pending, rejected and removed games stay out of the public collection and public guide page.
+The moderator reviews the file and guide details. Approval copies the HTML file from the private `user-games` bucket into the public `community-games` bucket and changes the database row to `moderation_status='approved'`. The homepage and Game Guides page then load it automatically. Pending, rejected and removed games remain hidden.
 
-Apply the migration `supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql` together with the other repository migrations before enabling the updated upload form. From the repository root, link the production project and apply the migrations:
+### Other trusted upload methods
+
+A future upload page, import script or trusted integration can use the same automatic pipeline without editing `game-guides.html`, but it must follow the **private-first moderation contract**:
+
+1. Store a browser-playable HTML/HTM game in the private `user-games` Storage bucket. Use a storage path whose first folder is the submitting user's Auth UUID, such as `USER_UUID/game-file.html`.
+2. Insert a matching row in `public.community_games` with `user_id`, `title`, `description`, `storage_path`, `original_file_name` and `file_size`. The `storage_path` must exactly match the object stored in `user-games`; maximum file size is 5 MB.
+3. Leave the row pending moderation. The moderator page reads the private source file from `user-games`, copies it to the public `community-games` bucket, and only then changes the row to approved.
+4. Include `guide_objective`, `guide_controls`, `guide_instructions` and optional `guide_tips` when detailed instructions are available. These text fields are optional at the database level; if omitted, the guide page shows clearly labelled fallback text directing players to the game's on-screen instructions. Maximum lengths are 500, 400, 2,000 and 1,000 characters respectively.
+
+Every approved row in `community_games` is rendered as a guide, including records created by another trusted integration, provided the corresponding public HTML object exists in `community-games`. A storage file without a matching approved database row is not discoverable by either page. A row pointing to a missing private source file cannot be approved through the current moderator workflow.
+
+**This is not universal file-format ingestion.** The current website form and playback path support self-contained HTML/HTM games only. ZIP archives, executables, Unity/WebGL bundles, APKs, external links, unrelated storage buckets, or files uploaded outside the shared private-first `user-games` + `community_games` + public `community-games` contract are not automatically playable or listed as guides. Those formats and paths need a compatible importer and playback method first. The guide page does not reverse-engineer arbitrary game code to invent detailed game-specific instructions.
+
+The original guide columns and trigger are already present in the production database. This PR adds the forward migration `supabase/migrations/20261217000000_allow_optional_community_game_guide_text.sql`, which changes the trigger to enforce maximum field lengths while allowing a trusted ingestion method to omit guide prose. The website's own upload form continues to require guide details.
+
+After the PR is merged, apply this forward migration using the project's established Supabase migration deployment process. First inspect the migration history:
 
 ```bash
 supabase link --project-ref rqxpbhnwgvkvggnlvdxx
-supabase db push
+supabase migration list
 ```
 
-Older uploads created before guide fields were added remain in the collection. Their missing guide fields are identified as not provided; the system does not invent instructions for an existing game.
+**Do not run `supabase db push` until the local and remote migration histories have been reconciled.** The connected production project has historical migration versions that are not all represented by files in this repository's current `supabase/migrations` folder. A push against a mismatched history can fail or apply an unintended sequence. Reconcile the history first; do not mark migrations as reverted or applied blindly.
+
+After the forward migration is applied, verify the live trigger definition:
+
+```sql
+select pg_get_functiondef('private.validate_community_game_guide()'::regprocedure);
+```
+
+The function should enforce only the maximum lengths for the four guide fields. It must not reject empty objective, controls or instructions fields. Merging the GitHub PR does not by itself apply this database migration.
+
+Older uploads created before guide fields were added remain in the collection. Their missing guide fields are identified with fallback text; the system does not invent game-specific instructions for an existing game.
 
 ## Moderation workflow
 
-New posts, comments, reviews and user-submitted games are pending by default. The migration `supabase/migrations/20261216174500_add_community_moderation.sql` adds status fields, report storage, moderator-only policies and private-first upload handling. Only approved content is publicly visible.
+New posts, comments, reviews and user-submitted games are pending by default. The migration `supabase/migrations/20261216154939_add_community_moderation.sql` adds status fields, report storage, moderator-only policies and private-first upload handling. Only approved content is publicly visible.
 
 ### Activate the moderator account
 
@@ -164,3 +201,14 @@ The bridge also provides `window.himalArcade.result('win')`, `window.himalArcade
 
 The bridge is installed automatically, but it cannot infer a win or loss from arbitrary game code. Each game must call the appropriate method at its real end-of-round condition. Games uploaded before this integration was deployed do not contain the injected bridge; re-upload those games to equip them automatically, or update their source to use the same reporting contract.
 
+
+
+## Update permissions for visitor-uploaded games
+
+A visitor can submit a game, preview their private copy, and delete their own submission. The upload page does not provide an edit or replacement-file control after submission. Contributors cannot change the saved game record or replace its uploaded HTML.
+
+Only accounts listed in `private.moderation_admins` can update an existing `community_games` record. The moderator-only update policy is enforced by Supabase row-level security, not just by hiding a browser button. Moderators should update the existing row rather than insert a second one; keeping the same `community_games.id` preserves the guide URL `uploaded-game-<id>`. A moderator controls whether a changed upload remains approved or is returned to the pending queue.
+
+Apply `supabase/migrations/20261217010000_restrict_uploaded_game_updates_to_moderators.sql` after the community-moderation migration. It removes contributor update access to their private library records, removes any old owner-update policies, and grants community-game updates only through the moderator allow-list. It does not grant contributors permission to approve or edit their own submissions.
+
+Built-in games are different: update their source and help text in the site's main code, keeping the existing key in `game-catalogue.js`. The guide renderer updates the matching built-in guide in place. Built-in code changes do not enter the visitor-upload approval queue and do not create another guide unless a genuinely new catalogue key is introduced.

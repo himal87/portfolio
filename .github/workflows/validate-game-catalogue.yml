@@ -1,0 +1,61 @@
+name: Validate game catalogue and guides
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'game-catalogue.js'
+      - 'game-guides.html'
+      - 'upload.html'
+      - 'moderation.html'
+      - 'UPLOAD_SETUP.md'
+      - 'supabase/migrations/**'
+      - 'scripts/validate-game-catalogue.js'
+      - '.github/workflows/validate-game-catalogue.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'game-catalogue.js'
+      - 'game-guides.html'
+      - 'upload.html'
+      - 'moderation.html'
+      - 'UPLOAD_SETUP.md'
+      - 'supabase/migrations/**'
+      - 'scripts/validate-game-catalogue.js'
+      - '.github/workflows/validate-game-catalogue.yml'
+
+jobs:
+  validate-game-catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Require guide metadata updates with built-in app changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "$HEAD_SHA" ] || [[ "$BASE_SHA" =~ ^0+$ ]]; then
+            echo "No comparable base commit; skipping guide-change comparison."
+            exit 0
+          fi
+          if git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- index.html; then
+            echo "Built-in app source did not change; no paired guide edit is required."
+            exit 0
+          fi
+          if git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- game-catalogue.js; then
+            echo "::error::index.html changed but game-catalogue.js did not. Update the matching game's help, controls and guide steps in the same change."
+            exit 1
+          fi
+          echo "Built-in app source and guide catalogue changed together."
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate built-in games and guide coverage
+        run: node scripts/validate-game-catalogue.js
