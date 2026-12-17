@@ -8,7 +8,7 @@
  'use strict';
  const catalogue = {
  snake:{title:'Neon Snake',icon:'NS',sub:'ARCADE / CLASSIC',help:'Steer with the arrow keys or W/A/S/D. Move the mouse in the direction you want to turn, or click the board in the direction of the snake head. Eat the glowing food and avoid walls and your own tail.',keys:['ARROWS','W A S D','MOUSE'],score:'SCORE'},
- ludo:{title:'Ludo',icon:'LU',sub:'BOARD GAME / MULTIPLAYER',help:'Roll a six to bring a token out of the yard. Move around the board, capture opponents and bring all four tokens home.',keys:['ROLL DICE','SELECT TOKEN','2–4 PLAYERS'],score:'TOKENS HOME'},
+ ludo:{title:'Ludo',icon:'LU',sub:'BOARD GAME / MULTIPLAYER',help:'Roll the die using ROLL DICE; the result appears as a standard flat pip face. A six brings a token out of the yard. Move around the board, capture opponents and bring all four tokens home.',keys:['ROLL DICE','SELECT TOKEN','2–4 PLAYERS'],score:'TOKENS HOME'},
  breakout:{title:'Block Breaker',icon:'BB',sub:'ARCADE / ACTION',help:'Move the paddle to bounce the ball into the bricks. Clear the wall before you run out of lives. Move with the arrow keys or your mouse.',keys:['← →','MOUSE'],score:'SCORE'},
  space:{title:'Space Defender',icon:'SD',sub:'ARCADE / SHOOTER',help:'Move the ship by moving your mouse or dragging a finger across the play area. Click or hold either mouse button to fire; on mobile, touch and hold while dragging. Keyboard alternatives: ← / → or A / D to move, Space to fire. Easy starts with 5 lives, Medium with 3 and Hard with 2. Survive and clear all 6 waves to win. Enemy movement speed increases gradually with each wave; Wave 6 is the final wave.',keys:['MOUSE / DRAG','CLICK / HOLD','← → / A D','SPACE','6 WAVES'],score:'SCORE'},
  '2048':{title:'2048',icon:'24',sub:'PUZZLE / NUMBER',help:'Slide all tiles in one direction. Matching numbers merge into one larger tile. Keep merging until you reach 2048.',keys:['ARROWS','W A S D'],score:'SCORE'},
@@ -84,7 +84,7 @@
     "tag": "ROLL DICE · SELECT TOKEN",
     "objective": "move all four tokens from the starting yard, around the track and into your home area before the other players. Ludo supports two to four players in the available game modes. A six is needed to bring a token out of the yard; the roll then determines how far an eligible token can travel.",
     "howToPlay": [
-      "Roll the die using the game's roll control. When a token can move, select the token you want to advance.",
+      "Click ROLL DICE and read the result from the flat die face. When a token can move, select the token you want to advance.",
       "Choose a token that can use the roll legally. A six can release a token from the yard.",
       "Move around the track, use safe spaces where available and try to send opposing tokens back when a capture is possible.",
       "Bring each of your four tokens home. The first player to finish all four wins."
