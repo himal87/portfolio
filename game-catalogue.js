@@ -20,11 +20,12 @@
  word:{title:'Word Scramble',icon:'WS',sub:'PUZZLE / WORD GAME',help:'Unscramble the letters using the clue. Solve five words before the 60-second timer reaches zero.',keys:['TYPE','ENTER TO SUBMIT'],score:'POINTS'},
  simon:{title:'Simon Says',icon:'SS',sub:'REFLEX / SEQUENCE',help:'Watch the coloured pads light up, then repeat the sequence in the same order. Each successful round adds one more step.',keys:['MOUSE / TAP'],score:'LEVEL'},
  stickman:{title:'Stickman Battle',icon:'SB',sub:'ACTION / PHYSICS FIGHTER',help:'Defeat the CPU opponent in the arena. Move with A/D or mouse movement, jump with W, block and parry with S, kick with F, use quick punches with J or left click, combos with K or middle click, heavy strikes with L or right click, dodge with Shift, and use Force Strike with E or the lightning button. Choose Easy (60%), Medium (80%) or Hard (100%).',keys:['A / D MOVE','MOUSE MOVE','W JUMP','S BLOCK / PARRY','F KICK','J / LEFT CLICK PUNCH','K / MIDDLE CLICK COMBO','L / RIGHT CLICK HEAVY','SHIFT DODGE','E / LIGHTNING FORCE'],score:'WINS'},
- chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'}
+ chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'},
+ targettap:{title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',help:'Timed Easy, Medium and Hard modes challenge you to hit their required totals before time runs out. Unlimited starts at Medium intensity, increases falling-object speed, density and danger frequency, and runs without a target quota or time limit. The first danger hit removes one life; the second ends the run. Cancel or exit to stop early.',keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER','CANCEL RUN'],score:'HITS'}
 };
  const guideData = {
   "2048": {
-    "order": 10,
+    "order": 11,
     "anchor": "game-2048",
     "category": "NUMBER PUZZLE",
     "tag": "ARROWS · WASD",
@@ -143,7 +144,7 @@
     "tips": "Look for common letter pairs, prefixes and endings. Separate vowels from consonants, then test likely word shapes that match the clue. Do not spend the whole timer on one difficult answer; make a reasoned attempt and keep moving. Check that every supplied letter is used once before submitting."
   },
   "space": {
-    "order": 9,
+    "order": 10,
     "anchor": "space-defender",
     "category": "ARCADE SHOOTER",
     "tag": "ARROWS / A D · SPACE",
@@ -156,7 +157,7 @@
     "tips": "Fire while repositioning rather than staying in one lane. Track the movement pattern of the nearest threats and move early to avoid being trapped at an edge. Aim at groups when their paths align. A clear escape route is more useful than holding a position that gives you a few extra shots."
   },
   "memory": {
-    "order": 11,
+    "order": 12,
     "anchor": "memory-match",
     "category": "MEMORY",
     "tag": "MOUSE · TAP",
@@ -169,7 +170,7 @@
     "tips": "Remember both the symbol and the position of every card you reveal. When a new card appears, compare it with all previously seen unmatched cards before choosing the second card. Work through the board in a consistent order so you can recall where earlier symbols appeared."
   },
   "reaction": {
-    "order": 12,
+    "order": 13,
     "anchor": "reaction-rush",
     "category": "REFLEX TEST",
     "tag": "START · WAIT · CLICK",
@@ -182,7 +183,7 @@
     "tips": "Keep your pointer or finger ready without pressing early. Look at the signal area rather than moving your attention around the screen. Use the same input method across all five rounds to keep the comparison consistent. Browser performance, display refresh rate, device input and system load can affect measured results."
   },
   "simon": {
-    "order": 13,
+    "order": 14,
     "anchor": "simon-says",
     "category": "SEQUENCE",
     "tag": "MOUSE · TAP",
@@ -195,7 +196,7 @@
     "tips": "Group the sequence into smaller chunks instead of memorising a long chain as unrelated flashes. Say the colours quietly or associate each pad with a position such as top-left or bottom-right. Wait for the cue sequence to finish before entering your response, and avoid rapid taps that can skip a pad."
   },
   "stickman": {
-    "order": 14,
+    "order": 15,
     "anchor": "stickman-battle",
     "category": "ACTION FIGHTER",
     "tag": "A / D · MOUSE · KEYBOARD",
@@ -209,6 +210,21 @@
       "Watch both health bars and your energy meter. The round ends when a fighter is defeated."
     ],
     "tips": "Avoid standing still in front of the opponent. Use block or dodge to defend, then counter with a quick attack or combo. Save Force Strike for a clear opening and watch the energy meter so you know when it is available."
+  },
+  "targettap": {
+    "order": 9,
+    "anchor": "target-tap",
+    "category": "REFLEX",
+    "tag": "MOUSE · TAP · KEYBOARD",
+    "objective": "Complete the timed challenge in Easy (30 hits in 50 seconds), Medium (40 hits in 45 seconds) or Hard (50 hits in 40 seconds). Unlimited has no hit quota or time limit: it begins at Medium intensity, rapidly increases falling speed, target density and danger frequency until reaching roughly twice Hard speed, then continues with smaller gradual increases. Unlimited ends only when the player cancels/exits or hits a danger target twice.",
+    "howToPlay": [
+      "Choose Easy, Medium, Hard or Unlimited from the level selector.",
+      "In Easy, reach 30 hits before 50 seconds. In Medium, reach 40 hits before 45 seconds. In Hard, reach 50 hits before 40 seconds.",
+      "In Unlimited, tap as many falling targets as possible. The HUD shows total hits, elapsed time and remaining lives; there is no target quota and no time-based loss.",
+      "The first red danger hit removes one life. The second danger hit uses the last life and ends the run. Use CANCEL RUN or exit the game to stop earlier.",
+      "Unlimited starts at Medium intensity and ramps quickly toward twice Hard falling speed. After that, speed, spawn frequency, simultaneous targets and danger frequency continue increasing slowly."
+    ],
+    "tips": "Prioritise safe targets while keeping the red danger symbols in view. In Unlimited, the rising object density and speed become the main challenge; save your two lives by avoiding every danger target. The elapsed clock and hit counter keep running for the entire session."
   }
 };
  Object.keys(guideData).forEach(function(id){

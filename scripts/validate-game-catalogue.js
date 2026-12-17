@@ -21,6 +21,46 @@ const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="
 const duplicateIds = cardIds.filter((id, index) => cardIds.indexOf(id) !== index);
 const missing = cardIds.filter((id) => !catalogue[id]);
 const unreferenced = Object.keys(catalogue).filter((id) => !cardIds.includes(id));
+const targetTapHasCard =
+  indexHtml.includes('data-id="targettap"') &&
+  indexHtml.includes('09 / REFLEX') &&
+  cardIds.indexOf('targettap') === 8;
+const targetTapHasPlayableRenderer =
+  indexHtml.includes('function renderTargetTap()') &&
+  indexHtml.includes("gameDifficulty==='unlimited'") &&
+  indexHtml.includes('function stopUnlimitedRun()') &&
+  indexHtml.includes('function finishUnlimitedAfterDanger()') &&
+  indexHtml.includes('TARGETS HIT') &&
+  indexHtml.includes('TIME ELAPSED') &&
+  indexHtml.includes('maxActive:10+Math.round(16*fastRamp)') &&
+  indexHtml.includes('dangerChance:Math.min(.62') &&
+  indexHtml.includes('if(!isUnlimited&&score>=goal)') &&
+  indexHtml.includes("if(isUnlimited){elapsedSeconds++;updateHud();return;}") &&
+  indexHtml.includes('requestAnimationFrame(frame)') &&
+  indexHtml.includes('targettap:renderTargetTap') &&
+  indexHtml.includes("if(!gameInfo.targettap)") &&
+  indexHtml.includes("openGame('targettap')") &&
+  indexHtml.includes('role="button" tabindex="0"');
+const targetTapGuideHasRuntimeFallback =
+  guideHtml.includes("if(!catalogue.targettap)") &&
+  guideHtml.includes("anchor:'target-tap'") &&
+  guideHtml.includes('no target quota or time-based loss is shown');
+const catalogueAssetsUseSameFreshVersion =
+  indexHtml.includes("document.write('<script src=\"game-catalogue.js?v=' + Date.now()") &&
+  guideHtml.includes("document.write('<script src=\"game-catalogue.js?v=' + Date.now()");
+const homepageGameCountsMatchCards =
+  indexHtml.includes('id="heroGameCount">' + cardIds.length + '</strong>') &&
+  indexHtml.includes('id="headerGameCount">' + cardIds.length + '</strong>') &&
+  indexHtml.includes('Play ' + cardIds.length + ' Games') &&
+  indexHtml.includes(cardIds.length + ' built-in games') &&
+  indexHtml.includes("querySelectorAll('#gameGrid .game-card[data-id]')");
+const targetTapHasAutomaticGuide =
+  Boolean(catalogue.targettap && catalogue.targettap.guide) &&
+  catalogue.targettap.guide.order === 9 && cardIds.indexOf('targettap') === 8 &&
+  catalogue.targettap.guide.anchor === 'target-tap' &&
+  guideHtml.includes('Object.entries(catalogue)') &&
+  indexHtml.includes("link.href='/game-guides.html#'+encodeURIComponent(anchor)");
+
 const invalid = Object.entries(catalogue)
   .filter(([id, game]) => !game || !game.title || !game.help || !Array.isArray(game.keys))
   .map(([id]) => id);
@@ -195,6 +235,12 @@ if (duplicateIds.length) errors.push('Duplicate built-in game card IDs: ' + [...
 if (missing.length) errors.push('Built-in game cards missing from game-catalogue.js: ' + missing.join(', '));
 if (unreferenced.length) errors.push('Catalogue entries without a built-in game card: ' + unreferenced.join(', '));
 if (invalid.length) errors.push('Catalogue entries missing title/help/keys: ' + invalid.join(', '));
+if (!targetTapHasCard || !cardIds.includes('targettap') || cardIds.length < 15) errors.push('The fifteenth Target Tap game card is missing.');
+if (!targetTapHasPlayableRenderer) errors.push('The fifteenth Target Tap game has no playable renderer.');
+if (!targetTapGuideHasRuntimeFallback) errors.push('Target Tap guide has no fallback when an older cached catalogue is served.');
+if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
+if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
+if (!homepageGameCountsMatchCards) errors.push('Homepage built-in game counts or SEO title do not match the number of built-in game cards.');
 if (!homepageCommunityFeedIsPaginated) errors.push('The homepage community game feed is not paginated or no longer filters for approved records.');
 if (!guidePageUsesCatalogue) errors.push('game-guides.html is not rendering built-in guides from the shared catalogue.');
 if (!bothPagesFetchFreshGuideMetadata) errors.push('The homepage and Game Guides page must fetch the current guide catalogue with a cache-busting URL.');
@@ -231,7 +277,7 @@ if (errors.length) {
 }
 
 console.log(
-  'Validated ' + cardIds.length + ' built-in game cards and ' +
+  'Validated ' + cardIds.length + ' built-in game cards (including Target Tap at game position nine) and ' +
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +

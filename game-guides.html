@@ -56,6 +56,18 @@ document.write('<script src="game-catalogue.js?v=' + Date.now() + '"><\/script>'
 (function(){
  'use strict';
  const catalogue=window.ONLINE_GAMES_CATALOGUE||{};
+ // A stale cached catalogue must not suppress the latest built-in guide.
+ if(!catalogue.targettap){
+  catalogue.targettap={
+   title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',
+   help:'Timed Easy, Medium and Hard modes have hit goals. Unlimited has no hit quota or time limit, rises from Medium intensity toward twice Hard speed, then continues increasing gradually. It ends only when you cancel/exit or hit danger twice.',
+   keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER','CANCEL RUN'],score:'HITS',
+   guide:{order:9,anchor:'target-tap',category:'REFLEX',tag:'MOUSE · TAP · KEYBOARD',
+    objective:'Easy requires 30 hits in 50 seconds, Medium 40 hits in 45 seconds and Hard 50 hits in 40 seconds. Unlimited has no target quota or time limit; it starts at Medium intensity, rapidly increases falling speed, target density and danger frequency toward twice Hard speed, then continues increasing gradually. Unlimited ends only when the player cancels/exits or hits a danger target twice.',
+    howToPlay:['Choose Easy, Medium, Hard or Unlimited from the level selector.','In Easy, reach 30 hits before 50 seconds; in Medium, 40 hits before 45 seconds; in Hard, 50 hits before 40 seconds.','In Unlimited, hit as many falling objects as possible. The HUD displays total hits, elapsed time and remaining lives; no target quota or time-based loss is shown.','The first danger hit removes one life. The second danger hit consumes the last life and ends the run. Use CANCEL RUN or exit to stop earlier.','Unlimited starts at Medium, quickly ramps toward twice Hard speed, then speed, object density and danger frequency increase slowly.'],
+    tips:'Avoid every red danger object. In Unlimited, the hit counter and elapsed clock continue running while the falling-object challenge gradually intensifies.'}
+  };
+ }
  const list=document.getElementById('builtInGuideList');
  const jump=document.getElementById('builtInGuideJump');
  const jumpList=document.getElementById('builtInGuideJumpList');
