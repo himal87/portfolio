@@ -250,7 +250,12 @@ for (const [file, html] of [
     if (!source) continue;
     scriptNumber += 1;
     try {
-      new Function(source);
+      // Node's Function constructor parses classic scripts, not ES-module import
+      // declarations. Strip static imports and syntax-check the module body too.
+      const syntaxCheckSource = scriptType === 'module'
+        ? source.replace(/^\\s*import\\s+[^;]+;\\s*$/gm, '')
+        : source;
+      new Function(syntaxCheckSource);
     } catch (error) {
       errors.push(file + ' inline script #' + scriptNumber + ' has invalid JavaScript: ' + error.message);
     }
