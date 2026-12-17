@@ -11,6 +11,7 @@ const riftRunnerHtml = read('rift-runner.html');
 const uploadHtml = read('upload.html');
 const moderationHtml = read('moderation.html');
 const uploadDocs = read('UPLOAD_SETUP.md');
+const moderationDocs = read('MODERATION_SETUP.md');
 const uploadSetup = read('upload-setup.sql');
 const guideRefreshWorkflow = read('.github/workflows/validate-game-catalogue.yml');
 const updatePermissionsMigration = read('supabase/migrations/20261217010000_restrict_uploaded_game_updates_to_moderators.sql');
@@ -164,7 +165,7 @@ const moderatorAuthorBadgesAreServerVerified =
   moderatorBadgeMigration.includes('grant execute on function public.get_public_moderator_ids(uuid[]) to anon, authenticated') &&
   guideRefreshWorkflow.includes('community-moderator-badge') &&
   guideRefreshWorkflow.includes('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql') &&
-  uploadDocs.includes('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql');
+  moderationDocs.includes('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql');
 
 const homepageBuiltInGuideLinksAreDynamic =
   indexHtml.includes('function renderBuiltInGuideShortcuts()') &&
