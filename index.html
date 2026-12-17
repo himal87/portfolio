@@ -4594,8 +4594,12 @@ syncSectionNavigationFromUrl();
 
 
 <style id="pagination-center-and-contrast">
-/* Keep the game controls and guide page notation on one exact centerline. */
-#gamePagination.game-pagination:not([hidden]){
+/* The game controls sit inside the game-card grid: span every column so their
+   center matches the full-width guide page indicator below. */
+#gameGrid > #gamePagination.game-pagination:not([hidden]){
+ grid-column:1 / -1;
+ justify-self:center;
+ align-self:center;
  width:max-content;
  max-width:100%;
  display:grid!important;
@@ -4643,8 +4647,25 @@ syncSectionNavigationFromUrl();
  color:#202720;font:900 16px/1.25 'IBM Plex Mono',monospace;
  letter-spacing:.045em;
 }
+/* Brighten every part of the page notation in dark mode, including PAGE: and
+   the total page number, while retaining the red / amber / muted color roles. */
+:root[data-theme="dark"] #gamePagination [data-game-page-number],
+:root[data-theme="dark"] #guidePageIndicator [data-game-page-number]{
+ color:#ff806b;
+}
+:root[data-theme="dark"] #gamePagination [data-game-page-separator],
+:root[data-theme="dark"] #guidePageIndicator [data-game-page-separator]{
+ color:#e7b36e;
+}
+:root[data-theme="dark"] #gamePagination [data-game-page-total],
+:root[data-theme="dark"] #guidePageIndicator [data-game-page-total],
+:root[data-theme="dark"] #guidePageIndicator [data-game-page-prefix]{
+ color:#d4dbd1;
+}
 @media(max-width:420px){
- #gamePagination.game-pagination:not([hidden]){grid-template-columns:76px auto 76px;column-gap:8px}
+ #gameGrid > #gamePagination.game-pagination:not([hidden]){
+  grid-template-columns:76px auto 76px;column-gap:8px
+ }
  #gamePagination .more-games-btn{width:76px;min-width:76px;padding:7px 6px;font-size:10px}
  #gamePagination .game-page-indicator{font-size:16px}
  #guidePageIndicator .game-page-indicator,#guidePageIndicator [data-game-page-prefix]{font-size:14px}
