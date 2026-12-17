@@ -112,6 +112,29 @@ const migrationDeploymentDocsAreCautious =
   uploadDocs.includes('Do not run `supabase db push`') &&
   uploadDocs.includes('20261217000000_allow_optional_community_game_guide_text.sql');
 
+const builtInGuideUpsertsByStableId =
+  guideHtml.includes('card.dataset.builtInGuideId===String(id)') &&
+  guideHtml.includes('existing.replaceWith(article)') &&
+  guideHtml.includes('article.dataset.builtInGuideId=String(id)');
+const communityGuideUpsertsByDatabaseId =
+  guideHtml.includes('card.dataset.communityGameId===String(game.id)') &&
+  guideHtml.includes('article.dataset.communityGameId=String(game.id)') &&
+  guideHtml.includes('link.getAttribute(\'href\')===href');
+const ownerEditKeepsExistingCommunityId =
+  uploadHtml.includes('EDIT / UPDATE') &&
+  uploadHtml.includes('game.community_game.id') &&
+  uploadHtml.includes("client.from('community_games').update(publicValues)") &&
+  uploadHtml.includes("client.from('community_games').insert(publicValues)") &&
+  uploadHtml.includes('uploaded game without creating a second guide');
+const ownerUpdatePolicyExists =
+  read('supabase/migrations/20261217010000_allow_owner_game_updates.sql').includes('Owners can update their own uploaded games') &&
+  read('supabase/migrations/20261217010000_allow_owner_game_updates.sql').includes("moderation_status='pending'") &&
+  read('supabase/migrations/20261217010000_allow_owner_game_updates.sql').includes('Owners can remove their own community game files');
+const uploadEditorSupportsNoFileMetadataUpdates =
+  uploadHtml.includes("if(!editingGame&&!selectedFile)") &&
+  uploadHtml.includes("Choose a replacement HTML file (optional)") &&
+  uploadHtml.includes('if(file){');
+
 const docsMatchPrivateFirstModeration =
   uploadDocs.includes('private-first moderation contract') &&
   uploadDocs.includes('private `user-games` Storage bucket') &&
@@ -167,6 +190,11 @@ if (!moderatorApprovalPublishesRecords) errors.push('The moderator approval path
 if (!migrationDeploymentDocsAreCautious) errors.push('The deployment notes do not warn about the current local/remote migration-history mismatch.');
 if (!databaseAllowsFallbackGuides) errors.push('The guide metadata migration blocks records with missing guide prose or is missing the optional-field defaults.');
 if (!docsMatchPrivateFirstModeration) errors.push('The documented alternate upload procedure does not match the private-first moderator publishing flow.');
+if (!builtInGuideUpsertsByStableId) errors.push('Built-in guide updates are not upserted by their stable catalogue ID.');
+if (!communityGuideUpsertsByDatabaseId) errors.push('Uploaded guide updates are not upserted by the stable community_games row ID.');
+if (!ownerEditKeepsExistingCommunityId) errors.push('The upload library does not distinguish a new upload from an update to an existing game record.');
+if (!ownerUpdatePolicyExists) errors.push('The owner-update migration does not preserve stable game identity and pending moderation.');
+if (!uploadEditorSupportsNoFileMetadataUpdates) errors.push('The edit workflow cannot update guide metadata without requiring a replacement game file.');
 
 for (const [id, game] of Object.entries(catalogue)) {
   if (game.guide) {
@@ -188,5 +216,5 @@ console.log(
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +
-  'moderator private-to-public approval flow, optional database guide fields, dynamically generated homepage links for every built-in guide and approved community-game guide, plus fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
+  'moderator private-to-public approval flow, owner edits that preserve community game IDs, idempotent guide upserts, optional database guide fields, dynamically generated homepage links for every built-in guide and approved community-game guide, plus fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
 );
