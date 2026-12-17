@@ -165,9 +165,14 @@ const moderatorAuthorBadgesAreServerVerified =
   indexHtml.includes("publicGamesClient.rpc('get_public_moderator_ids'") &&
   indexHtml.includes("function communityAuthorMarkup(name,userId,moderatorIds)") &&
   indexHtml.includes('community-moderator-badge') &&
-  indexHtml.includes("communityAuthorMarkup(p.author_name,p.user_id,moderatorIds)") &&
-  indexHtml.includes("communityAuthorMarkup(c.author_name,c.user_id,moderatorIds)") &&
+  indexHtml.includes("communityAuthorMarkup(item.author_name,item.user_id,moderatorIds)") &&
   indexHtml.includes("communityAuthorMarkup(r.author_name,r.user_id,moderatorIds)") &&
+  communityActivityPageHtml.includes("async function lookupModerators(ids)") &&
+  communityActivityPageHtml.includes("client.rpc('get_public_moderator_ids'") &&
+  communityActivityPageHtml.includes("authorMarkup(p.author_name,p.user_id,moderators)") &&
+  communityActivityPageHtml.includes("authorMarkup(c.author_name,c.user_id,moderators)") &&
+  communityActivityPageHtml.includes("authorMarkup(r.author_name,r.user_id,moderators)") &&
+  communityActivityPageHtml.includes("moderator-badge") &&
   moderatorBadgeMigration.includes('security definer') &&
   moderatorBadgeMigration.includes('private.moderation_admins') &&
   moderatorBadgeMigration.includes('grant execute on function public.get_public_moderator_ids(uuid[]) to anon, authenticated') &&
