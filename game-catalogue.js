@@ -21,7 +21,7 @@
  simon:{title:'Simon Says',icon:'SS',sub:'REFLEX / SEQUENCE',help:'Watch the coloured pads light up, then repeat the sequence in the same order. Each successful round adds one more step.',keys:['MOUSE / TAP'],score:'LEVEL'},
  stickman:{title:'Stickman Battle',icon:'SB',sub:'ACTION / PHYSICS FIGHTER',help:'Defeat the CPU opponent in the arena. Move with A/D or mouse movement, jump with W, block and parry with S, kick with F, use quick punches with J or left click, combos with K or middle click, heavy strikes with L or right click, dodge with Shift, and use Force Strike with E or the lightning button. Choose Easy (60%), Medium (80%) or Hard (100%).',keys:['A / D MOVE','MOUSE MOVE','W JUMP','S BLOCK / PARRY','F KICK','J / LEFT CLICK PUNCH','K / MIDDLE CLICK COMBO','L / RIGHT CLICK HEAVY','SHIFT DODGE','E / LIGHTNING FORCE'],score:'WINS'},
  chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'},
- targettap:{title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',help:'Tap falling targets to build your hit count before time runs out. Avoid red danger targets: the first hit costs one chance, and the second ends the game.',keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER'],score:'HITS'}
+ targettap:{title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',help:'Timed Easy, Medium and Hard modes challenge you to hit their required totals before time runs out. Unlimited starts at Medium intensity, increases falling-object speed, density and danger frequency, and runs without a target quota or time limit. The first danger hit removes one life; the second ends the run. Cancel or exit to stop early.',keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER','CANCEL RUN'],score:'HITS'}
 };
  const guideData = {
   "2048": {
@@ -216,14 +216,15 @@
     "anchor": "target-tap",
     "category": "REFLEX",
     "tag": "MOUSE · TAP · KEYBOARD",
-    "objective": "Reach 30 hits in 50 seconds on Easy, 40 hits in 45 seconds on Medium, or 50 hits in 40 seconds on Hard. Avoid red danger targets: the first hit costs one chance and the second ends the game.",
+    "objective": "Complete the timed challenge in Easy (30 hits in 50 seconds), Medium (40 hits in 45 seconds) or Hard (50 hits in 40 seconds). Unlimited has no hit quota or time limit: it begins at Medium intensity, rapidly increases falling speed, target density and danger frequency until reaching roughly twice Hard speed, then continues with smaller gradual increases. Unlimited ends only when the player cancels/exits or hits a danger target twice.",
     "howToPlay": [
-      "Choose a level and press START GAME. Easy requires 30 hits in 50 seconds; Medium requires 40 hits in 45 seconds; Hard requires 50 hits in 40 seconds.",
-      "Tap or click the falling coloured targets to increase your hit count.",
-      "Avoid red danger targets. The first dangerous hit uses one chance; a second dangerous hit ends the round.",
-      "Reach the selected level goal before the countdown reaches zero."
+      "Choose Easy, Medium, Hard or Unlimited from the level selector.",
+      "In Easy, reach 30 hits before 50 seconds. In Medium, reach 40 hits before 45 seconds. In Hard, reach 50 hits before 40 seconds.",
+      "In Unlimited, tap as many falling targets as possible. The HUD shows total hits, elapsed time and remaining lives; there is no target quota and no time-based loss.",
+      "The first red danger hit removes one life. The second danger hit uses the last life and ends the run. Use CANCEL RUN or exit the game to stop earlier.",
+      "Unlimited starts at Medium intensity and ramps quickly toward twice Hard falling speed. After that, speed, spawn frequency, simultaneous targets and danger frequency continue increasing slowly."
     ],
-    "tips": "Watch for red warning targets and leave them alone. Normal targets glow when successfully tapped."
+    "tips": "Prioritise safe targets while keeping the red danger symbols in view. In Unlimited, the rising object density and speed become the main challenge; save your two lives by avoiding every danger target. The elapsed clock and hit counter keep running for the entire session."
   }
 };
  Object.keys(guideData).forEach(function(id){
