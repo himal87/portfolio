@@ -2402,9 +2402,9 @@ function openFriendRoomSection(game){
  }
  $('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
  modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';
- section.scrollIntoView({behavior:'smooth',block:'start'});
  try{history.replaceState(history.state,'',location.pathname+location.search+'#friendPlay')}catch(e){}
  section.scrollIntoView({behavior:'smooth',block:'start'});
+ const joinInput=$('#joinRoomInput');if(joinInput)joinInput.focus({preventScroll:true});
 }
 function ludoOpenFriendsSection(){
  exitGameFullscreen();ludoCancelMoveAnimation();ludoTimers.forEach(clearTimeout);ludoTimers=[];ludoMode=null;ludoState=null;ludoPartyMode=true;
