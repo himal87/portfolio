@@ -119,13 +119,13 @@ const builtInGuideUpsertsByStableId =
 const communityGuideUpsertsByDatabaseId =
   guideHtml.includes('card.dataset.communityGameId===String(game.id)') &&
   guideHtml.includes('article.dataset.communityGameId=String(game.id)') &&
-  guideHtml.includes('link.getAttribute(\'href\')===href');
+  guideHtml.includes('item.getAttribute(\'href\')===href');
 const ownerEditKeepsExistingCommunityId =
   uploadHtml.includes('EDIT / UPDATE') &&
   uploadHtml.includes('game.community_game.id') &&
   uploadHtml.includes("client.from('community_games').update(publicValues)") &&
   uploadHtml.includes("client.from('community_games').insert(publicValues)") &&
-  uploadHtml.includes('uploaded game without creating a second guide');
+  uploadHtml.includes('The guide keeps the same identity and URL.');
 const ownerUpdatePolicyExists =
   read('supabase/migrations/20261217010000_allow_owner_game_updates.sql').includes('Owners can update their own uploaded games') &&
   read('supabase/migrations/20261217010000_allow_owner_game_updates.sql').includes("moderation_status='pending'") &&
