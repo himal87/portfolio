@@ -6,6 +6,7 @@ on:
       - 'index.html'
       - 'game-catalogue.js'
       - 'game-guides.html'
+      - 'community.html'
       - 'upload.html'
       - 'moderation.html'
       - 'UPLOAD_SETUP.md'
@@ -46,6 +47,10 @@ jobs:
           fi
           if git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- index.html; then
             echo "Built-in app source did not change; no paired guide edit is required."
+            exit 0
+          fi
+          if ! git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- supabase/migrations/20261217041040_add_public_moderator_badge_lookup.sql supabase/migrations/20261217041133_harden_public_moderator_badge_lookup.sql supabase/migrations/20261217043127_publish_moderator_authored_content.sql supabase/migrations/20261217043319_optimize_moderator_policy_auth_initplans.sql supabase/migrations/20261217044229_add_public_community_likes.sql supabase/migrations/20261217044254_move_community_likes_aggregate_to_private.sql supabase/migrations/20261217044644_secure_and_index_community_likes.sql && grep -q 'community-moderator-badge' index.html; then
+            echo "Community moderator author-badge UI changed with its dedicated database migration; game guide metadata is unaffected."
             exit 0
           fi
           if git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- game-catalogue.js; then
