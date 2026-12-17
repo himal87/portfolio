@@ -21,6 +21,9 @@ const moderatorBadgeMigration = read('supabase/migrations/20261217041040_add_pub
 const moderatorBadgeHardeningMigration = read('supabase/migrations/20261217041133_harden_public_moderator_badge_lookup.sql');
 const moderatorSubmissionPolicyMigration = read('supabase/migrations/20261217043127_publish_moderator_authored_content.sql');
 const moderatorPolicyInitplanMigration = read('supabase/migrations/20261217043319_optimize_moderator_policy_auth_initplans.sql');
+const communityActivityPageHtml = read('community.html');
+const communityLikesMigration = read('supabase/migrations/20261217044229_add_public_community_likes.sql');
+const communityLikesPrivateMigration = read('supabase/migrations/20261217044254_move_community_likes_aggregate_to_private.sql');
 
 const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="([^"]+)"/g)]
   .map((match) => match[1]);
@@ -190,6 +193,31 @@ const moderatorAuthorBadgesAreServerVerified =
   guideRefreshWorkflow.includes('supabase/migrations/20261217041040_add_public_moderator_badge_lookup.sql') &&
   moderationDocs.includes('supabase/migrations/20261217041040_add_public_moderator_badge_lookup.sql');
 
+const communityActivityPageIsComplete =
+  indexHtml.includes('SEE ALL COMMUNITY ACTIVITY') &&
+  indexHtml.includes('href="/community.html" target="_blank"') &&
+  indexHtml.includes('max-width:calc(100% - 108px)') &&
+  indexHtml.includes(':root[data-theme="dark"] .community-comment{background:#202d24!important') &&
+  indexHtml.includes(':root[data-theme="dark"] .game-review-form textarea') &&
+  indexHtml.includes("communityLikeButton('review',r.id,likeStats)") &&
+  communityActivityPageHtml.includes("fetchAll('community_posts'") &&
+  communityActivityPageHtml.includes("fetchAll('game_reviews'") &&
+  communityActivityPageHtml.includes('fetchComments(posts.map(p=>p.id))') &&
+  communityActivityPageHtml.includes("lookupLikes('post',posts.map(x=>x.id))") &&
+  communityActivityPageHtml.includes("lookupLikes('review',reviews.map(x=>x.id))") &&
+  communityActivityPageHtml.includes("likeMarkup('post',p.id,postLikes)") &&
+  communityActivityPageHtml.includes("likeMarkup('review',r.id,reviewLikes)") &&
+  communityActivityPageHtml.includes('community_post_likes') &&
+  communityActivityPageHtml.includes('game_review_likes') &&
+  !communityActivityPageHtml.slice(communityActivityPageHtml.indexOf('const commentMarkup='),communityActivityPageHtml.indexOf('postsTarget.innerHTML=')).includes('likeMarkup') &&
+  communityLikesMigration.includes('primary key (post_id, user_id)') &&
+  communityLikesMigration.includes('primary key (review_id, user_id)') &&
+  communityLikesMigration.includes('Signed-in members like approved posts') &&
+  communityLikesMigration.includes('Signed-in members like approved reviews') &&
+  communityLikesPrivateMigration.includes('security invoker') &&
+  communityLikesPrivateMigration.includes('private.get_public_content_like_counts') &&
+  communityLikesPrivateMigration.includes('revoke all on function public.get_public_content_like_counts');
+ 
 const homepageBuiltInGuideLinksAreDynamic =
   indexHtml.includes('function renderBuiltInGuideShortcuts()') &&
   indexHtml.includes('Object.entries(gameInfo)') &&
@@ -340,6 +368,7 @@ if (!appChangesRequireGuideCatalogueChanges) errors.push('CI must require game-c
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
 if (!homepageBuiltInGuideLinksAreDynamic) errors.push('The homepage guide shortcuts are not generated dynamically from every built-in game in the shared catalogue.');
 if (!moderatorAuthorBadgesAreServerVerified) errors.push('Public moderator badges must be resolved from the private moderator allow-list and displayed on posts, comments and reviews.');
+if (!communityActivityPageIsComplete) errors.push('The homepage community preview, full activity page, public-only post/review likes or light/dark comment and review form contrast is incomplete.');
 if (!homepageApprovedCommunityGuideLinksAreDynamic) errors.push('The homepage guide section is not generating links for all approved community-game guide articles.');
 if (!staticStickmanGuideFallbackExists) errors.push('A static Stickman Battle guide fallback is missing from the Game Guides HTML.');
 if (!staticStickmanJumpLinkExists) errors.push('The built-in game index is missing its static Stickman Battle jump link.');
@@ -374,5 +403,5 @@ console.log(
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +
-  'moderator private-to-public approval flow, create-only visitor submissions, moderator-only updates to existing community-game records, mandatory detailed guide metadata for every built-in game, cache-busted guide data loading, CI enforcement that app-source changes include matching catalogue changes, idempotent guide upserts, optional database guide fields, dynamically generated homepage links for every built-in guide and approved community-game guide, plus fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
+  'moderator private-to-public approval flow, create-only visitor submissions, moderator-only updates to existing community-game records, mandatory detailed guide metadata for every built-in game, cache-busted guide data loading, CI enforcement that app-source changes include matching catalogue changes, idempotent guide upserts, optional database guide fields, dynamically generated homepage links for every built-in guide and approved community-game guide, plus fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks; plus a paginated full community activity page, approved-only posts/reviews/comments, per-user post/review likes, no comment likes, and verified high-contrast comment and review controls in both themes.'
 );
