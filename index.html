@@ -1533,7 +1533,7 @@ if(!gameInfo.targettap){
 function renderBuiltInGuideShortcuts(){
  const guideLinks=$('#gameGuides .guide-promo-links');
  if(!guideLinks||!gameInfo)return;
- const games=$('#gameGrid .game-card[data-id]').map(function(card){
+ const games=$$('#gameGrid .game-card[data-id]').map(function(card){
   return [card.dataset.id,gameInfo[card.dataset.id]];
  }).filter(function(entry){return entry[1]&&entry[1].title;});
  if(!games.length)return; // Keep the static HTML links as a no-JavaScript fallback.
