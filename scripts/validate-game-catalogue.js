@@ -435,7 +435,10 @@ for (const [id, game] of Object.entries(catalogue)) {
 
 if (errors.length) {
   console.error('Game catalogue / guide validation failed:');
-  errors.forEach((error) => console.error(' - ' + error));
+  errors.forEach((error) => {
+    console.error(' - ' + error);
+    console.error('::error::' + error);
+  });
   process.exit(1);
 }
 
