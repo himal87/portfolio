@@ -1685,7 +1685,7 @@ function openGame(id,keepChessMode){
  if(!onlineRoomGame&&id!=='chess'&&!gameDifficulty){renderDifficultyPicker(id);return;}
  if(id!=='chess'||onlineRoomGame)markPlay();
  renderers[id]();
-  const reviewPanel=document.createElement('section');reviewPanel.className='game-reviews'+(id==='stickman'?' stickman-wide':'');reviewPanel.id='gameReviewPanel';reviewPanel.hidden=true;if(id==='stickman'){const body=gameWindow.querySelector('.game-window-body');if(body)body.insertAdjacentElement('afterend',reviewPanel);else gameWindow.appendChild(reviewPanel);}else{$('#gameModal .game-help').appendChild(reviewPanel);}renderGameReviews(id,reviewPanel);
+  const reviewPanel=document.createElement('section');reviewPanel.className='game-reviews'+(id==='stickman'?' stickman-wide':'');reviewPanel.id='gameReviewPanel';reviewPanel.hidden=true;if(id==='stickman'||id==='targettap'){const body=gameWindow.querySelector('.game-window-body');if(body)body.insertAdjacentElement('afterend',reviewPanel);else gameWindow.appendChild(reviewPanel);}else{$('#gameModal .game-help').appendChild(reviewPanel);}renderGameReviews(id,reviewPanel);
   const levelButton=$('#changeGameDifficulty');
   const canChangeLevel=!onlineRoomGame&&(id==='chess'?chessModeChoice==='bot'&&!!chessDifficulty:!!gameDifficulty);
   levelButton.hidden=!canChangeLevel;
@@ -2515,74 +2515,91 @@ function renderTargetTap(){
   hard:{duration:40,goal:30,speed:185,spawn:800}
  }[gameDifficulty]||{duration:45,goal:22,speed:145,spawn:1050};
  const duration=settings.duration,goal=settings.goal;
- let timeLeft=duration,score=0,phase='ready',timer=null,spawnTimer=null,lastFrame=0,raf=0;
- let objects=[],serial=0;
+ let timeLeft=duration,score=0,lives=2,phase='ready',timer=null,spawnTimer=null,lastFrame=0,raf=0;
+ let objects=[];
  const styles=[
   {shape:'bull',label:'BULLSEYE',bg:'radial-gradient(circle,#fff5d9 0 13%,#d95841 15% 34%,#fff0ca 36% 51%,#a73e31 54% 100%)',border:'#fff0cf'},
   {shape:'star',label:'STAR',bg:'linear-gradient(145deg,#ffe8a3,#e2a83b 58%,#a76b25)',border:'#fff0b8'},
   {shape:'gem',label:'GEM',bg:'linear-gradient(145deg,#b8f4e2,#31a88b 55%,#17685f)',border:'#d1fff2'},
   {shape:'orb',label:'ORB',bg:'radial-gradient(circle at 32% 25%,#fff 0 5%,#a8c9ff 10%,#4f77d8 48%,#283e82 100%)',border:'#dce7ff'}
  ];
+ const dangerStyle={shape:'hazard',label:'DANGER',bg:'linear-gradient(145deg,#ff705c,#9b1822 65%,#390c15)',border:'#ffb0a4'};
  content.style.cssText='width:100%;min-height:0;height:100%;border:0;background:transparent;padding:0;display:block;overflow:visible;';
  let css=document.getElementById('targetTapRuntimeStyles');
  if(!css){css=document.createElement('style');css.id='targetTapRuntimeStyles';document.head.appendChild(css);}
  css.textContent=`
- #gameModal .game-window-body:has(#targetTapArena){grid-template-columns:minmax(0,1fr)!important;padding:12px!important}
+ #gameModal .game-window-body:has(#targetTapArena){grid-template-columns:minmax(0,1fr)!important;padding:10px!important;gap:12px!important}
  #gameModal .game-help:has(#targetTapArena){display:none!important}
- #gameModal #gameContent:has(#targetTapArena){display:block!important;width:100%!important;height:min(76vh,850px)!important;min-height:540px!important;padding:0!important;overflow:visible!important;background:transparent!important;border:0!important}
- #targetTapShell{width:100%;height:100%;min-height:540px;display:flex;flex-direction:column;gap:12px;color:#eef2e8}
- #targetTapStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
- .target-tap-stat{padding:12px 16px;border:1px solid #526c58;border-radius:10px;background:linear-gradient(145deg,#213b2d,#14241e);box-shadow:0 5px 15px #0003}
- .target-tap-stat span{display:block;color:#b7c5b5;font:700 11px IBM Plex Mono,monospace;letter-spacing:.12em}
- .target-tap-stat strong{display:block;margin-top:4px;color:#f5d27c;font:800 clamp(23px,3vw,36px) IBM Plex Mono,monospace}
- #targetTapArena{position:relative;flex:1;width:100%;min-height:410px;overflow:hidden;border:2px solid #58745d;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#355b43 0%,#203c2e 42%,#101d18 100%);box-shadow:inset 0 0 55px #0008,0 12px 32px #0005;touch-action:manipulation}
- #targetTapArena:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 79px,#ffffff08 80px),linear-gradient(180deg,#ffffff08,transparent 28%,transparent 78%,#e0b56b12)}
- .target-tap-object{position:absolute;z-index:2;display:grid;place-items:center;width:clamp(58px,7vw,88px);height:clamp(58px,7vw,88px);padding:0;border:5px solid var(--object-border);border-radius:50%;background:var(--object-bg);box-shadow:0 0 0 5px #ffffff16,0 10px 20px #0008;cursor:pointer;transform:translateZ(0);touch-action:manipulation;animation:targetTapAppear .18s ease-out}
+ #gameModal #gameContent:has(#targetTapArena){display:block!important;width:100%!important;height:min(68vh,700px)!important;min-height:440px!important;padding:0!important;overflow:visible!important;background:transparent!important;border:0!important}
+ #targetTapShell{width:100%;height:100%;min-height:440px;display:flex;flex-direction:column;gap:10px;color:#eef2e8}
+ #targetTapStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .target-tap-stat{padding:9px 13px;border:1px solid #526c58;border-radius:9px;background:linear-gradient(145deg,#213b2d,#14241e);box-shadow:0 4px 12px #0003}
+ .target-tap-stat span{display:block;color:#b7c5b5;font:700 10px IBM Plex Mono,monospace;letter-spacing:.1em}
+ .target-tap-stat strong{display:block;margin-top:3px;color:#f5d27c;font:800 clamp(21px,2.5vw,30px) IBM Plex Mono,monospace}
+ #targetTapArena{position:relative;flex:1;width:100%;min-height:330px;overflow:hidden;border:2px solid #58745d;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#355b43 0%,#203c2e 42%,#101d18 100%);box-shadow:inset 0 0 45px #0008,0 9px 25px #0005;touch-action:manipulation;isolation:isolate}
+ #targetTapArena:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 79px,#ffffff08 80px),linear-gradient(180deg,#ffffff08,transparent 28%,transparent 78%,#e0b56b12)}
+ .target-tap-object{position:absolute;z-index:2;display:grid;place-items:center;width:clamp(54px,6.2vw,76px);height:clamp(54px,6.2vw,76px);padding:0;border:5px solid var(--object-border);border-radius:50%;background:var(--object-bg);box-shadow:0 0 0 4px #ffffff16,0 8px 16px #0008;cursor:pointer;transform:translateZ(0);touch-action:manipulation;pointer-events:auto;user-select:none;-webkit-tap-highlight-color:transparent;animation:targetTapAppear .18s ease-out}
  .target-tap-object[data-shape="star"]{border-radius:22px;clip-path:polygon(50% 0%,62% 34%,98% 36%,71% 59%,80% 96%,50% 76%,20% 96%,29% 59%,2% 36%,38% 34%);border:0}
  .target-tap-object[data-shape="gem"]{border-radius:18px;clip-path:polygon(50% 0%,92% 24%,80% 82%,50% 100%,20% 82%,8% 24%);border:0}
+ .target-tap-object[data-shape="hazard"]{clip-path:polygon(50% 0%,97% 88%,3% 88%);border:0;border-radius:0;color:#fff;font:900 29px Arial,sans-serif;text-shadow:0 2px 5px #350}
+ .target-tap-object.is-hit{animation:targetTapHit .22s ease-out forwards;pointer-events:none}
  .target-tap-object:focus-visible{outline:4px solid #fff;outline-offset:5px}
  @keyframes targetTapAppear{from{scale:.55;opacity:.2}to{scale:1;opacity:1}}
- #targetTapOverlay{position:absolute;z-index:5;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#07110dc9;color:#f5f0df;font:800 clamp(20px,3vw,34px) IBM Plex Mono,monospace;letter-spacing:.06em}
- #targetTapOverlay small{display:block;margin-top:12px;color:#c5d2c0;font:500 13px IBM Plex Mono,monospace;letter-spacing:.02em}
- #targetTapControls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
- #targetTapStart{border:0;border-radius:8px;background:#c84e36;color:#fff;padding:15px 28px;font:800 14px IBM Plex Mono,monospace;letter-spacing:.08em;cursor:pointer;box-shadow:0 4px 0 #823324}
+ @keyframes targetTapHit{0%{filter:brightness(1)}35%{filter:brightness(2.8) drop-shadow(0 0 18px #fff);scale:1.18}100%{filter:brightness(1.8) drop-shadow(0 0 12px #fff);opacity:0;scale:.72}}
+ #targetTapControls{display:flex;align-items:center;justify-content:flex-start;gap:12px;flex-wrap:wrap}
+ #targetTapStart{border:0;border-radius:7px;background:#c84e36;color:#fff;padding:12px 23px;font:800 12px IBM Plex Mono,monospace;letter-spacing:.07em;cursor:pointer;box-shadow:0 3px 0 #823324}
  #targetTapStart:disabled{opacity:.65;cursor:default;box-shadow:none}
- #targetTapHint{color:#aebba9;font:12px IBM Plex Mono,monospace}
- @media(max-width:680px){#gameModal #gameContent:has(#targetTapArena){height:72vh!important;min-height:480px!important}#targetTapShell{min-height:480px}#targetTapArena{min-height:350px}.target-tap-stat{padding:9px 8px}.target-tap-stat span{font-size:9px}.target-tap-stat strong{font-size:22px}#targetTapHint{font-size:10px}}
+ #targetTapHint{color:#aebba9;font:10px IBM Plex Mono,monospace}
+ @media(max-width:680px){#gameModal #gameContent:has(#targetTapArena){height:66vh!important;min-height:410px!important}#targetTapShell{min-height:410px}#targetTapArena{min-height:300px}.target-tap-stat{padding:8px 7px}.target-tap-stat span{font-size:9px}.target-tap-stat strong{font-size:20px}#targetTapHint{font-size:9px}}
  `;
- content.innerHTML='<div id="targetTapShell"><div id="targetTapStats"><div class="target-tap-stat"><span>HITS</span><strong id="targetTapHits">0</strong></div><div class="target-tap-stat"><span>TIME LEFT</span><strong id="targetTapClock">'+duration+'s</strong></div><div class="target-tap-stat"><span>TARGET TO WIN</span><strong id="targetTapGoal">0 / '+goal+'</strong></div></div><div id="targetTapArena" aria-label="Falling targets game arena"><div id="targetTapOverlay">REACH '+goal+' HITS TO WIN<small>Tap falling targets before they leave the bottom of the arena.</small></div></div><div id="targetTapControls"><button id="targetTapStart" type="button">START GAME</button><span id="targetTapHint">UP TO 5 TARGETS AT ONCE · CATCH THEM BEFORE THEY FALL</span></div></div>';
- const arena=$('#targetTapArena'),overlay=$('#targetTapOverlay'),startButton=$('#targetTapStart'),clock=$('#targetTapClock'),hits=$('#targetTapHits'),goalEl=$('#targetTapGoal');
- function updateHud(){hits.textContent=String(score);clock.textContent=timeLeft+'s';goalEl.textContent=score+' / '+goal;}
+ content.innerHTML='<div id="targetTapShell"><div id="targetTapStats"><div class="target-tap-stat"><span>HITS</span><strong id="targetTapHits">0</strong></div><div class="target-tap-stat"><span>TIME LEFT</span><strong id="targetTapClock">'+duration+'s</strong></div><div class="target-tap-stat"><span>CHANCES</span><strong id="targetTapLives">2</strong></div></div><div id="targetTapArena" aria-label="Falling targets game arena"></div><div id="targetTapControls"><button id="targetTapStart" type="button">START GAME</button><span id="targetTapHint">TAP THE FALLING TARGETS · AVOID RED HAZARDS</span></div></div>';
+ const arena=$('#targetTapArena'),startButton=$('#targetTapStart'),clock=$('#targetTapClock'),hits=$('#targetTapHits'),livesEl=$('#targetTapLives');
+ function updateHud(){hits.textContent=String(score);clock.textContent=timeLeft+'s';livesEl.textContent=String(lives);}
  function removeObject(obj){if(obj.el&&obj.el.parentNode)obj.el.remove();objects=objects.filter(x=>x!==obj);}
  function clearObjects(){objects.slice().forEach(removeObject);}
  function finish(won){
   if(phase!=='running')return;
   phase=won?'won':'lost';clearInterval(timer);clearInterval(spawnTimer);cancelAnimationFrame(raf);timer=null;spawnTimer=null;raf=0;clearObjects();
-  overlay.hidden=false;overlay.innerHTML=won?'YOU WIN!<small>Goal achieved: '+score+' / '+goal+' hits</small>':'TIME UP — YOU LOSE<small>You reached '+score+' / '+goal+' hits. Try again.</small>';
   startButton.disabled=false;startButton.textContent='PLAY AGAIN';
   setStats(score,'HITS');saveBest('targettap',score);setStatus(won?'YOU WIN':'YOU LOSE');
-  say(won?'You achieved the target and won.':'Time is up. You did not reach the target.');
-  scheduleAutoRestart(won?'Target Tap won.':'Target Tap lost.');
+  say(won?'Target achieved. You win.':'Game over. You lost.');
+  scheduleAutoRestart();
  }
+ function handleTargetHit(obj){
+  if(phase!=='running'||obj.hit||!objects.includes(obj))return;
+  obj.hit=true;obj.el.classList.add('is-hit');
+  if(obj.danger){
+   lives=Math.max(0,lives-1);updateHud();setStatus(lives?'DANGER HIT':'YOU LOSE');
+   say(lives?'Danger target. One chance remains.':'Danger target hit again. Game over.');
+   if(!lives){setTimeout(()=>finish(false),180);return;}
+   setTimeout(()=>removeObject(obj),190);return;
+  }
+  score++;updateHud();setStats(score,'HITS');saveBest('targettap',score);
+  say('Hit. '+score+' targets.');
+  if(score>=goal){setTimeout(()=>finish(true),180);return;}
+  setTimeout(()=>removeObject(obj),190);
+ }
+ arena.addEventListener('click',event=>{
+  const target=event.target.closest('.target-tap-object');
+  if(!target||!arena.contains(target))return;
+  event.preventDefault();event.stopPropagation();
+  const obj=objects.find(item=>item.el===target);
+  if(obj)handleTargetHit(obj);
+ });
  function spawn(){
   if(phase!=='running'||objects.length>=5)return;
-  const size=Math.max(58,Math.min(88,arena.clientWidth*.075));
-  const variant=styles[Math.floor(Math.random()*styles.length)];
+  const danger=Math.random()<.16;
+  const variant=danger?dangerStyle:styles[Math.floor(Math.random()*styles.length)];
+  const size=Math.max(54,Math.min(76,arena.clientWidth*.065));
   const el=document.createElement('button');el.type='button';el.className='target-tap-object';el.dataset.shape=variant.shape;
-  el.setAttribute('aria-label','Tap falling '+variant.label.toLowerCase());
+  el.setAttribute('aria-label',danger?'Danger target. Avoid clicking':'Tap falling '+variant.label.toLowerCase());
   el.style.setProperty('--object-bg',variant.bg);el.style.setProperty('--object-border',variant.border);
+  if(danger)el.textContent='!';
   const x=Math.random()*Math.max(0,arena.clientWidth-size);
   el.style.left=x+'px';el.style.top=(-size-8)+'px';
   arena.appendChild(el);
   const speed=settings.speed*(.92+Math.random()*.55)*(1+(duration-timeLeft)/duration*.7);
-  const obj={el,y:-size-8,speed,size};
-  el.addEventListener('click',()=>{
-   if(phase!=='running'||!objects.includes(obj))return;
-   score++;removeObject(obj);updateHud();setStats(score,'HITS');saveBest('targettap',score);
-   say('Hit. '+score+' of '+goal+'.');
-   if(score>=goal)finish(true);
-  });
-  objects.push(obj);
+  objects.push({el,y:-size-8,speed,size,danger,hit:false});
  }
  function frame(now){
   if(phase!=='running')return;
@@ -2595,9 +2612,9 @@ function renderTargetTap(){
  }
  function start(){
   resetGameResult();clearInterval(timer);clearInterval(spawnTimer);cancelAnimationFrame(raf);clearObjects();
-  score=0;timeLeft=duration;phase='running';updateHud();overlay.hidden=true;
-  startButton.disabled=true;startButton.textContent='GAME IN PROGRESS';
-  setStats(0,'HITS');setStatus('PLAYING');say('Reach '+goal+' hits before the timer runs out. Tap the falling objects.');
+  score=0;lives=2;timeLeft=duration;phase='running';updateHud();
+  startButton.disabled=true;startButton.textContent='IN PROGRESS';
+  setStats(0,'HITS');setStatus('PLAYING');say('Tap the falling targets. Avoid red danger objects.');
   lastFrame=performance.now();spawn();spawnTimer=setInterval(spawn,settings.spawn);raf=requestAnimationFrame(frame);
   timer=setInterval(()=>{
    timeLeft--;updateHud();
