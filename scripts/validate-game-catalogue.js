@@ -16,6 +16,7 @@ const guideRefreshWorkflow = read('.github/workflows/validate-game-catalogue.yml
 const updatePermissionsMigration = read('supabase/migrations/20261217010000_restrict_uploaded_game_updates_to_moderators.sql');
 const guideBaseMigration = read('supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql');
 const guideFollowupMigration = read('supabase/migrations/20261217000000_allow_optional_community_game_guide_text.sql');
+const moderatorBadgeMigration = read('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql');
 
 const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="([^"]+)"/g)]
   .map((match) => match[1]);
@@ -147,6 +148,21 @@ const homepageApprovedCommunityGuideLinksAreDynamic =
   indexHtml.indexOf("renderCommunityGuideShortcuts(data);") < indexHtml.indexOf("const grid=$('#gameGrid');", indexHtml.indexOf("async function loadCommunityGames")) &&
   indexHtml.includes("grid.querySelectorAll('.community-game-card').forEach(card=>card.remove())") &&
   indexHtml.includes("card.dataset.communityGameId=String(game.id)");
+
+const moderatorAuthorBadgesAreServerVerified =
+  indexHtml.includes("function loadPublicModeratorIds(userIds)") &&
+  indexHtml.includes("publicGamesClient.rpc('get_public_moderator_ids'") &&
+  indexHtml.includes("function communityAuthorMarkup(name,userId,moderatorIds)") &&
+  indexHtml.includes('community-moderator-badge') &&
+  indexHtml.includes("communityAuthorMarkup(p.author_name,p.user_id,moderatorIds)") &&
+  indexHtml.includes("communityAuthorMarkup(c.author_name,c.user_id,moderatorIds)") &&
+  indexHtml.includes("communityAuthorMarkup(r.author_name,r.user_id,moderatorIds)") &&
+  moderatorBadgeMigration.includes('security definer') &&
+  moderatorBadgeMigration.includes('private.moderation_admins') &&
+  moderatorBadgeMigration.includes('grant execute on function public.get_public_moderator_ids(uuid[]) to anon, authenticated') &&
+  guideRefreshWorkflow.includes('community-moderator-badge') &&
+  guideRefreshWorkflow.includes('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql') &&
+  uploadDocs.includes('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql');
 
 const homepageBuiltInGuideLinksAreDynamic =
   indexHtml.includes('function renderBuiltInGuideShortcuts()') &&
@@ -297,6 +313,7 @@ if (!bothPagesFetchFreshGuideMetadata) errors.push('The homepage and Game Guides
 if (!appChangesRequireGuideCatalogueChanges) errors.push('CI must require game-catalogue.js to change whenever built-in app source in index.html changes.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
 if (!homepageBuiltInGuideLinksAreDynamic) errors.push('The homepage guide shortcuts are not generated dynamically from every built-in game in the shared catalogue.');
+if (!moderatorAuthorBadgesAreServerVerified) errors.push('Public moderator badges must be resolved from the private moderator allow-list and displayed on posts, comments and reviews.');
 if (!homepageApprovedCommunityGuideLinksAreDynamic) errors.push('The homepage guide section is not generating links for all approved community-game guide articles.');
 if (!staticStickmanGuideFallbackExists) errors.push('A static Stickman Battle guide fallback is missing from the Game Guides HTML.');
 if (!staticStickmanJumpLinkExists) errors.push('The built-in game index is missing its static Stickman Battle jump link.');
