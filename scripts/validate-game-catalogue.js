@@ -10,7 +10,10 @@ const guideHtml = read('game-guides.html');
 const uploadHtml = read('upload.html');
 const moderationHtml = read('moderation.html');
 const uploadDocs = read('UPLOAD_SETUP.md');
-const guideBaseMigration = read('supabase/migrations/20261216154950_add_uploaded_game_guide_details.sql');
+const uploadSetup = read('upload-setup.sql');
+const guideRefreshWorkflow = read('.github/workflows/validate-game-catalogue.yml');
+const updatePermissionsMigration = read('supabase/migrations/20261217010000_restrict_uploaded_game_updates_to_moderators.sql');
+const guideBaseMigration = read('supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql');
 const guideFollowupMigration = read('supabase/migrations/20261217000000_allow_optional_community_game_guide_text.sql');
 
 const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="([^"]+)"/g)]
@@ -43,8 +46,8 @@ const targetTapGuideHasRuntimeFallback =
   guideHtml.includes("anchor:'target-tap'") &&
   guideHtml.includes('no target quota or time-based loss is shown');
 const catalogueAssetsUseSameFreshVersion =
-  indexHtml.includes('src="game-catalogue.js?v=20261217-targettap4"') &&
-  guideHtml.includes('src="game-catalogue.js?v=20261217-targettap4"');
+  indexHtml.includes("document.write('<script src=\"game-catalogue.js?v=' + Date.now()") &&
+  guideHtml.includes("document.write('<script src=\"game-catalogue.js?v=' + Date.now()");
 const homepageGameCountsMatchCards =
   indexHtml.includes('id="heroGameCount">' + cardIds.length + '</strong>') &&
   indexHtml.includes('id="headerGameCount">' + cardIds.length + '</strong>') &&
@@ -72,6 +75,18 @@ const guidePageUsesCatalogue =
   guideHtml.includes('Object.entries(catalogue)') &&
   guideHtml.includes('builtInGuideList');
 
+const bothPagesFetchFreshGuideMetadata =
+  indexHtml.includes('document.write(') &&
+  guideHtml.includes('document.write(') &&
+  indexHtml.includes("game-catalogue.js?v=' + Date.now()") &&
+  guideHtml.includes("game-catalogue.js?v=' + Date.now()");
+
+const appChangesRequireGuideCatalogueChanges =
+  guideRefreshWorkflow.includes('Require guide metadata updates with built-in app changes') &&
+  guideRefreshWorkflow.includes('git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- index.html') &&
+  guideRefreshWorkflow.includes('git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- game-catalogue.js') &&
+  guideRefreshWorkflow.includes('fetch-depth: 0');
+
 const communityGuidesRemainDynamic =
   guideHtml.includes(".from('community_games')") &&
   guideHtml.includes(".eq('moderation_status','approved')") &&
@@ -86,7 +101,9 @@ const homepageApprovedCommunityGuideLinksAreDynamic =
   indexHtml.includes("link.dataset.communityGuideLink=game.id") &&
   indexHtml.includes("guideLinks.appendChild(link)") &&
   indexHtml.includes("renderCommunityGuideShortcuts(data);") &&
-  indexHtml.indexOf("renderCommunityGuideShortcuts(data);") < indexHtml.indexOf("if(!data.length)return;", indexHtml.indexOf("async function loadCommunityGames"));
+  indexHtml.indexOf("renderCommunityGuideShortcuts(data);") < indexHtml.indexOf("const grid=$('#gameGrid');", indexHtml.indexOf("async function loadCommunityGames")) &&
+  indexHtml.includes("grid.querySelectorAll('.community-game-card').forEach(card=>card.remove())") &&
+  indexHtml.includes("card.dataset.communityGameId=String(game.id)");
 
 const homepageBuiltInGuideLinksAreDynamic =
   indexHtml.includes('function renderBuiltInGuideShortcuts()') &&
@@ -108,11 +125,12 @@ const staticStickmanJumpLinkExists =
   guideHtml.includes('<a href="#stickman-battle">Stickman Battle</a>');
 
 const builtInJumpLinksAvoidDuplicates =
-  guideHtml.includes("return link.getAttribute('href')===href;") &&
+  guideHtml.includes("return item.getAttribute('href')===href;") &&
   guideHtml.includes("jumpList.appendChild(stickmanJump);");
 
 const rendererPreservesStaticGuides =
-  guideHtml.includes("if(existing&&existing.classList.contains('built-in-guide-card'))return existing;") &&
+  guideHtml.includes("existingByAnchor&&existingByAnchor.classList.contains('built-in-guide-card')") &&
+  guideHtml.includes('article.id=stableArticleId;') &&
   guideHtml.includes('Additional built-in guides could not be loaded. The Stickman Battle guide above remains available.');
 
 const communityGuideFallbacksExist =
@@ -151,6 +169,31 @@ const migrationDeploymentDocsAreCautious =
   uploadDocs.includes('supabase migration list') &&
   uploadDocs.includes('Do not run `supabase db push`') &&
   uploadDocs.includes('20261217000000_allow_optional_community_game_guide_text.sql');
+
+const builtInGuideUpsertsByStableId =
+  guideHtml.includes('card.dataset.builtInGuideId===String(id)') &&
+  guideHtml.includes('existing.replaceWith(article)') &&
+  guideHtml.includes('article.dataset.builtInGuideId=String(id)');
+const communityGuideUpsertsByDatabaseId =
+  guideHtml.includes('card.dataset.communityGameId===String(game.id)') &&
+  guideHtml.includes('article.dataset.communityGameId=String(game.id)') &&
+  guideHtml.includes('item.getAttribute(\'href\')===href');
+const visitorUploadIsCreateOnly =
+  uploadHtml.includes('id="gameFile" type="file" accept=".html,.htm,text/html" required') &&
+  uploadHtml.includes('if(!selectedFile)') &&
+  !uploadHtml.includes('EDIT / UPDATE') &&
+  !uploadHtml.includes('editingGame') &&
+  !uploadHtml.includes('beginEditGame') &&
+  !uploadHtml.includes('cancelEditButton');
+const uploadedGameUpdatesAreModeratorOnly =
+  uploadSetup.includes('revoke update (title,description,storage_path,original_file_name,file_size)') &&
+  !uploadSetup.includes('grant select, insert, update') &&
+  updatePermissionsMigration.includes('drop policy if exists "Owners can update their own saved games"') &&
+  updatePermissionsMigration.includes('drop policy if exists "Owners can update their own uploaded games"') &&
+  updatePermissionsMigration.includes('create policy "Moderators can update community games"') &&
+  updatePermissionsMigration.includes('using (private.is_moderator())') &&
+  updatePermissionsMigration.includes('with check (private.is_moderator())') &&
+  updatePermissionsMigration.includes('revoke update (title,description,storage_path,original_file_name,file_size)');
 
 const docsMatchPrivateFirstModeration =
   uploadDocs.includes('private-first moderation contract') &&
@@ -200,6 +243,8 @@ if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guid
 if (!homepageGameCountsMatchCards) errors.push('Homepage built-in game counts or SEO title do not match the number of built-in game cards.');
 if (!homepageCommunityFeedIsPaginated) errors.push('The homepage community game feed is not paginated or no longer filters for approved records.');
 if (!guidePageUsesCatalogue) errors.push('game-guides.html is not rendering built-in guides from the shared catalogue.');
+if (!bothPagesFetchFreshGuideMetadata) errors.push('The homepage and Game Guides page must fetch the current guide catalogue with a cache-busting URL.');
+if (!appChangesRequireGuideCatalogueChanges) errors.push('CI must require game-catalogue.js to change whenever built-in app source in index.html changes.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
 if (!homepageBuiltInGuideLinksAreDynamic) errors.push('The homepage guide shortcuts are not generated dynamically from every built-in game in the shared catalogue.');
 if (!homepageApprovedCommunityGuideLinksAreDynamic) errors.push('The homepage guide section is not generating links for all approved community-game guide articles.');
@@ -213,13 +258,15 @@ if (!moderatorApprovalPublishesRecords) errors.push('The moderator approval path
 if (!migrationDeploymentDocsAreCautious) errors.push('The deployment notes do not warn about the current local/remote migration-history mismatch.');
 if (!databaseAllowsFallbackGuides) errors.push('The guide metadata migration blocks records with missing guide prose or is missing the optional-field defaults.');
 if (!docsMatchPrivateFirstModeration) errors.push('The documented alternate upload procedure does not match the private-first moderator publishing flow.');
+if (!builtInGuideUpsertsByStableId) errors.push('Built-in guide updates are not upserted by their stable catalogue ID.');
+if (!communityGuideUpsertsByDatabaseId) errors.push('Uploaded guide updates are not upserted by the stable community_games row ID.');
+if (!visitorUploadIsCreateOnly) errors.push('The visitor upload page must allow new submissions only and must not expose an edit/update workflow.');
+if (!uploadedGameUpdatesAreModeratorOnly) errors.push('Uploaded-game updates must be denied to contributors and restricted to the moderator allow-list.');
 
 for (const [id, game] of Object.entries(catalogue)) {
-  if (game.guide) {
-    const guide = game.guide;
-    if (!guide.objective || !Array.isArray(guide.howToPlay) || !guide.howToPlay.length || !guide.tips) {
-      errors.push('Guide metadata is incomplete for ' + id + '.');
-    }
+  const guide = game && game.guide;
+  if (!guide || !guide.objective || !Array.isArray(guide.howToPlay) || !guide.howToPlay.length || !guide.tips) {
+    errors.push('A complete objective, how-to-play sequence and tips section are required for built-in game ' + id + '.');
   }
 }
 
@@ -234,5 +281,5 @@ console.log(
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +
-  'moderator private-to-public approval flow, optional database guide fields, dynamically generated homepage links for every built-in guide and approved community-game guide, plus fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
+  'moderator private-to-public approval flow, create-only visitor submissions, moderator-only updates to existing community-game records, mandatory detailed guide metadata for every built-in game, cache-busted guide data loading, CI enforcement that app-source changes include matching catalogue changes, idempotent guide upserts, optional database guide fields, dynamically generated homepage links for every built-in guide and approved community-game guide, plus fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
 );

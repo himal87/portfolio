@@ -6,6 +6,7 @@
 - Uploaded HTML games are stored in the private `user-games` bucket first. They are copied to the public `community-games` bucket only after moderator approval.
 - Visitors can read only approved community content.
 - Contributors can see their own pending submissions but cannot approve them.
+- Contributors cannot edit or replace a game after submission. Only moderator accounts can update an existing community-game record; built-in games are updated through the site's source code.
 - Moderators can approve, reject or remove posts, comments, reviews and games.
 - Visitors can report public posts, comments, reviews and games. Reports are visible only to moderators.
 - Moderator authority is held in the non-public `private.moderation_admins` table. Browser users cannot grant themselves moderator access.

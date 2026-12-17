@@ -38,7 +38,7 @@
 aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px;margin-top:22px}.step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}.step-num{width:31px;height:31px;display:grid;place-items:center;background:var(--dark);color:#f4f1e8;font:10px 'IBM Plex Mono',monospace}.step strong{display:block;font-size:12px;margin:2px 0 4px}.step p{font-size:11px;line-height:1.6;color:#697165;margin:0}.file-rule{border-top:1px solid #cbd2c4;padding-top:15px;margin-top:21px;color:#64705f;font-size:10px;line-height:1.7}
 #libraryPanel{display:none;margin-top:18px}.user-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:15px;border-bottom:1px solid var(--line);margin-bottom:17px}.user-email{font-size:11px;color:#6c7168;overflow-wrap:anywhere}.small-btn{border:1px solid #bdb9ad;background:transparent;color:#4a544a;padding:8px 11px;font-size:9px;font-weight:800;letter-spacing:.04em}.small-btn:hover{border-color:var(--red);color:var(--red)}
 .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upload-grid .wide{grid-column:1/-1}.dropzone{position:relative;border:1px dashed #9ba596;background:#f4f5ee;padding:22px 16px;text-align:center;cursor:pointer}.dropzone:hover{border-color:var(--red);background:#f8f3e9}.dropzone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.dropzone strong{display:block;font-size:12px;margin:8px 0 4px}.dropzone small{font-size:10px;color:#74766d;line-height:1.5}.drop-icon{font-size:25px;color:var(--green)}.upload-help{font-size:10px;color:#77786e;line-height:1.55;margin:7px 0 15px}
-.games-list{display:grid;gap:8px;margin-top:17px}.empty-state{border:1px dashed #d1cdbf;padding:18px;text-align:center;color:#818175;font-size:11px}.game-row{border:1px solid var(--line);background:#fffefa;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}.game-row-main{min-width:0}.game-row-main strong{display:block;font-size:12px;overflow-wrap:anywhere}.game-row-main small{display:block;margin-top:4px;color:#858477;font:9px 'IBM Plex Mono',monospace}.game-row-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}.status-line{min-height:18px;font-size:10px;line-height:1.5;color:#6e7468;margin:10px 0 0}.status-line.error{color:#a13e2b}.status-line.success{color:#416348}
+.games-list{display:grid;gap:8px;margin-top:17px}.upload-form-actions{display:flex;gap:8px;flex-wrap:wrap}.upload-form-actions .primary{flex:1}.notice[hidden]{display:none!important}.empty-state{border:1px dashed #d1cdbf;padding:18px;text-align:center;color:#818175;font-size:11px}.game-row{border:1px solid var(--line);background:#fffefa;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}.game-row-main{min-width:0}.game-row-main strong{display:block;font-size:12px;overflow-wrap:anywhere}.game-row-main small{display:block;margin-top:4px;color:#858477;font:9px 'IBM Plex Mono',monospace}.game-row-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}.status-line{min-height:18px;font-size:10px;line-height:1.5;color:#6e7468;margin:10px 0 0}.status-line.error{color:#a13e2b}.status-line.success{color:#416348}
 .modal{position:fixed;inset:0;background:rgba(16,24,19,.84);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}.modal.open{display:flex}.modal-card{width:min(1000px,100%);height:min(750px,88vh);background:#0f1713;border:1px solid #566454;display:flex;flex-direction:column}.modal-head{display:flex;align-items:center;justify-content:space-between;color:#f5f1e7;padding:12px 16px;font-size:11px}.modal-head button{border:1px solid #566454;background:#26372c;color:#fff;padding:8px 11px;font-size:10px}.modal iframe{width:100%;height:100%;border:0;background:#fff}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.private-note{white-space:normal}.topbar-inner,.page{width:calc(100% - 32px)}}
 @media(max-width:520px){.topbar{height:64px}.page{padding-top:30px}.panel{padding:19px}.upload-grid{grid-template-columns:1fr}.upload-grid .wide{grid-column:auto}.game-row{align-items:flex-start;flex-direction:column}.game-row-actions{justify-content:flex-start}.brand{font-size:11px}}
@@ -93,18 +93,18 @@ aside.panel{background:#e4e8dc;border-color:#cbd2c4}.steps{display:grid;gap:15px
 </section>
 <section class="panel" id="libraryPanel">
 <div class="user-row"><div><div class="panel-kicker">SIGNED IN</div><div class="user-email" id="userIdentity"></div></div><button class="small-btn" id="signOutBtn" type="button">SIGN OUT</button></div>
-<div class="panel-kicker">PUBLISH A GAME</div><h2>Upload a game</h2><p class="panel-copy">Publish your HTML game with its player guide. After approval, the game appears in All Games and the guide appears in Game Guides. A private copy stays in your account library.</p>
+<div class="panel-kicker">PUBLISH A GAME</div><h2 id="uploadHeading">Upload a game</h2><p class="panel-copy" id="uploadIntro">Publish your HTML game with its player guide. After approval, the game appears in All Games and the guide appears in Game Guides. A private copy stays in your account library.</p>
 <form id="uploadForm">
 <div class="upload-grid">
 <div class="field"><label for="gameTitle">Game title</label><input id="gameTitle" maxlength="60" required placeholder="My arcade game"></div>
-<div class="field"><label for="gameFile">Game file</label><label class="dropzone" for="gameFile"><input id="gameFile" type="file" accept=".html,.htm,text/html" required><span class="drop-icon">↑</span><strong id="fileLabel">Choose an HTML file</strong><small>Click to browse · Maximum 5 MB</small></label></div>
+<div class="field"><label for="gameFile">Game file</label><label class="dropzone" for="gameFile"><input id="gameFile" type="file" accept=".html,.htm,text/html" required><span class="drop-icon">↑</span><strong id="fileLabel">Choose an HTML file</strong><small id="fileHelp">Required · HTML or HTM · Maximum 5 MB</small></label></div>
 <div class="field wide"><label for="gameDescription">Description (optional)</label><textarea id="gameDescription" maxlength="240" placeholder="What is this game about?"></textarea></div>
 <div class="field wide"><label for="gameObjective">Game guide — Objective</label><textarea id="gameObjective" maxlength="500" minlength="10" rows="3" required placeholder="What is the player trying to achieve?"></textarea><p class="upload-help">Required. 10–500 characters.</p></div>
 <div class="field wide"><label for="gameControls">Game guide — Controls</label><textarea id="gameControls" maxlength="400" minlength="3" rows="3" required placeholder="Example: Move with the arrow keys. Press Space to jump. Click or tap to select."></textarea><p class="upload-help">Required. Explain keyboard, mouse and touch controls where supported.</p></div>
 <div class="field wide"><label for="gameInstructions">Game guide — How to play</label><textarea id="gameInstructions" maxlength="2000" minlength="20" rows="5" required placeholder="Explain how a round starts, what the player should do, and how to win or finish."></textarea><p class="upload-help">Required. 20–2,000 characters.</p></div>
 <div class="field wide"><label for="gameTips">Game guide — Tips (optional)</label><textarea id="gameTips" maxlength="1000" rows="4" placeholder="Share useful strategies, mistakes to avoid or ways to improve."></textarea><p class="upload-help">Optional. Up to 1,000 characters.</p></div>
 <div class="field wide publish-consent"><label><input id="publishConsent" type="checkbox" required><span>I submit this game for moderator review before it appears publicly in All Games. I confirm that I own or have permission to publish the file and its contents.</span></label><p class="upload-help">Public uploads are subject to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>. Do not upload private information, copyrighted material without permission, malware or deceptive code. <a href="/?contact=1">Report an unsafe or infringing upload using the contact form</a>.</p></div>
-<div class="wide"><button class="primary" id="uploadButton" type="submit">SUBMIT FOR REVIEW</button></div>
+<div class="wide upload-form-actions"><button class="primary" id="uploadButton" type="submit">SUBMIT FOR REVIEW</button></div>
 </div>
 </form>
 <div class="status-line" id="uploadStatus" aria-live="polite"></div>
@@ -175,12 +175,18 @@ async function syncProviderAvailability(){
 }
 async function loadGames(){
  const host=$('#gamesList');host.innerHTML='<div class="empty-state">Loading your saved games…</div>';
- const {data,error}=await client.from('user_games').select('id,title,description,storage_path,file_size,created_at').order('created_at',{ascending:false});
+ const {data,error}=await client.from('user_games').select('id,title,description,storage_path,original_file_name,file_size,created_at').order('created_at',{ascending:false});
  if(error){host.innerHTML='<div class="empty-state">Could not load your library: '+escapeHtml(error.message)+'</div>';return}
  if(!data||!data.length){host.innerHTML='<div class="empty-state">No games saved yet. Upload your first HTML game above.</div>';return}
- const {data:moderationRows}=await client.from('community_games').select('storage_path,moderation_status').in('storage_path',data.map(g=>g.storage_path));
- const moderationByPath=Object.fromEntries((moderationRows||[]).map(r=>[r.storage_path,r.moderation_status]));
- data.forEach(g=>g.moderation_status=moderationByPath[g.storage_path]||'pending');
+ const {data:moderationRows,error:moderationError}=await client.from('community_games')
+  .select('id,user_id,title,description,storage_path,original_file_name,file_size,moderation_status,guide_objective,guide_controls,guide_instructions,guide_tips')
+  .in('storage_path',data.map(game=>game.storage_path));
+ if(moderationError){host.innerHTML='<div class="empty-state">Could not load public game status: '+escapeHtml(moderationError.message)+'</div>';return}
+ const communityByPath=Object.fromEntries((moderationRows||[]).map(row=>[row.storage_path,row]));
+ data.forEach(game=>{
+  game.community_game=communityByPath[game.storage_path]||null;
+  game.moderation_status=game.community_game?.moderation_status||'pending';
+ });
  host.innerHTML='';
  data.forEach(game=>{
   const row=document.createElement('div');row.className='game-row';
@@ -193,6 +199,15 @@ async function loadGames(){
   const del=document.createElement('button');del.type='button';del.className='small-btn';del.textContent='DELETE';del.addEventListener('click',()=>deleteGame(game,del));
   actions.append(play,del);row.append(main,actions);host.appendChild(row);
  });
+}
+function resetUploadEditor(){
+ $('#uploadForm').reset();
+ $('#uploadHeading').textContent='Upload a game';
+ $('#uploadIntro').textContent='Publish your HTML game with its player guide. After approval, the game appears in All Games and the guide appears in Game Guides. A private copy stays in your account library.';
+ $('#uploadButton').textContent='SUBMIT FOR REVIEW';
+ $('#gameFile').required=true;
+ $('#fileLabel').textContent='Choose an HTML file';
+ $('#fileHelp').textContent='Required · HTML or HTM · Maximum 5 MB';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function formatBytes(bytes){return bytes<1024?bytes+' B':(bytes/1048576).toFixed(2)+' MB'}
@@ -220,7 +235,7 @@ async function deleteGame(game,button){
 function showLibrary(user){
  currentUser=user;$('#authLayout').style.display='none';$('#libraryPanel').style.display='block';
  $('#userIdentity').textContent=user.email||'Signed-in account';
- $('#gameTitle').value='';$('#gameDescription').value='';$('#gameObjective').value='';$('#gameControls').value='';$('#gameInstructions').value='';$('#gameTips').value='';$('#gameFile').value='';$('#publishConsent').checked=false;$('#fileLabel').textContent='Choose an HTML file';
+ resetUploadEditor();$('#publishConsent').checked=false;
  message(uploadStatus,'');loadGames();
 }
 function renderSession(session){
@@ -342,8 +357,8 @@ $('#uploadForm').addEventListener('submit',async e=>{
  const selectedFile=$('#gameFile').files[0],title=$('#gameTitle').value.trim(),description=$('#gameDescription').value.trim();
  const guideObjective=$('#gameObjective').value.trim(),guideControls=$('#gameControls').value.trim(),guideInstructions=$('#gameInstructions').value.trim(),guideTips=$('#gameTips').value.trim();
  if(!selectedFile){message(uploadStatus,'Choose an HTML file first.','error');return}
- if(!/\.html?$/i.test(selectedFile.name)){message(uploadStatus,'Only .html or .htm files are accepted.','error');return}
- if(selectedFile.size>5*1024*1024){message(uploadStatus,'The original file is larger than 5 MB.','error');return}
+ if(selectedFile&&!/\\.html?$/i.test(selectedFile.name)){message(uploadStatus,'Only .html or .htm files are accepted.','error');return}
+ if(selectedFile&&selectedFile.size>5*1024*1024){message(uploadStatus,'The original file is larger than 5 MB.','error');return}
  if(!title){message(uploadStatus,'Enter a title for your game.','error');return}
  if(guideObjective.length<10||guideObjective.length>500){message(uploadStatus,'Write a game objective between 10 and 500 characters.','error');return}
  if(guideControls.length<3||guideControls.length>400){message(uploadStatus,'Describe the game controls in 3 to 400 characters.','error');return}
@@ -352,38 +367,34 @@ $('#uploadForm').addEventListener('submit',async e=>{
  if(!$('#publishConsent').checked){message(uploadStatus,'Confirm that this game may be published publicly in All Games.','error');return}
  setBusy($('#uploadButton'),true);
  let file;
- try{
-  file=await prepareUploadedGameWithResultBridge(selectedFile);
- }catch(error){
+ try{file=await prepareUploadedGameWithResultBridge(selectedFile)}
+ catch(error){
   setBusy($('#uploadButton'),false,'SUBMIT FOR REVIEW');
-  message(uploadStatus,'The game file could not be prepared for the shared result interface: '+(error.message||'unknown file error'),'error');
-  return;
+  message(uploadStatus,'The game file could not be prepared for the shared result interface: '+(error.message||'unknown file error'),'error');return;
  }
  if(file.size>5*1024*1024){
   setBusy($('#uploadButton'),false,'SUBMIT FOR REVIEW');
-  message(uploadStatus,'The game is larger than 5 MB after adding the result bridge. Reduce the original file size and upload again.','error');
-  return;
+  message(uploadStatus,'The game is larger than 5 MB after adding the result bridge. Reduce the original file size and upload again.','error');return;
  }
  const path=currentUser.id+'/'+crypto.randomUUID()+'.html';
  const privateUpload=await client.storage.from('user-games').upload(path,file,{contentType:'text/html',cacheControl:'3600',upsert:false});
  if(privateUpload.error){setBusy($('#uploadButton'),false,'SUBMIT FOR REVIEW');message(uploadStatus,privateUpload.error.message,'error');return}
- const saved=await client.from('user_games').insert({user_id:currentUser.id,title,description,storage_path:path,original_file_name:file.name,file_size:file.size});
+ const saved=await client.from('user_games').insert({user_id:currentUser.id,title,description,storage_path:path,original_file_name:selectedFile.name,file_size:file.size});
  if(saved.error){
-  await client.storage.from('community-games').remove([path]);
   await client.storage.from('user-games').remove([path]);
-  setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');message(uploadStatus,saved.error.message,'error');return;
+  setBusy($('#uploadButton'),false,'SUBMIT FOR REVIEW');message(uploadStatus,saved.error.message,'error');return;
  }
- const published=await client.from('community_games').insert({user_id:currentUser.id,title,description,storage_path:path,original_file_name:file.name,file_size:file.size,guide_objective:guideObjective,guide_controls:guideControls,guide_instructions:guideInstructions,guide_tips:guideTips});
+ const published=await client.from('community_games').insert({user_id:currentUser.id,title,description,storage_path:path,original_file_name:selectedFile.name,file_size:file.size,guide_objective:guideObjective,guide_controls:guideControls,guide_instructions:guideInstructions,guide_tips:guideTips});
  if(published.error){
   await client.from('user_games').delete().eq('storage_path',path);
   await client.storage.from('community-games').remove([path]);
   await client.storage.from('user-games').remove([path]);
-  setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');message(uploadStatus,published.error.message,'error');return;
+  setBusy($('#uploadButton'),false,'SUBMIT FOR REVIEW');message(uploadStatus,published.error.message,'error');return;
  }
- setBusy($('#uploadButton'),false,'PUBLISH TO ALL GAMES');
- $('#gameTitle').value='';$('#gameDescription').value='';$('#gameFile').value='';$('#publishConsent').checked=false;$('#fileLabel').textContent='Choose an HTML file';
- message(uploadStatus,'Your game and guide have been submitted for moderator review. The shared win/loss result bridge has been installed in the uploaded HTML. After approval, the game will appear in All Games with the website result animation and rating interface ready for its win/loss events. Your private library copy is available immediately.','success');
- window.setTimeout(()=>{window.location.href='index.html#gameLibrary'},1400);
+ setBusy($('#uploadButton'),false,'SUBMIT FOR REVIEW');
+ resetUploadEditor();
+ await loadGames();
+ message(uploadStatus,'Your new game and its first guide have been submitted for moderator review.','success');
 });
 $('#refreshGames').addEventListener('click',loadGames);
 $('#closePreview').addEventListener('click',closePreview);

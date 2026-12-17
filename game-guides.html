@@ -48,7 +48,10 @@
 
 <p class="topline"><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">BACK TO TOP ↑</a></p>
 </main><footer>© 2026 ONLINE GAMES · <a href="/">HOME</a> · <a href="/privacy.html">PRIVACY POLICY</a> · <a href="/terms.html">TERMS OF USE</a> · <a href="/#contact">CONTACT</a></footer>
-<script src="game-catalogue.js?v=20261217-targettap4"></script>
+<script>
+/* Load the current built-in gameplay and guide metadata instead of a stale cached copy. */
+document.write('<script src="game-catalogue.js?v=' + Date.now() + '"><\/script>');
+</script>
 <script>
 (function(){
  'use strict';
@@ -97,25 +100,32 @@
  }
  function addJumpLink(anchor,title){
   const href='#'+anchor;
-  if(Array.from(jumpList.querySelectorAll('a')).some(function(link){
-   return link.getAttribute('href')===href;
-  }))return;
-  const link=document.createElement('a');
-  link.href=href;
+  let link=Array.from(jumpList.querySelectorAll('a')).find(function(item){
+   return item.getAttribute('href')===href;
+  });
+  if(!link){
+   link=document.createElement('a');
+   link.href=href;
+   jumpList.appendChild(link);
+  }
   link.textContent=title;
-  jumpList.appendChild(link);
  }
 
  function renderGuide(id,info,index){
   const meta=info.guide||{};
   const articleId=meta.anchor||('built-in-guide-'+id);
-  // Preserve any HTML fallback already present in the page. It keeps essential
-  // guides visible even when the external catalogue script is unavailable.
-  const existing=document.getElementById(articleId);
-  if(existing&&existing.classList.contains('built-in-guide-card'))return existing;
+  // The catalogue key is the permanent identity. Rebuild the existing guide
+  // in place when that game's metadata changes instead of adding another card.
+  const existingByKey=Array.from(list.querySelectorAll('.built-in-guide-card')).find(function(card){
+   return card.dataset.builtInGuideId===String(id);
+  });
+  const existingByAnchor=document.getElementById(articleId);
+  const existing=existingByKey||(existingByAnchor&&existingByAnchor.classList.contains('built-in-guide-card')?existingByAnchor:null);
+  const stableArticleId=existing?existing.id:articleId;
   const article=document.createElement('article');
   article.className='guide built-in-guide-card';
-  article.id=articleId;
+  article.id=stableArticleId;
+  article.dataset.builtInGuideId=String(id);
 
   const head=document.createElement('div');
   head.className='guide-head';
@@ -143,9 +153,10 @@
   play.href='/#gameLibrary';
   play.textContent='PLAY '+String(info.title||id).toUpperCase()+' ↗';
   article.appendChild(play);
+
+  if(existing)existing.replaceWith(article);
   return article;
  }
-
  const games=Object.entries(catalogue).filter(function(entry){
   return entry[1]&&entry[1].title;
  }).sort(function(a,b){
@@ -165,7 +176,10 @@
  jump.hidden=false;
  games.forEach(function(entry,index){
   const id=entry[0],info=entry[1];
-  const anchor=(info.guide&&info.guide.anchor)||('built-in-guide-'+id);
+  const existing=Array.from(list.querySelectorAll('.built-in-guide-card')).find(function(card){
+   return card.dataset.builtInGuideId===String(id);
+  });
+  const anchor=existing?existing.id:((info.guide&&info.guide.anchor)||('built-in-guide-'+id));
   addJumpLink(anchor,info.title||id);
   list.appendChild(renderGuide(id,info,index));
  });
@@ -206,6 +220,7 @@
   const article=document.createElement('article');
   article.className='guide community-guide-card';
   article.id=anchorId;
+  article.dataset.communityGameId=String(game.id);
   const head=document.createElement('div');
   head.className='guide-head';
   const headingGroup=document.createElement('div');
@@ -246,6 +261,8 @@
   date.textContent='APPROVED COMMUNITY UPLOAD · '+(game.created_at?new Date(game.created_at).toLocaleDateString():'');
   actions.appendChild(date);
   article.appendChild(actions);
+  const existing=Array.from(list.querySelectorAll('.community-guide-card')).find(function(card){return card.dataset.communityGameId===String(game.id)});
+  if(existing){article.id=existing.id;existing.replaceWith(article)}
   return article;
  }
  async function loadCommunityGuides(){
@@ -269,17 +286,28 @@
     offset+=PAGE_SIZE;
    }
    if(!data.length){
+    list.querySelectorAll('.community-guide-card').forEach(card=>card.remove());
+    jumpList.replaceChildren();jump.hidden=true;
     status.textContent='No community game guides are published yet. Every approved community game will appear here automatically.';
     return;
    }
    status.textContent=data.length+' approved community game guide'+(data.length===1?'':'s')+' loaded.';
    jump.hidden=false;
+   const currentIds=new Set(data.map(game=>String(game.id)));
    data.forEach((game,index)=>{
-    const link=document.createElement('a');
-    link.href='#uploaded-game-'+game.id;
+    const href='#uploaded-game-'+game.id;
+    let link=Array.from(jumpList.querySelectorAll('a')).find(item=>item.getAttribute('href')===href);
+    if(!link){link=document.createElement('a');link.href=href;jumpList.appendChild(link)}
     link.textContent=game.title||'Community game '+(index+1);
-    jumpList.appendChild(link);
     list.appendChild(renderGuide(game,index));
+   });
+   // Remove cards/links for records that are no longer approved or no longer exist.
+   Array.from(list.querySelectorAll('.community-guide-card')).forEach(card=>{
+    if(!currentIds.has(card.dataset.communityGameId))card.remove();
+   });
+   Array.from(jumpList.querySelectorAll('a')).forEach(link=>{
+    const id=decodeURIComponent((link.getAttribute('href')||'').replace(/^#uploaded-game-/,''));
+    if(!currentIds.has(id))link.remove();
    });
   }catch(error){
    console.error('Community game guides could not be loaded:',error);

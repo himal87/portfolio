@@ -98,6 +98,14 @@ Follow `CONTACT_SETUP.md` to apply the private contact-message migration, deploy
 
 ## Automatic game guides and the upload contract
 
+### Built-in game changes must update their guide
+
+All built-in playable game implementations currently live in `index.html`. Whenever a code change changes how a built-in game starts, moves, scores, wins or loses, or changes its controls or gameplay steps, update that game's matching entry in `game-catalogue.js` in the same code change. Keep the existing catalogue key so the guide keeps the same identity and URL. Update the relevant `help`, `keys` and `guide` fields, especially `objective`, `howToPlay` and `tips`.
+
+This is enforced by the Game Guides GitHub Actions workflow: a change to `index.html` without a corresponding change to `game-catalogue.js` fails validation. The validator also requires complete guide metadata for every built-in game. Both the homepage and Game Guides page reload the current catalogue with a cache-busting URL, then render the guide from that data. After the app update is deployed, reloading the page shows the updated controls and instructions, and the existing guide is replaced in place rather than duplicated.
+
+The system does not reverse-engineer arbitrary JavaScript to guess what a gameplay change means. The matching guide text must be updated by the person making the gameplay change; CI makes that paired update mandatory so it cannot be silently missed.
+
 The **Game Guides** page generates built-in guide articles from the shared `game-catalogue.js` registry. The homepage **Game guides and instructions** section also generates its built-in text links from that same registry, so adding a built-in game and its catalogue entry creates its guide article and homepage shortcut without separately editing the link list. The homepage and Game Guides page also load approved community games from the shared Supabase `community_games` table in pages of 200. For every approved upload, the homepage automatically adds a named link to the same community guide article generated on the Game Guides page. Pending, rejected and removed uploads stay hidden. After moderator approval, the links and article appear on the next page load; no per-upload HTML edit or redeployment is required.
 
 ### Current website upload form
@@ -193,3 +201,14 @@ The bridge also provides `window.himalArcade.result('win')`, `window.himalArcade
 
 The bridge is installed automatically, but it cannot infer a win or loss from arbitrary game code. Each game must call the appropriate method at its real end-of-round condition. Games uploaded before this integration was deployed do not contain the injected bridge; re-upload those games to equip them automatically, or update their source to use the same reporting contract.
 
+
+
+## Update permissions for visitor-uploaded games
+
+A visitor can submit a game, preview their private copy, and delete their own submission. The upload page does not provide an edit or replacement-file control after submission. Contributors cannot change the saved game record or replace its uploaded HTML.
+
+Only accounts listed in `private.moderation_admins` can update an existing `community_games` record. The moderator-only update policy is enforced by Supabase row-level security, not just by hiding a browser button. Moderators should update the existing row rather than insert a second one; keeping the same `community_games.id` preserves the guide URL `uploaded-game-<id>`. A moderator controls whether a changed upload remains approved or is returned to the pending queue.
+
+Apply `supabase/migrations/20261217010000_restrict_uploaded_game_updates_to_moderators.sql` after the community-moderation migration. It removes contributor update access to their private library records, removes any old owner-update policies, and grants community-game updates only through the moderator allow-list. It does not grant contributors permission to approve or edit their own submissions.
+
+Built-in games are different: update their source and help text in the site's main code, keeping the existing key in `game-catalogue.js`. The guide renderer updates the matching built-in guide in place. Built-in code changes do not enter the visitor-upload approval queue and do not create another guide unless a genuinely new catalogue key is introduced.

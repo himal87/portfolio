@@ -1,16 +1,16 @@
 /* Shared built-in game catalogue.
    This is the single source used by the homepage game launcher and Game Guides.
    Adding a built-in game here makes it appear in Game Guides automatically.
-   For a detailed guide, add guide metadata (objective, howToPlay and tips).
-   If guide metadata is omitted, the guide page falls back to the game's help and keys.
-   Keep title, help and keys aligned with the current playable implementation. */
+   Every built-in game must include guide metadata (objective, howToPlay and tips).
+   Update the matching entry whenever gameplay, controls, win conditions or steps change.
+   Keep title, help, keys and guide metadata aligned with the current playable implementation. */
 (function(root){
  'use strict';
  const catalogue = {
  snake:{title:'Neon Snake',icon:'NS',sub:'ARCADE / CLASSIC',help:'Steer with the arrow keys or W/A/S/D. Move the mouse in the direction you want to turn, or click the board in the direction of the snake head. Eat the glowing food and avoid walls and your own tail.',keys:['ARROWS','W A S D','MOUSE'],score:'SCORE'},
  ludo:{title:'Ludo',icon:'LU',sub:'BOARD GAME / MULTIPLAYER',help:'Roll a six to bring a token out of the yard. Move around the board, capture opponents and bring all four tokens home.',keys:['ROLL DICE','SELECT TOKEN','2–4 PLAYERS'],score:'TOKENS HOME'},
  breakout:{title:'Block Breaker',icon:'BB',sub:'ARCADE / ACTION',help:'Move the paddle to bounce the ball into the bricks. Clear the wall before you run out of lives. Move with the arrow keys or your mouse.',keys:['← →','MOUSE'],score:'SCORE'},
- space:{title:'Space Defender',icon:'SD',sub:'ARCADE / SHOOTER',help:'Move your ship, shoot the incoming invaders and survive each wave. Use the arrow keys or A and D to move, and Space to fire.',keys:['← →','SPACE'],score:'SCORE'},
+ space:{title:'Space Defender',icon:'SD',sub:'ARCADE / SHOOTER',help:'Move the ship by moving your mouse or dragging a finger across the play area. Click or hold either mouse button to fire; on mobile, touch and hold while dragging. Keyboard alternatives: ← / → or A / D to move, Space to fire. Easy starts with 5 lives, Medium with 3 and Hard with 2. Survive and clear all 6 waves to win. Enemy movement speed increases gradually with each wave; Wave 6 is the final wave.',keys:['MOUSE / DRAG','CLICK / HOLD','← → / A D','SPACE','6 WAVES'],score:'SCORE'},
  '2048':{title:'2048',icon:'24',sub:'PUZZLE / NUMBER',help:'Slide all tiles in one direction. Matching numbers merge into one larger tile. Keep merging until you reach 2048.',keys:['ARROWS','W A S D'],score:'SCORE'},
  memory:{title:'Memory Match',icon:'MM',sub:'PUZZLE / MEMORY',help:'Turn over two cards at a time. Find every matching pair using as few moves as possible.',keys:['MOUSE / TAP'],score:'MOVES'},
  tic:{title:'Tic Tac Toe',icon:'XO',sub:'STRATEGY / VS CPU',help:'You are X. The computer is O. Take turns placing marks and make a line of three to win.',keys:['MOUSE / TAP'],score:'WINS'},
