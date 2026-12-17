@@ -18,17 +18,19 @@
 2. Apply `supabase/migrations/20261217041040_add_public_moderator_badge_lookup.sql` after the moderation migration. It enables public badge verification for author IDs already shown in community content.
 3. Apply `supabase/migrations/20261217041133_harden_public_moderator_badge_lookup.sql`. The exposed RPC runs as `SECURITY INVOKER`; its narrowly scoped privileged lookup stays in the non-exposed `private` schema.
 4. Apply `supabase/migrations/20261217043127_publish_moderator_authored_content.sql`, then `supabase/migrations/20261217043319_optimize_moderator_policy_auth_initplans.sql`. Registered moderators' own posts, comments and reviews publish immediately; ordinary members still enter the approval queue. Existing pending moderator-authored posts, comments and reviews are approved by this migration. Uploaded HTML games still require approval.
-5. Sign in to the website with the owner account.
-6. Copy the owner user's UUID from Supabase Dashboard → Authentication → Users.
-7. Run in Supabase SQL Editor, replacing the placeholder:
+5. Apply `supabase/migrations/20261217044229_add_public_community_likes.sql`, then `supabase/migrations/20261217044254_move_community_likes_aggregate_to_private.sql`. These create separate, account-scoped like records for approved posts and game reviews. Like counts are returned without exposing the identities of people who liked an item.
+6. The homepage displays a short preview and links to `community.html` in a new tab. That page lists all approved posts, comments and game reviews. Likes are available for posts and reviews only; comments do not have like controls.
+7. Sign in to the website with the owner account.
+8. Copy the owner user's UUID from Supabase Dashboard → Authentication → Users.
+9. Run in Supabase SQL Editor, replacing the placeholder:
    ```sql
    insert into private.moderation_admins (user_id)
    values ('YOUR_AUTH_USER_UUID')
    on conflict (user_id) do nothing;
    ```
-8. Deploy the GitHub branch after merging the PR, then open `https://himalkoirala.com.np/moderation.html`.
-9. Sign in. The page verifies permission through `is_current_user_moderator()`.
-10. Test with a separate ordinary account before reopening public submissions.
+10. Deploy the GitHub branch after merging the PR, then open `https://himalkoirala.com.np/moderation.html`.
+11. Sign in. The page verifies permission through `is_current_user_moderator()`.
+12. Test with a separate ordinary account before reopening public submissions.
 
 ## Set or recover the moderator password
 
