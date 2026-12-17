@@ -18,15 +18,22 @@ const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="
 const duplicateIds = cardIds.filter((id, index) => cardIds.indexOf(id) !== index);
 const missing = cardIds.filter((id) => !catalogue[id]);
 const unreferenced = Object.keys(catalogue).filter((id) => !cardIds.includes(id));
-const targetTapHasCard = indexHtml.includes('data-id="targettap"') && indexHtml.includes('15 / REFLEX');
+const targetTapHasCard =
+  indexHtml.includes('data-id="targettap"') &&
+  indexHtml.includes('09 / REFLEX') &&
+  cardIds.indexOf('targettap') === 8;
 const targetTapHasPlayableRenderer =
   indexHtml.includes('function renderTargetTap()') &&
-  indexHtml.includes('TARGET TO WIN') &&
-  indexHtml.includes('objects.length>=5') &&
-  indexHtml.includes('YOU LOSE') &&
-  indexHtml.includes('YOU WIN!') &&
+  indexHtml.includes("gameDifficulty==='unlimited'") &&
+  indexHtml.includes('function stopUnlimitedRun()') &&
+  indexHtml.includes('function finishUnlimitedAfterDanger()') &&
+  indexHtml.includes('TARGETS HIT') &&
+  indexHtml.includes('TIME ELAPSED') &&
+  indexHtml.includes('maxActive:10+Math.round(16*fastRamp)') &&
+  indexHtml.includes('dangerChance:Math.min(.62') &&
+  indexHtml.includes('if(!isUnlimited&&score>=goal)') &&
+  indexHtml.includes("if(isUnlimited){elapsedSeconds++;updateHud();return;}") &&
   indexHtml.includes('requestAnimationFrame(frame)') &&
-  indexHtml.includes('min-height:540px') &&
   indexHtml.includes('targettap:renderTargetTap') &&
   indexHtml.includes("if(!gameInfo.targettap)") &&
   indexHtml.includes("openGame('targettap')") &&
@@ -34,10 +41,10 @@ const targetTapHasPlayableRenderer =
 const targetTapGuideHasRuntimeFallback =
   guideHtml.includes("if(!catalogue.targettap)") &&
   guideHtml.includes("anchor:'target-tap'") &&
-  guideHtml.includes("Tap falling targets before they leave the bottom of the arena");
+  guideHtml.includes('no target quota or time-based loss is shown');
 const catalogueAssetsUseSameFreshVersion =
-  indexHtml.includes('src="game-catalogue.js?v=20261217-targettap3"') &&
-  guideHtml.includes('src="game-catalogue.js?v=20261217-targettap3"');
+  indexHtml.includes('src="game-catalogue.js?v=20261217-targettap4"') &&
+  guideHtml.includes('src="game-catalogue.js?v=20261217-targettap4"');
 const homepageGameCountsMatchCards =
   indexHtml.includes('id="heroGameCount">' + cardIds.length + '</strong>') &&
   indexHtml.includes('id="headerGameCount">' + cardIds.length + '</strong>') &&
@@ -46,7 +53,7 @@ const homepageGameCountsMatchCards =
   indexHtml.includes("querySelectorAll('#gameGrid .game-card[data-id]')");
 const targetTapHasAutomaticGuide =
   Boolean(catalogue.targettap && catalogue.targettap.guide) &&
-  catalogue.targettap.guide.order === 15 &&
+  catalogue.targettap.guide.order === 9 && cardIds.indexOf('targettap') === 8 &&
   catalogue.targettap.guide.anchor === 'target-tap' &&
   guideHtml.includes('Object.entries(catalogue)') &&
   indexHtml.includes("link.href='/game-guides.html#'+encodeURIComponent(anchor)");
@@ -223,7 +230,7 @@ if (errors.length) {
 }
 
 console.log(
-  'Validated ' + cardIds.length + ' built-in game cards (including the fifteenth Target Tap test game) and ' +
+  'Validated ' + cardIds.length + ' built-in game cards (including Target Tap at game position nine) and ' +
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +
