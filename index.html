@@ -2545,6 +2545,17 @@ function renderTargetTap(){
  .target-tap-object[data-shape="gem"]{border-radius:18px;clip-path:polygon(50% 0%,92% 24%,80% 82%,50% 100%,20% 82%,8% 24%);border:0}
  .target-tap-object[data-shape="hazard"]{clip-path:polygon(50% 0%,97% 88%,3% 88%);border:0;border-radius:0;color:#fff;font:900 29px Arial,sans-serif;text-shadow:0 2px 5px #350}
  .target-tap-object.is-hit{animation:targetTapHit .22s ease-out forwards;pointer-events:none}
+ #targetTapArena.target-tap-arena--blast{animation:targetTapArenaShake .34s ease-out}
+ .target-tap-blast{position:absolute;z-index:9;width:0;height:0;pointer-events:none}
+ .target-tap-blast-flash{position:absolute;inset:0;background:radial-gradient(ellipse at var(--blast-x) var(--blast-y),#fff8c9a8 0%,#ff8a36a0 9%,#d72e2080 23%,transparent 58%);animation:targetTapBlastFlash .32s ease-out forwards;pointer-events:none}
+ .target-tap-blast-ring{position:absolute;left:0;top:0;width:30px;height:30px;border:5px solid #ffe7a0;border-radius:50%;box-shadow:0 0 18px 7px #ff6b24b8;transform:translate(-50%,-50%);animation:targetTapBlastRing .58s cubic-bezier(.12,.65,.25,1) forwards}
+ .target-tap-blast-core{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff 0 12%,#fff1a8 19%,#ff9b36 48%,#e53b20 72%,transparent 100%);box-shadow:0 0 28px 12px #ff6a25;transform:translate(-50%,-50%);animation:targetTapBlastCore .38s ease-out forwards}
+ .target-tap-blast-particle{position:absolute;left:0;top:0;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff7be 0 18%,#ffb13d 42%,#f04421 78%);box-shadow:0 0 9px 3px #ff762c;transform:translate(-50%,-50%);animation:targetTapBlastParticle .54s cubic-bezier(.1,.65,.2,1) var(--blast-delay,0ms) forwards}
+ @keyframes targetTapBlastFlash{0%{opacity:1}100%{opacity:0}}
+ @keyframes targetTapBlastRing{0%{opacity:1;scale:.25}75%{opacity:.9}100%{opacity:0;scale:5.2}}
+ @keyframes targetTapBlastCore{0%{opacity:1;scale:.2}35%{opacity:1;scale:1.7}100%{opacity:0;scale:.25}}
+ @keyframes targetTapBlastParticle{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--blast-angle)) translateX(5px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--blast-angle)) translateX(var(--blast-distance)) scale(.12)}}
+ @keyframes targetTapArenaShake{0%,100%{translate:0 0}18%{translate:-5px 2px}38%{translate:5px -2px}58%{translate:-3px 1px}78%{translate:2px -1px}}
  .target-tap-object:focus-visible{outline:4px solid #fff;outline-offset:5px}
  @keyframes targetTapAppear{from{scale:.55;opacity:.2}to{scale:1;opacity:1}}
  @keyframes targetTapHit{0%{filter:brightness(1)}35%{filter:brightness(2.8) drop-shadow(0 0 18px #fff);scale:1.18}100%{filter:brightness(1.8) drop-shadow(0 0 12px #fff);opacity:0;scale:.72}}
@@ -2567,13 +2578,45 @@ function renderTargetTap(){
   say(won?'Target achieved. You win.':'Game over. You lost.');
   scheduleAutoRestart();
  }
+ function createDangerBlast(obj){
+  const targetRect=obj.el.getBoundingClientRect(),arenaRect=arena.getBoundingClientRect();
+  const x=targetRect.left-arenaRect.left+targetRect.width/2;
+  const y=targetRect.top-arenaRect.top+targetRect.height/2;
+  const flash=document.createElement('div');
+  flash.className='target-tap-blast-flash';
+  flash.style.setProperty('--blast-x',x+'px');
+  flash.style.setProperty('--blast-y',y+'px');
+  arena.appendChild(flash);
+  const burst=document.createElement('div');
+  burst.className='target-tap-blast';
+  burst.style.left=x+'px';
+  burst.style.top=y+'px';
+  burst.setAttribute('aria-hidden','true');
+  const ring=document.createElement('span');ring.className='target-tap-blast-ring';
+  const core=document.createElement('span');core.className='target-tap-blast-core';
+  burst.append(ring,core);
+  for(let i=0;i<12;i++){
+   const spark=document.createElement('span');
+   spark.className='target-tap-blast-particle';
+   spark.style.setProperty('--blast-angle',(i*30)+'deg');
+   spark.style.setProperty('--blast-distance',(48+(i%3)*15)+'px');
+   spark.style.setProperty('--blast-delay',(i%4)*18+'ms');
+   burst.appendChild(spark);
+  }
+  arena.appendChild(burst);
+  arena.classList.remove('target-tap-arena--blast');
+  void arena.offsetWidth;
+  arena.classList.add('target-tap-arena--blast');
+  setTimeout(()=>{flash.remove();burst.remove();arena.classList.remove('target-tap-arena--blast');},720);
+ }
  function handleTargetHit(obj){
   if(phase!=='running'||obj.hit||!objects.includes(obj))return;
   obj.hit=true;obj.el.classList.add('is-hit');
   if(obj.danger){
+   createDangerBlast(obj);
    lives=Math.max(0,lives-1);updateHud();setStatus(lives?'DANGER HIT':'YOU LOSE');
-   say(lives?'Danger target. One chance remains.':'Danger target hit again. Game over.');
-   if(!lives){phase='danger-ending';clearInterval(timer);clearInterval(spawnTimer);cancelAnimationFrame(raf);setTimeout(()=>finish(false),180);return;}
+   say(lives?'Danger target exploded. One chance remains.':'Danger target exploded. Game over.');
+   if(!lives){phase='danger-ending';clearInterval(timer);clearInterval(spawnTimer);cancelAnimationFrame(raf);setTimeout(()=>finish(false),650);return;}
    setTimeout(()=>removeObject(obj),190);return;
   }
   score++;updateHud();setStats(score,'HITS');saveBest('targettap',score);
