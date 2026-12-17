@@ -66,6 +66,13 @@ const riftRunnerGuideIsComplete =
   catalogue.rift.guide.order === 16 &&
   catalogue.rift.guide.anchor === 'rift-runner' &&
   catalogue.rift.guide.howToPlay.length >= 4;
+const riftRunnerInputLifecycleIsComplete =
+  riftRunnerHtml.includes("c==='Enter'&&!e.repeat&&state==='between'") &&
+  riftRunnerHtml.includes('runFinished=false') &&
+  riftRunnerHtml.includes("if(runFinished||!['running','between'].includes(state))return;") &&
+  riftRunnerHtml.includes("notify('run-start'") &&
+  indexHtml.includes("data.action==='run-start'") &&
+  indexHtml.includes("resetGameResult();const reviewPanel=$('#gameReviewPanel');if(reviewPanel)reviewPanel.hidden=true;");
 
 const targetTapGuideHasRuntimeFallback =
   guideHtml.includes("if(!catalogue.targettap)") &&
@@ -269,6 +276,7 @@ if (!riftRunnerHasCard) errors.push('Rift Runner is missing from the homepage bu
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner standalone page is missing a required stage, gameplay or input system.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
+if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner is missing the Enter-to-advance action or fresh-run result reset.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
 if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
 if (!homepageGameCountsMatchCards) errors.push('Homepage built-in game counts or SEO title do not match the number of built-in game cards.');

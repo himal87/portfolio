@@ -4012,6 +4012,7 @@ function renderRiftRunner(){
   const data=event.data;if(!data||data.channel!=='himal-arcade-rift-runner')return;
   if(data.action==='score'){const value=Math.max(0,Math.floor(Number(data.score)||0));setStats(value,'SCORE');saveBest('rift',value);}
   else if(data.action==='state'){if(data.stage)setStatus('WORLD '+data.stage+' / PLAYING');if(data.level)say('Entering '+String(data.level)+'. Collect five rift shards to unlock the portal.');}
+  else if(data.action==='run-start'){cancelAutoRestart();resetGameResult();const reviewPanel=$('#gameReviewPanel');if(reviewPanel)reviewPanel.hidden=true;setStatus('WORLD 1 / PLAYING');say('New Rift Runner run started. Collect at least five shards to open each portal.');}
   else if(data.action==='result'){const value=Math.max(0,Math.floor(Number(data.score)||0));setStats(value,'SCORE');saveBest('rift',value);const won=data.outcome==='win';setStatus(won?'YOU WIN':'YOU LOSE');say(won?'All three Rift Runner worlds cleared. Final score: '+value+'.':'Rift Runner ended in World '+(Number(data.stage)||1)+'. Final score: '+value+'.');scheduleAutoRestart();}
  };
  window.addEventListener('message',handleRiftMessage);
