@@ -26,6 +26,9 @@ button,a{font:inherit}a{color:inherit}.page{width:min(1160px,calc(100% - 30px));
 #rift3DCanvas{position:absolute;inset:0;z-index:2;width:100%;height:100%;aspect-ratio:auto;background:transparent;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#rift3DCanvas{image-rendering:auto}}
 </style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://huggingface.co" crossorigin>
+<link rel="preload" href="https://huggingface.co/datasets/codepawl/quaternius-glb/resolve/main/objects/animatedmen__Smooth_Male_Casual/animatedmen__Smooth_Male_Casual.glb" as="fetch" crossorigin="anonymous">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
 </script>
@@ -36,7 +39,7 @@ button,a{font:inherit}a{color:inherit}.page{width:min(1160px,calc(100% - 30px));
 <div class="toolbar"><span class="statusline" id="statusLine" aria-live="polite">READY / MEDIUM</span><div class="toolbar-right"><button class="tool-btn" id="soundButton" type="button" aria-pressed="true">SOUND ON</button></div></div>
 <section class="hud" aria-label="Game status"><div class="hud-card"><span>WORLD</span><strong id="worldValue">01 / 03</strong></div><div class="hud-card"><span>RIFT SHARDS</span><strong id="shardValue">0 / 5</strong></div><div class="hud-card"><span>HEARTS</span><strong id="heartValue">♥ ♥ ♥</strong></div><div class="hud-card"><span>RUN SCORE</span><strong id="scoreValue">00000</strong></div></section>
 <section class="game-frame" aria-label="Rift Runner game"><canvas id="riftCanvas" width="960" height="540" tabindex="0" aria-label="Rift Runner platform adventure game area"></canvas><canvas id="rift3DCanvas" width="960" height="540" aria-hidden="true"></canvas>
-<div class="overlay" id="gameOverlay"><div class="overlay-panel"><div class="overlay-label" id="overlayLabel">RIFT SIGNAL FOUND</div><h2 id="overlayTitle">Enter the first world</h2><p id="overlayText">Run, jump and dash across three dangerous worlds. Recover at least five glowing shards in each stage to unlock its portal. You have one life pool for the entire adventure.</p><div class="overlay-actions"><button class="primary-btn" id="overlayAction" type="button">START ADVENTURE</button><button class="secondary-btn" id="overlaySecondary" type="button" hidden>RESTART RUN</button></div></div></div></section>
+<div class="overlay" id="gameOverlay"><div class="overlay-panel"><div class="overlay-label" id="overlayLabel">RIFT SIGNAL FOUND</div><h2 id="overlayTitle">Enter the first world</h2><p id="overlayText">Run, jump and dash across three dangerous worlds. Recover at least five glowing shards in each stage to unlock its portal. You have one life pool for the entire adventure.</p><div class="overlay-actions"><button class="primary-btn" id="overlayAction" type="button" disabled>LOADING 3D RUNNER...</button><button class="secondary-btn" id="overlaySecondary" type="button" hidden>RESTART RUN</button></div></div></div></section>
 
 <div class="touch-controls" aria-label="Touch game controls"><button class="touch-btn" data-control="left" type="button" aria-label="Move left">◀ LEFT</button><button class="touch-btn" data-control="right" type="button" aria-label="Move right">RIGHT ▶</button><button class="touch-btn jump" data-control="jump" type="button" aria-label="Jump">JUMP ▲</button><button class="touch-btn dash" data-control="dash" type="button" aria-label="Dash">DASH ◆</button></div>
 
@@ -46,6 +49,19 @@ button,a{font:inherit}a{color:inherit}.page{width:min(1160px,calc(100% - 30px));
 'use strict';
 const canvas=document.getElementById('riftCanvas'),ctx=canvas.getContext('2d');
 const overlay=document.getElementById('gameOverlay'),overlayLabel=document.getElementById('overlayLabel'),overlayTitle=document.getElementById('overlayTitle'),overlayText=document.getElementById('overlayText'),overlayAction=document.getElementById('overlayAction'),overlaySecondary=document.getElementById('overlaySecondary');
+window.__rift3dReady=false;
+window.__rift3dFallback=false;
+window.__rift3dFallbackLocked=false;
+window.__rift3dAssetStatus='loading';
+window.__rift3dStartupTimer=window.setTimeout(function(){
+ if(window.__rift3dReady)return;
+ window.__rift3dFallback=true;
+ window.__rift3dFallbackLocked=true;
+ window.__rift3dAssetStatus='fallback-timeout';
+ overlayAction.disabled=false;
+ overlayAction.textContent='START ADVENTURE';
+ overlayText.textContent='The 3D character did not finish loading quickly enough. This run will use the built-in character instead.';
+},4000);
 const worldValue=document.getElementById('worldValue'),shardValue=document.getElementById('shardValue'),heartValue=document.getElementById('heartValue'),scoreValue=document.getElementById('scoreValue'),statusLine=document.getElementById('statusLine'),soundButton=document.getElementById('soundButton');
 const W=960,H=540,params=new URLSearchParams(location.search),requested=(params.get('level')||'medium').toLowerCase(),difficulty=['easy','medium','hard'].includes(requested)?requested:'medium';
 const config={easy:{hearts:5,enemy:.82,grace:1.45},medium:{hearts:3,enemy:1,grace:1.12},hard:{hearts:2,enemy:1.22,grace:.9}}[difficulty];
@@ -185,11 +201,12 @@ window.addEventListener('resize',resize,{passive:true});resize();loadLevel(0);st
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 (() => {
  "use strict";
  const W=960,H=540;
- const MODEL_URL="https://huggingface.co/datasets/codepawl/quaternius-glb/resolve/main/engine/animatedmen__Smooth_Male_Casual/animatedmen__Smooth_Male_Casual.glb";
+ const MODEL_URL="https://huggingface.co/datasets/codepawl/quaternius-glb/resolve/main/objects/animatedmen__Smooth_Male_Casual/animatedmen__Smooth_Male_Casual.glb";
  const canvas=document.getElementById("rift3DCanvas");
  if(!canvas)return;
 
@@ -271,7 +288,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   rim.position.set(7,3,-8);
   scene.add(rim);
 
-  const gltf=await new GLTFLoader().loadAsync(MODEL_URL);
+  const loader=new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  const gltf=await loader.loadAsync(MODEL_URL);
   rig=gltf.scene;
   rig.rotation.set(0,0,0);
   rig.visible=true;
@@ -369,7 +388,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   previous=now;
 
   const s=state();
-  if(characterRoot&&s){
+  if(characterRoot&&s&&!window.__rift3dFallbackLocked){
    const speed=Math.abs(s.vx||0);
    const grounded=!s.active||Boolean(s.grounded);
    const airborne=Boolean(s.active&&!s.grounded);
@@ -432,10 +451,11 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   if(mixer)mixer.update(dt);
   try{
    renderer.render(scene,camera);
-   if(characterRoot&&s&&renderer.info.render.calls>0){
+   if(characterRoot&&s&&!window.__rift3dFallbackLocked&&renderer.info.render.calls>0){
     visibleFrameCount++;
     if(!window.__rift3dReady&&visibleFrameCount>=2){
      window.__rift3dReady=true;
+     if(window.__rift3dStartupTimer)clearTimeout(window.__rift3dStartupTimer);
      window.__rift3dFallback=false;
      window.__rift3dAssetStatus="visible";
      releaseStartButton();
@@ -449,6 +469,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
    failed=true;
    window.__rift3dReady=false;
    window.__rift3dFallback=true;
+   window.__rift3dFallbackLocked=true;
    window.__rift3dAssetStatus="render-failed";
    window.__rift3dError=String(error&&error.message||error);
    releaseStartButton("The 3D runner could not be rendered. A single backup character will be used for this run.");
@@ -469,12 +490,13 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
  }
 
  window.__rift3dReady=false;
- window.__rift3dFallback=true;
- window.__rift3dAssetStatus="loading-in-background";
+ window.__rift3dFallback=false;
+ window.__rift3dFallbackLocked=false;
+ window.__rift3dAssetStatus="loading";
  const startControl=document.getElementById("overlayAction");
  if(startControl){
-  startControl.disabled=false;
-  startControl.textContent="START ADVENTURE";
+  startControl.disabled=true;
+  startControl.textContent="LOADING 3D RUNNER...";
  }
 
  window.__rift3dError=null;
@@ -483,6 +505,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   failed=true;
   window.__rift3dReady=false;
   window.__rift3dFallback=true;
+  window.__rift3dFallbackLocked=true;
   window.__rift3dAssetStatus="load-failed";
   window.__rift3dError=String(error&&error.message||error);
   releaseStartButton("The 3D runner could not be loaded. A single backup character will be used for this run.");
