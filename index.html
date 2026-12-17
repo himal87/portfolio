@@ -1228,7 +1228,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
  });
 })();
 </script>
-<script src="game-catalogue.js?v=20261217-targettap2"></script>
+<script src="game-catalogue.js?v=20261217-targettap3"></script>
 <script>
 (function(){
  'use strict';
@@ -1306,12 +1306,12 @@ const gameInfo=window.ONLINE_GAMES_CATALOGUE||{};
 if(!gameInfo.targettap){
  gameInfo.targettap={
   title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',
-  help:'Tap or click the moving target as many times as possible before the timer runs out. Each hit moves the target to a new position. Choose Easy, Medium or Hard before starting.',
+  help:'Tap falling targets before they leave the arena. Reach the required hit goal before the countdown ends to win. Up to five targets can fall at once.',
   keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER'],score:'HITS',
   guide:{order:15,anchor:'target-tap',category:'REFLEX',tag:'MOUSE · TAP · KEYBOARD',
-   objective:'Hit the moving target as many times as possible before the timer runs out.',
-   howToPlay:['Choose Easy, Medium or Hard.','Press Start Round.','Tap or click the target each time it appears in a new position.','Score as many hits as possible before the timer reaches zero.'],
-   tips:'Keep your pointer or finger near the arena centre and react to each new target position. On touchscreens, tap directly on the target.'}
+   objective:'Tap falling targets before they leave the bottom of the arena. Reach the required hit target before the countdown ends to win; if time expires first, you lose.',
+   howToPlay:['Choose Easy, Medium or Hard, then press Start Game.','Tap or click falling bullseyes, stars, gems and orbs before they pass the bottom edge.','Watch HITS, TIME LEFT and TARGET TO WIN. Up to five targets can fall at once.','Reach the displayed hit goal before time expires to win; otherwise you lose.'],
+   tips:'Watch the full width of the arena and prioritise targets closest to the bottom.'}
  };
 }
 function renderBuiltInGuideShortcuts(){
