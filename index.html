@@ -4177,10 +4177,13 @@ function guardGameFrameBack(frame){
    nextState.__himalArcadeFrameBack=token;
    child.history.pushState(nextState,'',child.location.href);
    trackedFrameDocuments.add(doc);
-   child.addEventListener('popstate',()=>{
+   const onFramePopState=()=>{
+    if(child.history.state&&child.history.state.__himalArcadeFrameBack===token)return;
+    child.removeEventListener('popstate',onFramePopState);
     if(!frame.isConnected||!frame.closest('.game-modal.open'))return;
     child.parent.postMessage({channel:'himal-arcade-navigation',action:'frame-back',token},location.origin);
-   },{once:true});
+   };
+   child.addEventListener('popstate',onFramePopState);
   }catch(error){
    // Cross-origin community uploads cannot be instrumented; their outer game panel
    // still has the normal host-page history entry.
