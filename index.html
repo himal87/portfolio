@@ -2510,10 +2510,11 @@ function renderWord(){
 
 function renderTargetTap(){
  const settings={
-  easy:{duration:50,goal:15,speed:105,spawn:1350},
-  medium:{duration:45,goal:22,speed:145,spawn:1050},
-  hard:{duration:40,goal:30,speed:185,spawn:800}
- }[gameDifficulty]||{duration:45,goal:22,speed:145,spawn:1050};
+  // Double the target flow and raise fall speed modestly.
+  easy:{duration:50,goal:15,speed:118,spawn:675,maxActive:10},
+  medium:{duration:45,goal:22,speed:162,spawn:525,maxActive:10},
+  hard:{duration:40,goal:30,speed:207,spawn:400,maxActive:10}
+ }[gameDifficulty]||{duration:45,goal:22,speed:162,spawn:525,maxActive:10};
  const duration=settings.duration,goal=settings.goal;
  let timeLeft=duration,score=0,lives=2,phase='ready',timer=null,spawnTimer=null,lastFrame=0,raf=0;
  let objects=[];
@@ -2535,6 +2536,9 @@ function renderTargetTap(){
  #gameModal .game-help:has(#targetTapArena) .restart-btn{display:block!important;width:100%!important;margin:0!important;white-space:normal!important}
  #targetTapShell{width:100%;height:100%;min-height:440px;display:flex;flex-direction:column;gap:10px;color:#eef2e8}
  #targetTapStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ #targetTapHits{white-space:nowrap;font-size:clamp(19px,2.2vw,27px)!important}
+ #targetTapGoalPrompt{color:#f5d27c;font:800 10px IBM Plex Mono,monospace;letter-spacing:.08em;text-transform:uppercase}
+
  .target-tap-stat{padding:9px 13px;border:1px solid #526c58;border-radius:9px;background:linear-gradient(145deg,#213b2d,#14241e);box-shadow:0 4px 12px #0003}
  .target-tap-stat span{display:block;color:#b7c5b5;font:700 10px IBM Plex Mono,monospace;letter-spacing:.1em}
  .target-tap-stat strong{display:block;margin-top:3px;color:#f5d27c;font:800 clamp(21px,2.5vw,30px) IBM Plex Mono,monospace}
@@ -2565,9 +2569,9 @@ function renderTargetTap(){
  #targetTapHint{color:#aebba9;font:10px IBM Plex Mono,monospace}
  @media(max-width:680px){#gameModal #gameContent:has(#targetTapArena){height:66vh!important;min-height:410px!important}#targetTapShell{min-height:410px}#targetTapArena{min-height:300px}.target-tap-stat{padding:8px 7px}.target-tap-stat span{font-size:9px}.target-tap-stat strong{font-size:20px}#targetTapHint{font-size:9px}}
  `;
- content.innerHTML='<div id="targetTapShell"><div id="targetTapStats"><div class="target-tap-stat"><span>HITS</span><strong id="targetTapHits">0</strong></div><div class="target-tap-stat"><span>TIME LEFT</span><strong id="targetTapClock">'+duration+'s</strong></div><div class="target-tap-stat"><span>CHANCES</span><strong id="targetTapLives">2</strong></div></div><div id="targetTapArena" aria-label="Falling targets game arena"></div><div id="targetTapControls"><button id="targetTapStart" type="button">START GAME</button><span id="targetTapHint">TAP THE FALLING TARGETS · AVOID RED HAZARDS</span></div></div>';
+ content.innerHTML='<div id="targetTapShell"><div id="targetTapStats"><div class="target-tap-stat"><span>HITS / TARGET TO WIN</span><strong id="targetTapHits">0 / '+goal+'</strong></div><div class="target-tap-stat"><span>TIME LEFT</span><strong id="targetTapClock">'+duration+'s</strong></div><div class="target-tap-stat"><span>CHANCES</span><strong id="targetTapLives">2</strong></div></div><div id="targetTapGoalPrompt">GOAL: '+goal+' HITS BEFORE THE '+duration+'-SECOND TIMER EXPIRES</div><div id="targetTapArena" aria-label="Falling targets game arena"></div><div id="targetTapControls"><button id="targetTapStart" type="button">START GAME</button><span id="targetTapHint">TAP NORMAL TARGETS · AVOID RED HAZARDS</span></div></div>';
  const arena=$('#targetTapArena'),startButton=$('#targetTapStart'),clock=$('#targetTapClock'),hits=$('#targetTapHits'),livesEl=$('#targetTapLives');
- function updateHud(){hits.textContent=String(score);clock.textContent=timeLeft+'s';livesEl.textContent=String(lives);}
+ function updateHud(){hits.textContent=score+' / '+goal;clock.textContent=timeLeft+'s';livesEl.textContent=String(lives);}
  function removeObject(obj){if(obj.el&&obj.el.parentNode)obj.el.remove();objects=objects.filter(x=>x!==obj);}
  function clearObjects(){objects.slice().forEach(removeObject);}
  function finish(won){
@@ -2651,7 +2655,7 @@ function renderTargetTap(){
  arena.addEventListener('pointerdown',handleArenaInput,{capture:true,passive:false});
  arena.addEventListener('click',handleArenaInput,true);
  function spawn(){
-  if(phase!=='running'||objects.length>=5)return;
+  if(phase!=='running'||objects.length>=settings.maxActive)return;
   const danger=Math.random()<.16;
   const variant=danger?dangerStyle:styles[Math.floor(Math.random()*styles.length)];
   const size=Math.max(54,Math.min(76,arena.clientWidth*.065));
@@ -2678,7 +2682,7 @@ function renderTargetTap(){
   resetGameResult();clearInterval(timer);clearInterval(spawnTimer);cancelAnimationFrame(raf);clearObjects();
   score=0;lives=2;timeLeft=duration;phase='running';updateHud();
   startButton.disabled=true;startButton.textContent='IN PROGRESS';
-  setStats(0,'HITS');setStatus('PLAYING');say('Tap the falling targets. Avoid red danger objects.');
+  setStats(0,'HITS');setStatus('PLAYING');say('Reach '+goal+' hits in '+duration+' seconds. Tap normal falling targets and avoid red danger objects.');
   lastFrame=performance.now();spawn();spawnTimer=setInterval(spawn,settings.spawn);raf=requestAnimationFrame(frame);
   timer=setInterval(()=>{
    timeLeft--;updateHud();
