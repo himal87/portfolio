@@ -29,14 +29,14 @@ button,a{font:inherit}a{color:inherit}.page{width:min(1160px,calc(100% - 30px));
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
 </script>
-<link rel="preload" href="https://huggingface.co/datasets/codepawl/quaternius-glb/resolve/main/engine/animatedmen__Smooth_Male_Casual/animatedmen__Smooth_Male_Casual.glb" as="fetch" crossorigin="anonymous">
+
 </head>
 <body><main class="page">
 
 <div class="toolbar"><span class="statusline" id="statusLine" aria-live="polite">READY / MEDIUM</span><div class="toolbar-right"><button class="tool-btn" id="soundButton" type="button" aria-pressed="true">SOUND ON</button></div></div>
 <section class="hud" aria-label="Game status"><div class="hud-card"><span>WORLD</span><strong id="worldValue">01 / 03</strong></div><div class="hud-card"><span>RIFT SHARDS</span><strong id="shardValue">0 / 5</strong></div><div class="hud-card"><span>HEARTS</span><strong id="heartValue">♥ ♥ ♥</strong></div><div class="hud-card"><span>RUN SCORE</span><strong id="scoreValue">00000</strong></div></section>
 <section class="game-frame" aria-label="Rift Runner game"><canvas id="riftCanvas" width="960" height="540" tabindex="0" aria-label="Rift Runner platform adventure game area"></canvas><canvas id="rift3DCanvas" width="960" height="540" aria-hidden="true"></canvas>
-<div class="overlay" id="gameOverlay"><div class="overlay-panel"><div class="overlay-label" id="overlayLabel">RIFT SIGNAL FOUND</div><h2 id="overlayTitle">Enter the first world</h2><p id="overlayText">Run, jump and dash across three dangerous worlds. Recover at least five glowing shards in each stage to unlock its portal. You have one life pool for the entire adventure.</p><div class="overlay-actions"><button class="primary-btn" id="overlayAction" type="button" disabled>LOADING 3D RUNNER...</button><button class="secondary-btn" id="overlaySecondary" type="button" hidden>RESTART RUN</button></div></div></div></section>
+<div class="overlay" id="gameOverlay"><div class="overlay-panel"><div class="overlay-label" id="overlayLabel">RIFT SIGNAL FOUND</div><h2 id="overlayTitle">Enter the first world</h2><p id="overlayText">Run, jump and dash across three dangerous worlds. Recover at least five glowing shards in each stage to unlock its portal. You have one life pool for the entire adventure.</p><div class="overlay-actions"><button class="primary-btn" id="overlayAction" type="button">START ADVENTURE</button><button class="secondary-btn" id="overlaySecondary" type="button" hidden>RESTART RUN</button></div></div></div></section>
 
 <div class="touch-controls" aria-label="Touch game controls"><button class="touch-btn" data-control="left" type="button" aria-label="Move left">◀ LEFT</button><button class="touch-btn" data-control="right" type="button" aria-label="Move right">RIGHT ▶</button><button class="touch-btn jump" data-control="jump" type="button" aria-label="Jump">JUMP ▲</button><button class="touch-btn dash" data-control="dash" type="button" aria-label="Dash">DASH ◆</button></div>
 
@@ -469,12 +469,12 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
  }
 
  window.__rift3dReady=false;
- window.__rift3dFallback=false;
- window.__rift3dAssetStatus="loading";
+ window.__rift3dFallback=true;
+ window.__rift3dAssetStatus="loading-in-background";
  const startControl=document.getElementById("overlayAction");
  if(startControl){
-  startControl.disabled=true;
-  startControl.textContent="LOADING 3D RUNNER...";
+  startControl.disabled=false;
+  startControl.textContent="START ADVENTURE";
  }
 
  window.__rift3dError=null;
