@@ -151,6 +151,8 @@ const homepageApprovedCommunityGuideLinksAreDynamic =
 
 const moderatorAuthorBadgesAreServerVerified =
   indexHtml.includes("function loadPublicModeratorIds(userIds)") &&
+  indexHtml.includes("ids.slice(i,i+500)") &&
+  indexHtml.includes("Promise.all(chunks.map(target_user_ids=>publicGamesClient.rpc('get_public_moderator_ids',{target_user_ids})))") &&
   indexHtml.includes("publicGamesClient.rpc('get_public_moderator_ids'") &&
   indexHtml.includes("function communityAuthorMarkup(name,userId,moderatorIds)") &&
   indexHtml.includes('community-moderator-badge') &&
