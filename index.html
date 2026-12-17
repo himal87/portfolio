@@ -2412,7 +2412,7 @@ function openFriendRoomSection(game){
   $('#joinRoomStatus').textContent='Live Stickman Battle synchronization is not available yet.';
   $('#friendGameStatus').textContent='Stickman Battle is selected. CPU play is available now; synchronized online matches are not implemented, so room creation and joining are disabled.';
  }
- $('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
+ $$('.site-nav .nav-link').forEach(link=>link.classList.toggle('active',link.dataset.nav==='friend'));
  modal.classList.remove('open');
  modal.setAttribute('aria-hidden','true');
  document.body.style.overflow='';
