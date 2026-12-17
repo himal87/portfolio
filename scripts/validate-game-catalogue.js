@@ -3,9 +3,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const catalogue = require(path.join(__dirname, '..', 'game-catalogue.js'));
-const catalogueSource = read('game-catalogue.js');
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const catalogueSource = read('game-catalogue.js');
 const indexHtml = read('index.html');
 const guideHtml = read('game-guides.html');
 const riftRunnerHtml = read('rift-runner.html');
