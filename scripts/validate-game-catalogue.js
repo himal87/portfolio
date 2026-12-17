@@ -20,6 +20,7 @@ const guideFollowupMigration = read('supabase/migrations/20261217000000_allow_op
 const moderatorBadgeMigration = read('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql');
 const moderatorBadgeHardeningMigration = read('supabase/migrations/20261217041133_harden_public_moderator_badge_lookup.sql');
 const moderatorSubmissionPolicyMigration = read('supabase/migrations/20261217043127_publish_moderator_authored_content.sql');
+const moderatorPolicyInitplanMigration = read('supabase/migrations/20261217043319_optimize_moderator_policy_auth_initplans.sql');
 
 const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="([^"]+)"/g)]
   .map((match) => match[1]);
@@ -182,6 +183,8 @@ const moderatorAuthorBadgesAreServerVerified =
   moderatorSubmissionPolicyMigration.includes('update public.community_posts') &&
   moderatorSubmissionPolicyMigration.includes('update public.community_comments') &&
   moderatorSubmissionPolicyMigration.includes('update public.game_reviews') &&
+  moderatorPolicyInitplanMigration.includes('(select auth.jwt())') &&
+  moderatorPolicyInitplanMigration.includes('Members and moderators submit comments according to role') &&
   guideRefreshWorkflow.includes('community-moderator-badge') &&
   guideRefreshWorkflow.includes('supabase/migrations/20261217043127_publish_moderator_authored_content.sql') &&
   guideRefreshWorkflow.includes('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql') &&
