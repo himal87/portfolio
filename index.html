@@ -1095,8 +1095,8 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 <div class="guide-promo-head"><div><div class="section-kicker">LEARN THE RULES / PLAY BETTER</div><h2 id="gameGuidesTitle">Game guides and instructions</h2></div><p>Explore the objective, controls and practical tips for every built-in game. The guides are written for the current browser versions.</p></div>
 <div class="guide-promo-links" id="gameGuidePromoLinks">
 <a href="/game-guides.html#neon-snake">Neon Snake <span>↗</span></a><a href="/game-guides.html#chess">Chess <span>↗</span></a><a href="/game-guides.html#tic-tac-toe">Tic Tac Toe <span>↗</span></a><a href="/game-guides.html#ludo">Ludo <span>↗</span></a>
-<a href="/game-guides.html#block-breaker">Block Breaker <span>↗</span></a><a href="/game-guides.html#three-cup-shuffle">Three-Cup Shuffle <span>↗</span></a><a href="/game-guides.html#minefield">Minefield <span>↗</span></a><a href="/game-guides.html#word-scramble">Word Scramble <span>↗</span></a>
-<a href="/game-guides.html#space-defender">Space Defender <span>↗</span></a><a href="/game-guides.html#game-2048">2048 <span>↗</span></a><a href="/game-guides.html#memory-match">Memory Match <span>↗</span></a><a href="/game-guides.html#reaction-rush">Reaction Rush <span>↗</span></a><a href="/game-guides.html#simon-says">Simon Says <span>↗</span></a><a href="/game-guides.html#stickman-battle">Stickman Battle <span>↗</span></a><a href="/game-guides.html#rift-runner">Rift Runner <span>↗</span></a>
+<a href="/game-guides.html#block-breaker">Block Breaker <span>↗</span></a><a href="/game-guides.html#three-cup-shuffle">Three-Cup Shuffle <span>↗</span></a><a hidden href="/game-guides.html#minefield">Minefield <span>↗</span></a><a hidden href="/game-guides.html#word-scramble">Word Scramble <span>↗</span></a>
+<a hidden href="/game-guides.html#space-defender">Space Defender <span>↗</span></a><a hidden href="/game-guides.html#game-2048">2048 <span>↗</span></a><a hidden href="/game-guides.html#memory-match">Memory Match <span>↗</span></a><a hidden href="/game-guides.html#reaction-rush">Reaction Rush <span>↗</span></a><a hidden href="/game-guides.html#simon-says">Simon Says <span>↗</span></a><a hidden href="/game-guides.html#stickman-battle">Stickman Battle <span>↗</span></a><a hidden href="/game-guides.html#rift-runner">Rift Runner <span>↗</span></a>
 </div>
 <button class="guide-promo-more" id="guidePromoMore" type="button" aria-expanded="false" aria-controls="gameGuidePromoLinks" hidden>MORE GUIDES</button>
 <p class="community-report-note"><strong>Community note</strong><span>Posts, comments, reviews and uploaded games are submitted by visitors. Report content that appears unsafe, unlawful or rights-infringing using the REPORT control or the <a href="/?contact=1">contact form</a>.</span></p>
@@ -1333,7 +1333,7 @@ if(!gameInfo.targettap){
    tips:'Watch for red warning targets and leave them alone. Normal targets glow when successfully tapped.'}
  };
 }
-const GUIDE_PROMO_VISIBLE_LIMIT=window.ONLINE_GAMES_GUIDE_LIST_LIMIT||16;
+const GUIDE_PROMO_VISIBLE_LIMIT=window.ONLINE_GAMES_HOME_GUIDE_LIST_LIMIT||6;
 function refreshGuidePromoLinkVisibility(){
  const links=Array.from(document.querySelectorAll('#gameGuides .guide-promo-links a'));
  const button=document.getElementById('guidePromoMore');

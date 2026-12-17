@@ -249,7 +249,8 @@
  Object.keys(guideData).forEach(function(id){
   if(catalogue[id]) catalogue[id].guide=guideData[id];
  });
- // One shared cap keeps the homepage and both guide indexes consistent.
+ // Keep the homepage preview separate from the two full guide indexes.
+ root.ONLINE_GAMES_HOME_GUIDE_LIST_LIMIT=6;
  root.ONLINE_GAMES_GUIDE_LIST_LIMIT=16;
  root.ONLINE_GAMES_CATALOGUE=catalogue;
  if(typeof module!=='undefined'&&module.exports) module.exports=catalogue;
