@@ -450,26 +450,23 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 .ludo-wrap{width:100%;display:flex;flex-direction:column;align-items:center;gap:13px;padding:8px 4px 12px;color:#e9eee3}
 .ludo-topbar{width:min(100%,600px);display:grid;grid-template-columns:minmax(0,1fr) 100px minmax(0,1fr);align-items:center;gap:12px;padding:14px 16px;border:1px solid #475c4d;border-radius:14px;background:linear-gradient(145deg,#233a2e,#17271f);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.2)}
 .ludo-turn-copy,.ludo-roll-panel{display:flex;flex-direction:column;gap:6px;min-width:0}.ludo-turn-copy strong{font:700 13px 'IBM Plex Mono',monospace;color:#f4f0df;letter-spacing:.04em}.ludo-overline{font:8px 'IBM Plex Mono',monospace;letter-spacing:.15em;color:#aab9a8}
-.ludo-dice-scene{width:102px;height:102px;display:grid;place-items:center;justify-self:center;overflow:visible}
-.ludo-die-2d{position:relative;width:74px;height:74px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;padding:8px;border:2px solid #aeb8aa;border-radius:13px;background:linear-gradient(145deg,#fff 0%,#f8f8f2 30%,#e3e6dd 72%,#c5cbbf 100%);box-shadow:inset 3px 3px 8px rgba(255,255,255,.98),inset -5px -6px 10px rgba(22,34,25,.28),0 3px 0 rgba(20,29,22,.55)}
-.ludo-die-2d .ludo-pip{display:block;align-self:center;justify-self:center;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#667b67 0%,#263b2b 42%,#09130c 82%);box-shadow:inset 0 2px 2px rgba(255,255,255,.3),0 2px 3px rgba(0,0,0,.5);opacity:0}
-.ludo-die-2d.face-1 .ludo-pip:nth-child(5),
-.ludo-die-2d.face-2 .ludo-pip:nth-child(1),.ludo-die-2d.face-2 .ludo-pip:nth-child(9),
-.ludo-die-2d.face-3 .ludo-pip:nth-child(1),.ludo-die-2d.face-3 .ludo-pip:nth-child(5),.ludo-die-2d.face-3 .ludo-pip:nth-child(9),
-.ludo-die-2d.face-4 .ludo-pip:nth-child(1),.ludo-die-2d.face-4 .ludo-pip:nth-child(3),.ludo-die-2d.face-4 .ludo-pip:nth-child(7),.ludo-die-2d.face-4 .ludo-pip:nth-child(9),
-.ludo-die-2d.face-5 .ludo-pip:nth-child(1),.ludo-die-2d.face-5 .ludo-pip:nth-child(3),.ludo-die-2d.face-5 .ludo-pip:nth-child(5),.ludo-die-2d.face-5 .ludo-pip:nth-child(7),.ludo-die-2d.face-5 .ludo-pip:nth-child(9),
-.ludo-die-2d.face-6 .ludo-pip:nth-child(1),.ludo-die-2d.face-6 .ludo-pip:nth-child(3),.ludo-die-2d.face-6 .ludo-pip:nth-child(4),.ludo-die-2d.face-6 .ludo-pip:nth-child(6),.ludo-die-2d.face-6 .ludo-pip:nth-child(7),.ludo-die-2d.face-6 .ludo-pip:nth-child(9){opacity:1}
-.ludo-die-2d.rolling{animation:ludoDieRoll2d .95s cubic-bezier(.16,.78,.2,1) both}
-@keyframes ludoDieRoll2d{0%{transform:translateY(-14px) rotateZ(0deg) scale(.92)}22%{transform:translateY(5px) rotateZ(135deg) scale(1.05)}48%{transform:translateY(-3px) rotateZ(270deg) scale(.98)}72%{transform:translateY(2px) rotateZ(405deg) scale(1.02)}100%{transform:translateY(0) rotateZ(540deg) scale(1)}}
-
+.ludo-dice-scene{width:102px;height:102px;display:grid;place-items:center;perspective:1050px;perspective-origin:50% 42%;justify-self:center;overflow:visible}
+.ludo-die-cube{position:relative;width:74px;height:74px;transform-style:preserve-3d;transition:transform .24s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 20px 13px rgba(0,0,0,.55));will-change:transform}
+.ludo-die-face{position:absolute;inset:0;width:74px;height:74px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;padding:8px;border:2px solid #aeb3aa;border-radius:14px;background:linear-gradient(145deg,#fff 0%,#f9f8f1 25%,#e2e5dc 62%,#aeb5aa 100%);box-shadow:inset 4px 4px 9px rgba(255,255,255,.98),inset -7px -8px 12px rgba(22,34,25,.3),0 4px 0 rgba(20,29,22,.5);backface-visibility:hidden}
+.ludo-die-face i{display:block;align-self:center;justify-self:center;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 28% 22%,#71836f 0%,#263b2b 38%,#09130c 78%);box-shadow:inset 0 2px 2px rgba(255,255,255,.35),0 2px 3px rgba(0,0,0,.55);opacity:0}
+.ludo-front{transform:translateZ(37px)}.ludo-back{transform:rotateY(180deg) translateZ(37px)}.ludo-right{transform:rotateY(90deg) translateZ(37px)}.ludo-left{transform:rotateY(-90deg) translateZ(37px)}.ludo-top{transform:rotateX(90deg) translateZ(37px)}.ludo-bottom{transform:rotateX(-90deg) translateZ(37px)}
+.ludo-front i:nth-child(5),.ludo-right i:nth-child(1),.ludo-right i:nth-child(5),.ludo-right i:nth-child(9),.ludo-left i:nth-child(1),.ludo-left i:nth-child(3),.ludo-left i:nth-child(7),.ludo-left i:nth-child(9),.ludo-top i:nth-child(1),.ludo-top i:nth-child(9),.ludo-bottom i:nth-child(1),.ludo-bottom i:nth-child(3),.ludo-bottom i:nth-child(5),.ludo-bottom i:nth-child(7),.ludo-bottom i:nth-child(9),.ludo-back i:nth-child(1),.ludo-back i:nth-child(3),.ludo-back i:nth-child(4),.ludo-back i:nth-child(6),.ludo-back i:nth-child(7),.ludo-back i:nth-child(9){opacity:1}
+.ludo-die-cube.show-1{transform:rotateX(16deg) rotateY(-22deg)}.ludo-die-cube.show-2{transform:rotateX(16deg) rotateY(-22deg) rotateX(-90deg)}.ludo-die-cube.show-3{transform:rotateX(16deg) rotateY(-22deg) rotateY(-90deg)}.ludo-die-cube.show-4{transform:rotateX(16deg) rotateY(-22deg) rotateY(90deg)}.ludo-die-cube.show-5{transform:rotateX(16deg) rotateY(-22deg) rotateX(90deg)}.ludo-die-cube.show-6{transform:rotateX(16deg) rotateY(-22deg) rotateY(180deg)}
+.ludo-die-cube.rolling{animation:ludoDieTumble .95s cubic-bezier(.16,.78,.2,1) both}
+@keyframes ludoDieTumble{0%{transform:translate3d(0,-20px,0) rotateX(0) rotateY(0) rotateZ(0)}16%{transform:translate3d(-9px,8px,22px) rotateX(260deg) rotateY(190deg) rotateZ(110deg)}34%{transform:translate3d(10px,-12px,-8px) rotateX(590deg) rotateY(440deg) rotateZ(205deg)}53%{transform:translate3d(-7px,5px,15px) rotateX(900deg) rotateY(760deg) rotateZ(310deg)}72%{transform:translate3d(6px,-5px,4px) rotateX(1190deg) rotateY(990deg) rotateZ(420deg)}88%{transform:translate3d(-2px,2px,0) rotateX(1370deg) rotateY(1130deg) rotateZ(510deg)}100%{transform:translate3d(0,0,0) rotateX(1440deg) rotateY(1260deg) rotateZ(540deg)}}
 .ludo-roll-panel{align-items:flex-end;text-align:right}.ludo-roll-panel strong{font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.08em;color:#f1df9e}
 .ludo-roll-button{border:1px solid #d8bd72;border-radius:6px;padding:9px 15px;background:linear-gradient(145deg,#e9ce80,#bd9340);color:#28372c;font:800 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;box-shadow:0 4px 0 #866c35,0 7px 14px rgba(0,0,0,.2);transition:transform .12s,box-shadow .12s}
 .ludo-roll-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 0 #866c35,0 9px 16px rgba(0,0,0,.24)}.ludo-roll-button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #866c35}.ludo-roll-button:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.5)}
 .ludo-board-canvas{display:block;flex:0 1 600px;width:100%;max-width:600px;min-width:0;height:auto;aspect-ratio:1;box-sizing:border-box;border:8px solid #20362a;border-radius:16px;background:#e9e5d9;box-shadow:0 12px 0 #0d1812,0 18px 28px rgba(0,0,0,.38),inset 0 2px 0 rgba(255,255,255,.75);transform:none;touch-action:manipulation;cursor:pointer}
 .ludo-player-pills{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;width:min(100%,600px)}.ludo-player-pill{border:1px solid var(--player-color);border-radius:999px;background:var(--player-light);color:#29382e;padding:6px 10px;font:700 8px 'IBM Plex Mono',monospace;letter-spacing:.03em;box-shadow:0 2px 5px rgba(0,0,0,.14);opacity:.75}.ludo-player-pill.active{opacity:1;outline:2px solid var(--player-color);outline-offset:2px;transform:translateY(-1px)}
 .ludo-state-text{font:9px 'IBM Plex Mono',monospace;color:#c4cdbf;text-align:center;min-height:14px}.ludo-local-controls{display:flex;justify-content:center;gap:8px;width:100%}.ludo-local-controls .small-control{border-radius:5px}
-@media(prefers-reduced-motion:reduce){.ludo-die-2d.rolling{animation-duration:.01ms}}
 @media(max-width:560px){.ludo-topbar{grid-template-columns:1fr 82px 1fr;gap:4px;padding:10px 8px}.ludo-dice-scene{width:88px;height:88px;transform:scale(.86)}.ludo-turn-copy strong{font-size:10px}.ludo-overline{font-size:7px}.ludo-roll-button{padding:8px 9px;font-size:9px}.ludo-player-pill{font-size:7px;padding:6px 8px}.ludo-mode-select .chess-mode-options{grid-template-columns:1fr}.ludo-mode-select .chess-mode-option{min-height:120px}}
+@media(prefers-reduced-motion:reduce){.ludo-die-cube.rolling{animation-duration:.01ms}}
 
 
 /* Local-player Ludo turn cues */
@@ -519,7 +516,20 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 @media(max-width:760px){.game-window-body{grid-template-columns:minmax(0,1fr)!important;padding:10px!important;gap:10px!important}.game-content{min-height:360px!important}.game-help{display:flex!important}.game-reviews{max-height:none}}
 </style>
 <style>
-/* Ludo dice use a flat, conventional pip face. */
+/* Ludo dice: straight-on final face, conventional pip layouts, and a dimensional body. */
+.ludo-die-cube.show-1,.ludo-die-cube.show-2,.ludo-die-cube.show-3,.ludo-die-cube.show-4,.ludo-die-cube.show-5,.ludo-die-cube.show-6{transform:rotateX(0deg) rotateY(0deg) rotateZ(0deg)}
+.ludo-die-cube:not(.rolling) .ludo-die-face:not(.ludo-front) i{opacity:0!important}
+.ludo-die-cube:not(.rolling) .ludo-front i{opacity:0!important}
+.ludo-die-cube:not(.rolling).show-1 .ludo-front i:nth-child(5),
+.ludo-die-cube:not(.rolling).show-2 .ludo-front i:nth-child(1),.ludo-die-cube:not(.rolling).show-2 .ludo-front i:nth-child(9),
+.ludo-die-cube:not(.rolling).show-3 .ludo-front i:nth-child(1),.ludo-die-cube:not(.rolling).show-3 .ludo-front i:nth-child(5),.ludo-die-cube:not(.rolling).show-3 .ludo-front i:nth-child(9),
+.ludo-die-cube:not(.rolling).show-4 .ludo-front i:nth-child(1),.ludo-die-cube:not(.rolling).show-4 .ludo-front i:nth-child(3),.ludo-die-cube:not(.rolling).show-4 .ludo-front i:nth-child(7),.ludo-die-cube:not(.rolling).show-4 .ludo-front i:nth-child(9),
+.ludo-die-cube:not(.rolling).show-5 .ludo-front i:nth-child(1),.ludo-die-cube:not(.rolling).show-5 .ludo-front i:nth-child(3),.ludo-die-cube:not(.rolling).show-5 .ludo-front i:nth-child(5),.ludo-die-cube:not(.rolling).show-5 .ludo-front i:nth-child(7),.ludo-die-cube:not(.rolling).show-5 .ludo-front i:nth-child(9),
+.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(1),.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(4),.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(7),.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(3),.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(6),.ludo-die-cube:not(.rolling).show-6 .ludo-front i:nth-child(9){opacity:1!important}
+.ludo-die-number{display:none!important}
+.ludo-die-face{border-radius:13px;background:linear-gradient(145deg,#fff 0%,#f8f8f2 30%,#e3e6dd 72%,#c5cbbf 100%);border:2px solid #aeb8aa;box-shadow:inset 3px 3px 8px rgba(255,255,255,.98),inset -5px -6px 10px rgba(22,34,25,.28),0 3px 0 rgba(20,29,22,.55)}
+.ludo-front{box-shadow:inset 4px 4px 9px rgba(255,255,255,.98),inset -6px -7px 11px rgba(22,34,25,.22),0 3px 0 rgba(20,29,22,.55)}
+.ludo-die-face i{width:13px;height:13px;background:radial-gradient(circle at 30% 25%,#667b67 0%,#263b2b 42%,#09130c 82%);box-shadow:inset 0 2px 2px rgba(255,255,255,.3),0 2px 3px rgba(0,0,0,.5)}
 </style>
 <style id="unified-game-control-layout">
 /* Keep every shared game action in one rail beneath Restart Game. */
@@ -616,7 +626,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
  .ludo-side-controls .ludo-local-controls .small-control{flex:1}
 }
 
-/* Ludo: keep the flat die beside the board; game options stay below Restart Game. */
+/* Ludo: keep only the die beside the board; game options stay below Restart Game. */
 .game-window-body:has(.ludo-wrap){grid-template-columns:minmax(0,1fr) 138px!important;gap:9px!important}
 .game-content:has(.ludo-wrap){height:min(80vh,820px)!important;min-height:0!important;padding:8px!important;overflow:hidden!important}
 .ludo-wrap{width:100%;height:100%;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(112px,14vw,150px);align-items:center;justify-content:center;gap:12px}
@@ -651,7 +661,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
  .ludo-dice-panel .ludo-overline{font-size:6px}
 }
 </style><style id="ludo-dice-sidebar-layout">
-/* Ludo's roll control stays in the dedicated right-hand game panel, above Restart. */
+/* Ludo's 3D die belongs in the dedicated right-hand game panel, above Restart. */
 #gameModal .game-window-body:has(#ludoBoard){grid-template-columns:minmax(0,1fr) 170px!important;gap:10px!important}
 #gameModal #gameContent:has(#ludoBoard){display:block!important;width:100%!important;height:min(80vh,820px)!important;min-height:0!important;padding:8px!important;overflow:hidden!important}
 #gameModal .ludo-board-stage{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important}
@@ -659,6 +669,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 #gameModal #ludoDicePanel{display:flex!important;order:-1!important;position:relative!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:190px!important;box-sizing:border-box!important;margin:0 0 2px!important;padding:14px 8px!important;border:1px solid #c9c3b5!important;border-radius:5px!important;background:#e8e4d9!important;color:#26392f!important;box-shadow:0 4px 12px rgba(0,0,0,.13)!important;text-align:center!important}
 #gameModal #ludoDicePanel .ludo-overline{font:700 8px "IBM Plex Mono",monospace!important;color:#596257!important;letter-spacing:.1em!important}
 #gameModal #ludoDicePanel .ludo-dice-scene{display:grid!important;place-items:center!important;width:112px!important;height:112px!important;transform:scale(.88)!important;margin:-2px 0!important;overflow:visible!important}
+#gameModal #ludoDicePanel .ludo-die-cube{width:74px!important;height:74px!important}
 #gameModal #ludoDicePanel #ludoDice{display:block!important;min-height:16px!important;font:800 11px "IBM Plex Mono",monospace!important;color:#26392f!important;letter-spacing:.06em!important}
 #gameModal #ludoDicePanel #ludoRoll{display:block!important;width:100%!important;min-height:38px!important;margin:0!important;padding:8px 4px!important;border:1px solid #866c35!important;border-radius:4px!important;background:#e3c36f!important;color:#202a21!important;font:800 9px "IBM Plex Mono",monospace!important;letter-spacing:.08em!important}
 #gameModal #snakeControls.ludo-side-actions{display:flex!important;order:2!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
@@ -681,7 +692,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 }
 </style>
 <style id="ludo-dice-board-adjacent">
-/* Keep the flat die beside the board, aligned to its bottom edge without covering it. */
+/* Keep the die beside the board, aligned to its bottom edge without covering it. */
 #gameModal .game-window-body:has(#ludoBoard){grid-template-columns:minmax(0,1fr) 170px!important;gap:10px!important}
 #gameModal #gameContent:has(#ludoBoard){display:block!important;width:100%!important;height:auto!important;min-height:0!important;padding:8px!important;overflow:visible!important}
 #gameModal .ludo-board-stage{display:grid!important;grid-template-columns:minmax(0,1fr) 138px!important;grid-auto-flow:row!important;align-items:end!important;justify-content:stretch!important;gap:0!important;width:100%!important;height:auto!important;min-width:0!important;min-height:0!important}
@@ -689,6 +700,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 #gameModal #ludoDicePanel{display:flex!important;order:1!important;position:relative!important;align-self:center!important;justify-self:stretch!important;transform:translateX(-8px)!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:190px!important;box-sizing:border-box!important;margin:0!important;padding:14px 8px!important;border:1px solid #c9c3b5!important;border-radius:5px!important;background:#e8e4d9!important;color:#26392f!important;box-shadow:0 4px 12px rgba(0,0,0,.13)!important;text-align:center!important}
 #gameModal #ludoDicePanel .ludo-overline{font:700 8px "IBM Plex Mono",monospace!important;color:#596257!important;letter-spacing:.1em!important}
 #gameModal #ludoDicePanel .ludo-dice-scene{display:grid!important;place-items:center!important;width:100px!important;height:100px!important;transform:none!important;margin:0!important;overflow:visible!important}
+#gameModal #ludoDicePanel .ludo-die-cube{width:74px!important;height:74px!important}
 #gameModal #ludoDicePanel #ludoDice{display:block!important;min-height:16px!important;font:800 11px "IBM Plex Mono",monospace!important;color:#26392f!important;letter-spacing:.06em!important}
 #gameModal #ludoDicePanel #ludoRoll{display:block!important;width:100%!important;min-height:38px!important;margin:0!important;padding:8px 4px!important;border:1px solid #866c35!important;border-radius:4px!important;background:#e3c36f!important;color:#202a21!important;font:800 9px "IBM Plex Mono",monospace!important;letter-spacing:.08em!important}
 @media(max-width:760px){
@@ -696,6 +708,7 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
  #gameModal #ludoBoard{width:100%!important;max-width:none!important;max-height:calc(100vh - 230px)!important}
  #gameModal #ludoDicePanel{min-height:0!important;gap:7px!important;padding:8px 5px!important}
  #gameModal #ludoDicePanel .ludo-dice-scene{width:76px!important;height:76px!important}
+ #gameModal #ludoDicePanel .ludo-die-cube{width:62px!important;height:62px!important}
  #gameModal #ludoDicePanel #ludoRoll{font-size:7px!important;padding:7px 2px!important}
 }
 @media(max-width:420px){
@@ -1876,19 +1889,20 @@ function ludoCaptureOpponents(color,progress){
  return captured;
 }
 function ludoAnimateDie(value,onDone){
- const dieFace=$('#ludoDieFace');ludoRolling=true;let finished=false;
+ const cube=$('#ludoDieCube');ludoRolling=true;let finished=false;
  const finish=()=>{
   if(finished)return;finished=true;if(ludoDieTimer){clearTimeout(ludoDieTimer);ludoDieTimer=null;}
-  if(dieFace){dieFace.removeEventListener('animationend',finish);dieFace.className='ludo-die-2d face-'+value;dieFace.setAttribute('aria-label','Die showing '+value);}
+  if(cube){cube.removeEventListener('animationend',finish);cube.className='ludo-die-cube show-'+value;cube.setAttribute('aria-label','Three-dimensional die showing '+value);const number=$('#ludoDieNumber');if(number)number.textContent=String(value);}
   ludoRolling=false;if(activeGame==='ludo')ludoRenderBoard();if(typeof onDone==='function')onDone();
  };
- if(dieFace){dieFace.className='ludo-die-2d';void dieFace.offsetWidth;dieFace.classList.add('rolling');dieFace.addEventListener('animationend',finish,{once:true});}
+ if(cube){cube.className='ludo-die-cube';void cube.offsetWidth;cube.classList.add('rolling');cube.addEventListener('animationend',finish,{once:true});}
  ludoDieTimer=setTimeout(finish,980);
 }
 function ludoPerformRoll(){
  if(!ludoState||ludoState.winner||ludoState.dice!==null||ludoRolling||ludoMoving)return;
  const value=1+Math.floor(Math.random()*6),actingTurn=ludoState.turn;
  ludoState.dice=value;ludoState.lastRoll=value;
+ const dieNumber=$('#ludoDieNumber');if(dieNumber)dieNumber.textContent=String(value);
  ludoBroadcastState();ludoRenderBoard();
  ludoAnimateDie(value,()=>{
   if(!ludoState||ludoState.winner||ludoState.turn!==actingTurn||ludoState.dice!==value)return;
@@ -2102,13 +2116,13 @@ function ludoRenderBoard(){
  if(!ludoState)return;
  ludoDrawBoard();
  const dice=$('#ludoDice'),roll=$('#ludoRoll');
- const dieFace=$('#ludoDieFace');
- if(dieFace&&!ludoRolling){
+ const dieCube=$('#ludoDieCube'),dieNumber=$('#ludoDieNumber');
+ if(dieCube&&!ludoRolling){
   const face=ludoState.dice!==null?ludoState.dice:(ludoState.lastRoll===null?1:ludoState.lastRoll);
-  dieFace.className='ludo-die-2d face-'+face;
-  dieFace.setAttribute('aria-label',ludoState.lastRoll===null?'Die ready to roll':'Die showing '+face);
+  if(ludoState.dice===null)dieCube.className='ludo-die-cube show-'+face;
+  if(dieNumber)dieNumber.textContent=String(face);
+  dieCube.setAttribute('aria-label',ludoState.lastRoll===null?'Three-dimensional die ready to roll':'Three-dimensional die showing '+face);
  }
-
  if(dice)dice.textContent=ludoState.dice!==null?'RESULT '+ludoState.dice:(ludoState.lastRoll===null?'READY':'LAST ROLL '+ludoState.lastRoll);
  if(roll){
   roll.disabled=!ludoCanAct()||ludoState.dice!==null||!!ludoState.winner||ludoRolling;
@@ -2193,7 +2207,7 @@ function ludoShowBoard(){
  const dicePanel=document.createElement('section');
  dicePanel.id='ludoDicePanel';dicePanel.className='ludo-dice-panel';
  dicePanel.setAttribute('aria-label','Ludo dice controls');
- dicePanel.innerHTML='<span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Dice result"><div id="ludoDieFace" class="ludo-die-2d face-1" role="img" aria-label="Die showing 1">'+Array(9).fill('<i class="ludo-pip"></i>').join('')+'</div></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button>';
+ dicePanel.innerHTML='<span class="ludo-overline">ROLL THE DICE</span><div class="ludo-dice-scene" aria-label="Three-dimensional dice"><div id="ludoDieCube" class="ludo-die-cube show-1" aria-label="Three-dimensional die ready to roll"><span id="ludoDieNumber" class="ludo-die-number" aria-hidden="true">1</span><div class="ludo-die-face ludo-front">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-back">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-right">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-left">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-top">'+Array(9).fill('<i></i>').join('')+'</div><div class="ludo-die-face ludo-bottom">'+Array(9).fill('<i></i>').join('')+'</div></div></div><strong id="ludoDice">READY</strong><button id="ludoRoll" class="ludo-roll-button" type="button">ROLL DICE</button>';
  const boardStage=$('#gameContent .ludo-board-stage');
  if(!boardStage)throw new Error('Ludo board stage not found');
  boardStage.appendChild(dicePanel);
