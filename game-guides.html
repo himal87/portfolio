@@ -48,11 +48,23 @@
 
 <p class="topline"><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">BACK TO TOP ↑</a></p>
 </main><footer>© 2026 ONLINE GAMES · <a href="/">HOME</a> · <a href="/privacy.html">PRIVACY POLICY</a> · <a href="/terms.html">TERMS OF USE</a> · <a href="/#contact">CONTACT</a></footer>
-<script src="game-catalogue.js?v=20261217-targettap1"></script>
+<script src="game-catalogue.js?v=20261217-targettap2"></script>
 <script>
 (function(){
  'use strict';
  const catalogue=window.ONLINE_GAMES_CATALOGUE||{};
+ // A stale cached catalogue must not suppress the latest built-in guide.
+ if(!catalogue.targettap){
+  catalogue.targettap={
+   title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',
+   help:'Tap or click the moving target as many times as possible before the timer runs out. Each hit moves the target to a new position. Choose Easy, Medium or Hard before starting.',
+   keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER'],score:'HITS',
+   guide:{order:15,anchor:'target-tap',category:'REFLEX',tag:'MOUSE · TAP · KEYBOARD',
+    objective:'Hit the moving target as many times as possible before the timer runs out.',
+    howToPlay:['Choose Easy, Medium or Hard.','Press Start Round.','Tap or click the target each time it appears in a new position.','Score as many hits as possible before the timer reaches zero.'],
+    tips:'Keep your pointer or finger near the arena centre and react to each new target position. On touchscreens, tap directly on the target.'}
+  };
+ }
  const list=document.getElementById('builtInGuideList');
  const jump=document.getElementById('builtInGuideJump');
  const jumpList=document.getElementById('builtInGuideJumpList');
