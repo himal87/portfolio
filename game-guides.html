@@ -48,7 +48,7 @@
 
 <p class="topline"><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">BACK TO TOP ↑</a></p>
 </main><footer>© 2026 ONLINE GAMES · <a href="/">HOME</a> · <a href="/privacy.html">PRIVACY POLICY</a> · <a href="/terms.html">TERMS OF USE</a> · <a href="/#contact">CONTACT</a></footer>
-<script src="game-catalogue.js?v=20261217-targettap3"></script>
+<script src="game-catalogue.js?v=20261217-targettap4"></script>
 <script>
 (function(){
  'use strict';
@@ -57,12 +57,12 @@
  if(!catalogue.targettap){
   catalogue.targettap={
    title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',
-   help:'Tap or click the moving target as many times as possible before the timer runs out. Each hit moves the target to a new position. Choose Easy, Medium or Hard before starting.',
-   keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER'],score:'HITS',
+   help:'Timed Easy, Medium and Hard modes have hit goals. Unlimited has no hit quota or time limit, rises from Medium intensity toward twice Hard speed, then continues increasing gradually. It ends only when you cancel/exit or hit danger twice.',
+   keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER','CANCEL RUN'],score:'HITS',
    guide:{order:9,anchor:'target-tap',category:'REFLEX',tag:'MOUSE · TAP · KEYBOARD',
-    objective:'Reach 30 hits in 50 seconds on Easy, 40 hits in 45 seconds on Medium, or 50 hits in 40 seconds on Hard. Avoid red danger targets: the first hit costs one chance and the second ends the game.',
-    howToPlay:['Choose a level and press Start Game. Easy requires 30 hits in 50 seconds; Medium requires 40 hits in 45 seconds; Hard requires 50 hits in 40 seconds.','Tap or click the falling coloured targets to increase your hit count.','Avoid red danger targets. The first dangerous hit uses one chance; a second dangerous hit ends the round.','Reach the selected level goal before the countdown reaches zero.'],
-    tips:'Watch for red warning targets and leave them alone. Normal targets glow when successfully tapped.'}
+    objective:'Easy requires 30 hits in 50 seconds, Medium 40 hits in 45 seconds and Hard 50 hits in 40 seconds. Unlimited has no target quota or time limit; it starts at Medium intensity, rapidly increases falling speed, target density and danger frequency toward twice Hard speed, then continues increasing gradually. Unlimited ends only when the player cancels/exits or hits a danger target twice.',
+    howToPlay:['Choose Easy, Medium, Hard or Unlimited from the level selector.','In Easy, reach 30 hits before 50 seconds; in Medium, 40 hits before 45 seconds; in Hard, 50 hits before 40 seconds.','In Unlimited, hit as many falling objects as possible. The HUD displays total hits, elapsed time and remaining lives; no target quota or time-based loss is shown.','The first danger hit removes one life. The second danger hit consumes the last life and ends the run. Use CANCEL RUN or exit to stop earlier.','Unlimited starts at Medium, quickly ramps toward twice Hard speed, then speed, object density and danger frequency increase slowly.'],
+    tips:'Avoid every red danger object. In Unlimited, the hit counter and elapsed clock continue running while the falling-object challenge gradually intensifies.'}
   };
  }
  const list=document.getElementById('builtInGuideList');
