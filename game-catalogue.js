@@ -21,7 +21,7 @@
  simon:{title:'Simon Says',icon:'SS',sub:'REFLEX / SEQUENCE',help:'Watch the coloured pads light up, then repeat the sequence in the same order. Each successful round adds one more step.',keys:['MOUSE / TAP'],score:'LEVEL'},
  stickman:{title:'Stickman Battle',icon:'SB',sub:'ACTION / PHYSICS FIGHTER',help:'Defeat the CPU opponent in the arena. Move with A/D or mouse movement, jump with W, block and parry with S, kick with F, use quick punches with J or left click, combos with K or middle click, heavy strikes with L or right click, dodge with Shift, and use Force Strike with E or the lightning button. Choose Easy (60%), Medium (80%) or Hard (100%).',keys:['A / D MOVE','MOUSE MOVE','W JUMP','S BLOCK / PARRY','F KICK','J / LEFT CLICK PUNCH','K / MIDDLE CLICK COMBO','L / RIGHT CLICK HEAVY','SHIFT DODGE','E / LIGHTNING FORCE'],score:'WINS'},
  chess:{title:'Chess',icon:'CH',sub:'STRATEGY / CLASSIC',help:'Choose to play against the computer or share the board with another player on the same device. Full legal chess rules are supported.',keys:['CHOOSE MODE','MOUSE / TAP'],score:'MOVES'},
- targettap:{title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',help:'Tap or click the moving target as many times as possible before the timer runs out. Each hit moves the target to a new position. Choose Easy, Medium or Hard before starting.',keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER'],score:'HITS'}
+ targettap:{title:'Target Tap',icon:'TT',sub:'REFLEX / AIM PRACTICE',help:'Tap falling targets to build your hit count before time runs out. Avoid red danger targets: the first hit costs one chance, and the second ends the game.',keys:['MOUSE CLICK','TOUCH / TAP','KEYBOARD TAB + ENTER'],score:'HITS'}
 };
  const guideData = {
   "2048": {
@@ -216,14 +216,14 @@
     "anchor": "target-tap",
     "category": "REFLEX",
     "tag": "MOUSE · TAP · KEYBOARD",
-    "objective": "Tap falling targets before they leave the bottom of the arena. Reach the required hit target before the countdown ends to win; if time expires before you reach it, you lose. Up to five different target shapes can fall at once.",
+    "objective": "Tap falling targets to reach the level goal before time runs out. Avoid red danger targets: the first hit costs one chance and the second ends the game.",
     "howToPlay": [
       "Choose Easy, Medium or Hard, then press START GAME.",
-      "Tap or click the falling bullseyes, stars, gems and orbs before they pass the bottom edge.",
-      "Watch HITS, TIME LEFT and TARGET TO WIN. The number and speed of falling targets increase as the countdown gets lower, up to five targets at once.",
-      "Reach the displayed hit goal before time expires to win. If the timer reaches zero before the goal, you lose."
+      "Tap or click the falling coloured targets to increase your hit count.",
+      "Avoid red danger targets. The first dangerous hit uses one chance; a second dangerous hit ends the round.",
+      "Reach the level goal before the countdown reaches zero."
     ],
-    "tips": "Watch the full width of the arena and prioritise targets that are closest to the bottom. Do not chase one target while several others are falling. Easy gives you more time and a lower goal; Hard shortens the round and raises the required hit count."
+    "tips": "Watch for red warning targets and leave them alone. Normal targets glow when successfully tapped."
   }
 };
  Object.keys(guideData).forEach(function(id){
