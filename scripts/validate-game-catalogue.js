@@ -19,6 +19,7 @@ const guideBaseMigration = read('supabase/migrations/20261216201500_add_uploaded
 const guideFollowupMigration = read('supabase/migrations/20261217000000_allow_optional_community_game_guide_text.sql');
 const moderatorBadgeMigration = read('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql');
 const moderatorBadgeHardeningMigration = read('supabase/migrations/20261217041133_harden_public_moderator_badge_lookup.sql');
+const moderatorSubmissionPolicyMigration = read('supabase/migrations/20261217043000_publish_moderator_authored_content.sql');
 
 const cardIds = [...indexHtml.matchAll(/<article class="game-card"[^>]*data-id="([^"]+)"/g)]
   .map((match) => match[1]);
@@ -166,7 +167,21 @@ const moderatorAuthorBadgesAreServerVerified =
   moderatorBadgeMigration.includes('grant execute on function public.get_public_moderator_ids(uuid[]) to anon, authenticated') &&
   moderatorBadgeHardeningMigration.includes('security invoker') &&
   moderatorBadgeHardeningMigration.includes('private.get_public_moderator_ids(uuid[])') &&
+  indexHtml.includes("async function currentMemberIsModerator()") &&
+  indexHtml.includes("moderation_status:isModerator?'approved':'pending'") &&
+  indexHtml.includes('community-moderator-star') &&
+  indexHtml.includes("const authorName=isModerator?'':'<span>'") &&
+  indexHtml.includes('font:800 11px/1.1') &&
+  indexHtml.includes('color:#202720;font-size:12px;font-weight:700') &&
+  indexHtml.includes('color:#f4f1e8;font-size:12px;font-weight:700') &&
+  moderatorSubmissionPolicyMigration.includes('private.moderation_admins') &&
+  moderatorSubmissionPolicyMigration.includes("moderation_status = 'approved'") &&
+  moderatorSubmissionPolicyMigration.includes("moderation_status = 'pending'") &&
+  moderatorSubmissionPolicyMigration.includes('update public.community_posts') &&
+  moderatorSubmissionPolicyMigration.includes('update public.community_comments') &&
+  moderatorSubmissionPolicyMigration.includes('update public.game_reviews') &&
   guideRefreshWorkflow.includes('community-moderator-badge') &&
+  guideRefreshWorkflow.includes('supabase/migrations/20261217043000_publish_moderator_authored_content.sql') &&
   guideRefreshWorkflow.includes('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql') &&
   moderationDocs.includes('supabase/migrations/20261217020000_add_public_moderator_badge_lookup.sql');
 
