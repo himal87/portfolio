@@ -7,6 +7,7 @@ const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const indexHtml = read('index.html');
 const guideHtml = read('game-guides.html');
+const riftRunnerHtml = read('rift-runner.html');
 const uploadHtml = read('upload.html');
 const moderationHtml = read('moderation.html');
 const uploadDocs = read('UPLOAD_SETUP.md');
@@ -41,6 +42,31 @@ const targetTapHasPlayableRenderer =
   indexHtml.includes("if(!gameInfo.targettap)") &&
   indexHtml.includes("openGame('targettap')") &&
   indexHtml.includes('role="button" tabindex="0"');
+const riftRunnerHasCard =
+  indexHtml.includes('data-id="rift"') &&
+  indexHtml.includes('16 / ADVENTURE') &&
+  cardIds.includes('rift');
+const riftRunnerHasRenderer =
+  indexHtml.includes('function renderRiftRunner()') &&
+  indexHtml.includes('rift:renderRiftRunner') &&
+  indexHtml.includes("frame.src='rift-runner.html?level='+encodeURIComponent(gameDifficulty||'medium')") &&
+  indexHtml.includes("data.channel!=='himal-arcade-rift-runner'");
+const riftRunnerPageIsComplete =
+  riftRunnerHtml.includes('id="riftCanvas"') &&
+  riftRunnerHtml.includes("const LEVELS=[") &&
+  riftRunnerHtml.includes("title:'LUMEN WOODS'") &&
+  riftRunnerHtml.includes("title:'EMBER FOUNDRY'") &&
+  riftRunnerHtml.includes("title:'THE PALE SKY'") &&
+  riftRunnerHtml.includes("function hurt(") &&
+  riftRunnerHtml.includes("function nextStage(") &&
+  riftRunnerHtml.includes("function finish(") &&
+  riftRunnerHtml.includes("data-control");
+const riftRunnerGuideIsComplete =
+  Boolean(catalogue.rift && catalogue.rift.guide) &&
+  catalogue.rift.guide.order === 16 &&
+  catalogue.rift.guide.anchor === 'rift-runner' &&
+  catalogue.rift.guide.howToPlay.length >= 4;
+
 const targetTapGuideHasRuntimeFallback =
   guideHtml.includes("if(!catalogue.targettap)") &&
   guideHtml.includes("anchor:'target-tap'") &&
@@ -208,6 +234,7 @@ const errors = [];
 for (const [file, html] of [
   ['index.html', indexHtml],
   ['game-guides.html', guideHtml],
+  ['rift-runner.html', riftRunnerHtml],
   ['upload.html', uploadHtml],
   ['moderation.html', moderationHtml]
 ]) {
@@ -238,6 +265,10 @@ if (invalid.length) errors.push('Catalogue entries missing title/help/keys: ' + 
 if (!targetTapHasCard || !cardIds.includes('targettap') || cardIds.length < 15) errors.push('The fifteenth Target Tap game card is missing.');
 if (!targetTapHasPlayableRenderer) errors.push('The fifteenth Target Tap game has no playable renderer.');
 if (!targetTapGuideHasRuntimeFallback) errors.push('Target Tap guide has no fallback when an older cached catalogue is served.');
+if (!riftRunnerHasCard) errors.push('Rift Runner is missing from the homepage built-in game collection.');
+if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
+if (!riftRunnerPageIsComplete) errors.push('Rift Runner standalone page is missing a required stage, gameplay or input system.');
+if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
 if (!catalogueAssetsUseSameFreshVersion) errors.push('The homepage and Game Guides page must load the same fresh cache-busted game-catalogue.js asset.');
 if (!homepageGameCountsMatchCards) errors.push('Homepage built-in game counts or SEO title do not match the number of built-in game cards.');
