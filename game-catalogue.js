@@ -3,7 +3,8 @@
    Adding a built-in game here makes it appear in Game Guides automatically.
    Every built-in game must include guide metadata (objective, howToPlay and tips).
    Update the matching entry whenever gameplay, controls, win conditions or steps change.
-   Keep title, help, keys and guide metadata aligned with the current playable implementation. */
+   Keep title, help, keys and guide metadata aligned with the current playable implementation.
+   Browser Back is handled by the shared site launcher for every built-in game; it closes the active game layer before navigating away from the site. */
 (function(root){
  'use strict';
  const catalogue = {
