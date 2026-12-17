@@ -2558,7 +2558,7 @@ function renderTargetTap(){
  function removeObject(obj){if(obj.el&&obj.el.parentNode)obj.el.remove();objects=objects.filter(x=>x!==obj);}
  function clearObjects(){objects.slice().forEach(removeObject);}
  function finish(won){
-  if(phase!=='running')return;
+  if(phase!=='running'&&phase!=='danger-ending')return;
   phase=won?'won':'lost';clearInterval(timer);clearInterval(spawnTimer);cancelAnimationFrame(raf);timer=null;spawnTimer=null;raf=0;clearObjects();
   startButton.disabled=false;startButton.textContent='PLAY AGAIN';
   setStats(score,'HITS');saveBest('targettap',score);setStatus(won?'YOU WIN':'YOU LOSE');
@@ -2571,7 +2571,7 @@ function renderTargetTap(){
   if(obj.danger){
    lives=Math.max(0,lives-1);updateHud();setStatus(lives?'DANGER HIT':'YOU LOSE');
    say(lives?'Danger target. One chance remains.':'Danger target hit again. Game over.');
-   if(!lives){setTimeout(()=>finish(false),180);return;}
+   if(!lives){phase='danger-ending';clearInterval(timer);clearInterval(spawnTimer);cancelAnimationFrame(raf);setTimeout(()=>finish(false),180);return;}
    setTimeout(()=>removeObject(obj),190);return;
   }
   score++;updateHud();setStats(score,'HITS');saveBest('targettap',score);
