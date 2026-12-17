@@ -4585,29 +4585,31 @@ syncSectionNavigationFromUrl();
 
 
 <style id="pagination-center-and-contrast">
-/* Keep Previous, page status and Next on one shared horizontal axis. */
+/* Center the complete Previous / page / Next group as one compact unit. */
 #gamePagination.game-pagination{
  width:100%;
- display:grid;
- grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ display:flex!important;
+ flex-direction:row;
  align-items:center;
- justify-content:stretch;
- gap:10px;
+ justify-content:center!important;
+ flex-wrap:nowrap;
+ gap:12px;
+ margin-left:auto;
+ margin-right:auto;
 }
 #gamePagination .more-games-btn{
  display:inline-flex;
  align-items:center;
  justify-content:center;
- min-width:0;
+ flex:0 0 auto;
+ min-width:76px;
  min-height:34px;
- padding:7px 11px;
+ padding:7px 10px;
  gap:6px;
  border-radius:2px;
  font:800 11px/1 Archivo,Arial,sans-serif;
  letter-spacing:.045em;
 }
-#gamePagination .more-games-btn:first-child{justify-self:start}
-#gamePagination .more-games-btn:last-child{justify-self:end}
 #gamePagination .more-games-btn:disabled{opacity:.76}
 #gamePagination .game-page-indicator,
 #guidePageIndicator .game-page-indicator{
@@ -4617,31 +4619,40 @@ syncSectionNavigationFromUrl();
  gap:5px;
  min-width:0;
  white-space:nowrap;
- color:#343a32;
- font:700 12px/1.2 'IBM Plex Mono',monospace;
- letter-spacing:.06em;
+ color:#202720;
+ font:800 13px/1.25 'IBM Plex Mono',monospace;
+ letter-spacing:.055em;
  text-align:center;
 }
 #gamePagination [data-game-page-number],
 #guidePageIndicator [data-game-page-number]{
- color:var(--red);
- font-size:16px;
+ color:#b53628;
+ font-size:18px;
+ font-weight:800;
+}
+#gamePagination [data-game-page-total],
+#guidePageIndicator [data-game-page-total]{
+ color:#202720;
+ font-size:14px;
  font-weight:800;
 }
 #guidePageIndicator.game-pagination{
  width:100%;
- display:grid;
- grid-template-columns:minmax(0,1fr);
- justify-items:center;
+ display:flex;
+ justify-content:center;
  align-items:center;
+ margin-left:auto;
+ margin-right:auto;
 }
 @media(max-width:420px){
- #gamePagination.game-pagination{gap:5px}
- #gamePagination .more-games-btn{padding:7px 8px;font-size:10px}
+ #gamePagination.game-pagination{gap:8px}
+ #gamePagination .more-games-btn{min-width:70px;padding:7px 8px;font-size:10px}
  #gamePagination .game-page-indicator,
- #guidePageIndicator .game-page-indicator{font-size:11px;gap:4px}
+ #guidePageIndicator .game-page-indicator{font-size:12px;gap:4px}
  #gamePagination [data-game-page-number],
- #guidePageIndicator [data-game-page-number]{font-size:15px}
+ #guidePageIndicator [data-game-page-number]{font-size:17px}
+ #gamePagination [data-game-page-total],
+ #guidePageIndicator [data-game-page-total]{font-size:13px}
 }
 </style>
 
