@@ -3460,8 +3460,12 @@ async function loadCommunityGames(){
  }
  // Mirror every approved uploaded-game guide in the homepage guide-shortcut section.
  renderCommunityGuideShortcuts(data);
- if(!data.length)return;
  const grid=$('#gameGrid');
+ // Remove stale community cards before rebuilding from the approved rows.
+ // The database ID, not the title, is the stable identity of an uploaded game.
+ grid.querySelectorAll('.community-game-card').forEach(card=>card.remove());
+ const oldDivider=grid.querySelector('.community-divider');if(oldDivider)oldDivider.remove();
+ if(!data.length){applyFilter(currentFilter,$('#searchInput').value);return;}
  const divider=document.createElement('div');
  divider.className='community-divider';
  divider.innerHTML='<strong>Community games</strong><span>Published by players · shown after site-owner games</span>';
@@ -3470,13 +3474,13 @@ async function loadCommunityGames(){
   const card=document.createElement('article');
   card.className='game-card community-game-card';
   card.dataset.id='community-'+game.id;
+  card.dataset.communityGameId=String(game.id);
   card.dataset.category='Community';
   card.dataset.name=game.title;
   card.dataset.communityPath=game.storage_path;
   const title=escapeCommunityText(game.title);
   const description=escapeCommunityText(game.description||'A game shared by a player.');
   card.innerHTML='<div class="game-art art-community"><span class="art-badge">COMMUNITY / HTML</span><svg viewBox="0 0 220 130" aria-hidden="true"><rect x="57" y="17" width="106" height="96" rx="4" fill="#30473a"/><rect x="67" y="27" width="86" height="76" rx="2" fill="#f2efe6"/><path d="M89 80L108 48L130 80Z" fill="#c84e36"/><circle cx="108" cy="43" r="7" fill="#e5c66e"/><path d="M92 90H126" stroke="#526c58" stroke-width="5" stroke-linecap="round"/></svg><span class="art-play">OPEN ↗</span></div><div class="game-info"><div class="game-title-row"><span class="game-title">'+title+'</span><span class="game-type">COMMUNITY</span></div><p class="game-desc">'+description+'</p><div class="game-meta"><span class="difficulty">PLAYER PUBLISHED</span><span class="launch">PLAY ↗</span></div></div>';
-  card.insertAdjacentHTML('beforeend',communityReportButton('game',game.id));
   card.insertAdjacentHTML('beforeend',communityReportButton('game',game.id));
   grid.appendChild(card);
  });
