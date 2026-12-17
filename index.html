@@ -3858,6 +3858,7 @@ function renderOnlineTic(){
  drawOnlineBoard();$('#ticGrid').addEventListener('click',function(e){const b=e.target.closest('[data-online-cell]');if(b)makeOnlineMove(Number(b.dataset.onlineCell))});
  setStatus(onlineTurn===onlineSymbol?'YOUR TURN':'THEIR TURN');if(onlineOver)finishOnlineBoard();
 }
+// One shared page size for built-in games and every moderator-approved upload.
 const GAME_PAGE_SIZE=12;
 function updateGameCount(){
  const total=$$('#gameGrid .game-card').length;
@@ -3912,6 +3913,7 @@ function updateGamePagination(pageCount){
 function applyFilter(filter,query,resetPage){
  currentFilter=filter;
  if(resetPage)currentGamePage=0;
+ // This unified list includes built-in games and approved visitor/site-owner uploads.
  const cards=$$('#gameGrid .game-card[data-id]');
  const matches=cards.filter(c=>(filter==='All'||c.dataset.category===filter)&&c.dataset.name.toLowerCase().includes(query.toLowerCase()));
  const pageCount=Math.max(1,Math.ceil(matches.length/GAME_PAGE_SIZE));
@@ -3988,8 +3990,9 @@ function renderCommunityGuideShortcuts(games){
 }
 async function loadCommunityGames(){
  if(!publicGamesClient)return;
- // Fetch all approved uploads in bounded pages; the default API response limit
- // must not silently hide older community games from the homepage.
+ // Fetch every moderator-approved upload, whether submitted by the site owner or a visitor.
+ // Bounded batches avoid API limits; the loop continues until every approved game is loaded.
+ // All returned uploads then join the same 12-per-page game and guide sequence.
  const PAGE_SIZE=200;
  const data=[];
  let offset=0;
@@ -4006,7 +4009,8 @@ async function loadCommunityGames(){
   if(page.length<PAGE_SIZE)break;
   offset+=PAGE_SIZE;
  }
- // Mirror every approved uploaded-game guide in the homepage guide-shortcut section.
+ // Generate one guide link per approved upload; the shared pager aligns these links
+ // with their game cards by stable database ID, preserving the collection order.
  renderCommunityGuideShortcuts(data);
  const grid=$('#gameGrid');
  // Remove stale community cards before rebuilding from the approved rows.
