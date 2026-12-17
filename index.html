@@ -3860,6 +3860,7 @@ function renderOnlineTic(){
  drawOnlineBoard();$('#ticGrid').addEventListener('click',function(e){const b=e.target.closest('[data-online-cell]');if(b)makeOnlineMove(Number(b.dataset.onlineCell))});
  setStatus(onlineTurn===onlineSymbol?'YOUR TURN':'THEIR TURN');if(onlineOver)finishOnlineBoard();
 }
+const GAME_PAGE_SIZE=12;
 function updateGameCount(){
  const total=$$('#gameGrid .game-card').length;
  const headerGameCount=$('#headerGameCount');
@@ -3870,7 +3871,6 @@ function updateGameCount(){
 updateGameCount();
 const gameGridObserver=new MutationObserver(updateGameCount);
 gameGridObserver.observe($('#gameGrid'),{childList:true});
-const GAME_PAGE_SIZE=12;
 function guideLinkKey(link){
  if(link.dataset.communityGuideLink)return 'community:'+link.dataset.communityGuideLink;
  if(link.dataset.builtInGuideLink)return 'built-in:'+link.dataset.builtInGuideLink;
