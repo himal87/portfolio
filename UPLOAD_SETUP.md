@@ -108,6 +108,8 @@ The system does not reverse-engineer arbitrary JavaScript to guess what a gamepl
 
 The **Game Guides** page generates built-in guide articles from the shared `game-catalogue.js` registry. The homepage **Game guides and instructions** section also generates its built-in text links from that same registry, so adding a built-in game and its catalogue entry creates its guide article and homepage shortcut without separately editing the link list. The homepage and Game Guides page also load approved community games from the shared Supabase `community_games` table in pages of 200. For every approved upload, the homepage automatically adds a named link to the same community guide article generated on the Game Guides page. Pending, rejected and removed uploads stay hidden. After moderator approval, the links and article appear on the next page load; no per-upload HTML edit or redeployment is required.
 
+The homepage guide shortcuts are displayed as individually spaced tiles. The homepage shortcut list and both built-in and community guide indexes initially show up to 16 game names; a **More** control reveals the remaining entries, and **Show fewer** collapses the list again. The guide articles themselves remain available on the page, and every shortcut retains its existing destination and stable game identity.
+
 ### Current website upload form
 
 The current `upload.html` form accepts one self-contained `.html` or `.htm` game file up to 5 MB. It stores the private source file in the `user-games` Storage bucket, creates a matching `community_games` record and includes the guide fields below:

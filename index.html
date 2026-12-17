@@ -503,6 +503,18 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
 
 .game-content:has(.snake-canvas){padding:12px!important;background:#050b12!important;min-height:0;justify-content:center;align-items:center}.snake-canvas{cursor:crosshair;display:block;width:100%;max-width:840px;height:auto;max-height:78vh;aspect-ratio:20/14;flex:0 1 auto;object-fit:contain;margin:auto;border:3px solid #6f9bb2;border-radius:9px;background:#102b3b;box-shadow:0 0 0 5px rgba(94,143,169,.16),0 14px 34px rgba(0,0,0,.48),inset 0 0 24px rgba(105,169,199,.08)}
 
+
+/* Give each guide link its own tile and keep long indexes compact. */
+.guide-promo-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));gap:10px;margin:20px 0 0}
+.guide-promo-links a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:46px;padding:11px 13px;border:1px solid var(--line);background:var(--white);color:var(--ink);font-size:11px;font-weight:650;line-height:1.4;text-decoration:none;overflow-wrap:anywhere;transition:border-color .18s,background .18s,transform .18s}
+.guide-promo-links a:hover{border-color:var(--red);background:#fffdf8;transform:translateY(-1px);color:var(--red)}
+.guide-promo-links a span{flex:0 0 auto;color:var(--red)}
+.guide-promo-links a[hidden]{display:none!important}
+.guide-promo-more{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 0;padding:11px 15px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font:10px 'IBM Plex Mono',monospace;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.guide-promo-more:hover{border-color:var(--red);background:var(--red);color:#fff}
+.guide-promo-more[hidden]{display:none!important}
+@media(max-width:560px){.guide-promo-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.guide-promo-links a{min-height:44px;padding:10px;font-size:10px}}
+
 </style>
 <style>
 /* Game layout: keep the playable surface large and move secondary actions out of it. */
@@ -1081,11 +1093,12 @@ footer{border-top:1px solid var(--line);padding:13px 0 15px;display:flex;align-i
   <div class="no-results" id="noResults">Nothing in the collection matches that search.</div>
  </section><section class="guide-promo" id="gameGuides" aria-labelledby="gameGuidesTitle">
 <div class="guide-promo-head"><div><div class="section-kicker">LEARN THE RULES / PLAY BETTER</div><h2 id="gameGuidesTitle">Game guides and instructions</h2></div><p>Explore the objective, controls and practical tips for every built-in game. The guides are written for the current browser versions.</p></div>
-<div class="guide-promo-links">
+<div class="guide-promo-links" id="gameGuidePromoLinks">
 <a href="/game-guides.html#neon-snake">Neon Snake <span>↗</span></a><a href="/game-guides.html#chess">Chess <span>↗</span></a><a href="/game-guides.html#tic-tac-toe">Tic Tac Toe <span>↗</span></a><a href="/game-guides.html#ludo">Ludo <span>↗</span></a>
 <a href="/game-guides.html#block-breaker">Block Breaker <span>↗</span></a><a href="/game-guides.html#three-cup-shuffle">Three-Cup Shuffle <span>↗</span></a><a href="/game-guides.html#minefield">Minefield <span>↗</span></a><a href="/game-guides.html#word-scramble">Word Scramble <span>↗</span></a>
 <a href="/game-guides.html#space-defender">Space Defender <span>↗</span></a><a href="/game-guides.html#game-2048">2048 <span>↗</span></a><a href="/game-guides.html#memory-match">Memory Match <span>↗</span></a><a href="/game-guides.html#reaction-rush">Reaction Rush <span>↗</span></a><a href="/game-guides.html#simon-says">Simon Says <span>↗</span></a><a href="/game-guides.html#stickman-battle">Stickman Battle <span>↗</span></a><a href="/game-guides.html#rift-runner">Rift Runner <span>↗</span></a>
 </div>
+<button class="guide-promo-more" id="guidePromoMore" type="button" aria-expanded="false" aria-controls="gameGuidePromoLinks" hidden>MORE GUIDES</button>
 <p class="community-report-note"><strong>Community note</strong><span>Posts, comments, reviews and uploaded games are submitted by visitors. Report content that appears unsafe, unlawful or rights-infringing using the REPORT control or the <a href="/?contact=1">contact form</a>.</span></p>
 </section>
 <section class="community-section" id="community" aria-labelledby="communityTitle"><div class="community-head"><div><div class="section-kicker">PLAYERS / QUESTIONS / DISCUSSIONS</div><h2 id="communityTitle">Community</h2><p>Read public posts, questions, comments and game feedback. Member contributions are user-submitted. Sign in before publishing, commenting or rating a game.</p></div><div class="community-compose-actions"><button class="community-action primary" id="newCommunityPostBtn" type="button">WRITE A POST</button><button class="community-action" id="newCommunityQuestionBtn" type="button">ASK A QUESTION</button></div></div><div class="community-composer" id="communityComposer" hidden><select id="communityPostType"><option value="post">Community post</option><option value="question">Question</option></select><textarea id="communityPostBody" maxlength="1600" placeholder="Share something with the community…"></textarea><div><button class="community-action primary" id="publishCommunityPostBtn" type="button">PUBLISH</button><button class="community-action" id="cancelCommunityPostBtn" type="button">CANCEL</button></div><div class="community-auth-note" id="communityComposerStatus" aria-live="polite"></div></div><div class="community-feed" id="communityFeed"><div class="community-feed-empty">Loading community discussions…</div></div><div class="community-auth-note" id="communityReadNote">Viewing is open to everyone. Sign in is required to contribute.</div></section>
@@ -1320,6 +1333,23 @@ if(!gameInfo.targettap){
    tips:'Watch for red warning targets and leave them alone. Normal targets glow when successfully tapped.'}
  };
 }
+const GUIDE_PROMO_VISIBLE_LIMIT=16;
+function refreshGuidePromoLinkVisibility(){
+ const links=Array.from(document.querySelectorAll('#gameGuides .guide-promo-links a'));
+ const button=document.getElementById('guidePromoMore');
+ if(!button)return;
+ const hasMore=links.length>GUIDE_PROMO_VISIBLE_LIMIT;
+ const expanded=hasMore&&button.getAttribute('aria-expanded')==='true';
+ links.forEach((link,index)=>{link.hidden=hasMore&&!expanded&&index>=GUIDE_PROMO_VISIBLE_LIMIT;});
+ button.hidden=!hasMore;
+ button.setAttribute('aria-expanded',String(expanded));
+ button.textContent=expanded?'SHOW FEWER GUIDES ↑':'MORE GUIDES ('+Math.max(0,links.length-GUIDE_PROMO_VISIBLE_LIMIT)+') ↓';
+}
+const guidePromoMoreButton=document.getElementById('guidePromoMore');
+if(guidePromoMoreButton)guidePromoMoreButton.addEventListener('click',function(){
+ guidePromoMoreButton.setAttribute('aria-expanded',guidePromoMoreButton.getAttribute('aria-expanded')!=='true'?'true':'false');
+ refreshGuidePromoLinkVisibility();
+});
 function renderBuiltInGuideShortcuts(){
  const guideLinks=$('#gameGuides .guide-promo-links');
  if(!guideLinks||!gameInfo)return;
@@ -1338,11 +1368,13 @@ function renderBuiltInGuideShortcuts(){
   const anchor=(info.guide&&info.guide.anchor)||('built-in-guide-'+id);
   const link=document.createElement('a');
   link.href='/game-guides.html#'+encodeURIComponent(anchor);
-  link.textContent=info.title||id;
+  link.appendChild(document.createTextNode(info.title||id));
+  const arrow=document.createElement('span');arrow.textContent='↗';link.appendChild(arrow);
   link.dataset.builtInGuideLink=id;
   fragment.appendChild(link);
  });
  guideLinks.prepend(fragment);
+ refreshGuidePromoLinkVisibility();
 }
 renderBuiltInGuideShortcuts();
 function renderRotatingFeaturedGames(){
@@ -3716,11 +3748,13 @@ function renderCommunityGuideShortcuts(games){
   if(!game||!game.id)return;
   const link=document.createElement('a');
   link.href='/game-guides.html#uploaded-game-'+encodeURIComponent(game.id);
-  link.textContent=game.title||'Community game '+(index+1);
+  link.appendChild(document.createTextNode(game.title||'Community game '+(index+1)));
+  const arrow=document.createElement('span');arrow.textContent='↗';link.appendChild(arrow);
   link.dataset.communityGuideLink=game.id;
   link.setAttribute('aria-label','Read the guide for '+link.textContent);
   guideLinks.appendChild(link);
  });
+ refreshGuidePromoLinkVisibility();
 }
 async function loadCommunityGames(){
  if(!publicGamesClient)return;

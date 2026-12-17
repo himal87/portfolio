@@ -155,6 +155,19 @@ const homepageBuiltInGuideLinksAreDynamic =
   indexHtml.includes('link.dataset.builtInGuideLink=id') &&
   indexHtml.includes('renderBuiltInGuideShortcuts();');
 
+const homepageGuideLinksAreSpacedAndExpandable =
+  indexHtml.includes('.guide-promo-links{display:grid;') && indexHtml.includes('gap:10px') &&
+  indexHtml.includes('.guide-promo-links a{display:flex;') && indexHtml.includes('id="guidePromoMore"') &&
+  indexHtml.includes('GUIDE_PROMO_VISIBLE_LIMIT=16') && indexHtml.includes('refreshGuidePromoLinkVisibility();') &&
+  indexHtml.includes('button.hidden=!hasMore;');
+
+const builtInAndCommunityGuideIndexesAreExpandable =
+  guideHtml.includes('GUIDE_JUMP_VISIBLE_LIMIT=16') && guideHtml.includes('window.refreshGuideJumpList=refreshGuideJumpList;') &&
+  guideHtml.includes("refreshGuideJumpList(jumpList,'builtInGuideJumpMore','BUILT-IN GAMES');") &&
+  guideHtml.includes("window.refreshGuideJumpList(jumpList,'communityGuideJumpMore','COMMUNITY GAMES');") &&
+  guideHtml.includes('.jump-more[hidden]{display:none!important}') &&
+  guideHtml.includes('link.hidden=hasMore&&!expanded&&index>=GUIDE_JUMP_VISIBLE_LIMIT;');
+
 
 
 const staticStickmanGuideFallbackExists =
@@ -297,6 +310,8 @@ if (!bothPagesFetchFreshGuideMetadata) errors.push('The homepage and Game Guides
 if (!appChangesRequireGuideCatalogueChanges) errors.push('CI must require game-catalogue.js to change whenever built-in app source in index.html changes.');
 if (!communityGuidesRemainDynamic) errors.push('The approved community guide feed is not paginated or no longer filters for approved records.');
 if (!homepageBuiltInGuideLinksAreDynamic) errors.push('The homepage guide shortcuts are not generated dynamically from every built-in game in the shared catalogue.');
+if (!homepageGuideLinksAreSpacedAndExpandable) errors.push('Homepage game-guide links must have individual spacing and reveal games after the first 16 through a More button.');
+if (!builtInAndCommunityGuideIndexesAreExpandable) errors.push('Built-in and community guide indexes must show the first 16 games and reveal the remaining names through More buttons.');
 if (!homepageApprovedCommunityGuideLinksAreDynamic) errors.push('The homepage guide section is not generating links for all approved community-game guide articles.');
 if (!staticStickmanGuideFallbackExists) errors.push('A static Stickman Battle guide fallback is missing from the Game Guides HTML.');
 if (!staticStickmanJumpLinkExists) errors.push('The built-in game index is missing its static Stickman Battle jump link.');
