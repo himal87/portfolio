@@ -10,6 +10,8 @@ const guideHtml = read('game-guides.html');
 const uploadHtml = read('upload.html');
 const moderationHtml = read('moderation.html');
 const uploadDocs = read('UPLOAD_SETUP.md');
+const uploadSetup = read('upload-setup.sql');
+const updatePermissionsMigration = read('supabase/migrations/20261217010000_restrict_uploaded_game_updates_to_moderators.sql');
 const guideBaseMigration = read('supabase/migrations/20261216201500_add_uploaded_game_guide_details.sql');
 const guideFollowupMigration = read('supabase/migrations/20261217000000_allow_optional_community_game_guide_text.sql');
 
@@ -123,20 +125,22 @@ const communityGuideUpsertsByDatabaseId =
   guideHtml.includes('card.dataset.communityGameId===String(game.id)') &&
   guideHtml.includes('article.dataset.communityGameId=String(game.id)') &&
   guideHtml.includes('item.getAttribute(\'href\')===href');
-const ownerEditKeepsExistingCommunityId =
-  uploadHtml.includes('EDIT / UPDATE') &&
-  uploadHtml.includes('game.community_game.id') &&
-  uploadHtml.includes("client.from('community_games').update(publicValues)") &&
-  uploadHtml.includes("client.from('community_games').insert(publicValues)") &&
-  uploadHtml.includes('Saving changes keeps its existing guide identity.');
-const ownerUpdatePolicyExists =
-  read('supabase/migrations/20261217010000_allow_owner_game_updates.sql').includes('Owners can update their own uploaded games') &&
-  read('supabase/migrations/20261217010000_allow_owner_game_updates.sql').includes("moderation_status='pending'") &&
-  read('supabase/migrations/20261217010000_allow_owner_game_updates.sql').includes('Owners can remove their own community game files');
-const uploadEditorSupportsNoFileMetadataUpdates =
-  uploadHtml.includes("if(!editingGame&&!selectedFile)") &&
-  uploadHtml.includes("Choose a replacement HTML file (optional)") &&
-  uploadHtml.includes('if(file){');
+const visitorUploadIsCreateOnly =
+  uploadHtml.includes('id="gameFile" type="file" accept=".html,.htm,text/html" required') &&
+  uploadHtml.includes('if(!selectedFile)') &&
+  !uploadHtml.includes('EDIT / UPDATE') &&
+  !uploadHtml.includes('editingGame') &&
+  !uploadHtml.includes('beginEditGame') &&
+  !uploadHtml.includes('cancelEditButton');
+const uploadedGameUpdatesAreModeratorOnly =
+  uploadSetup.includes('revoke update (title,description,storage_path,original_file_name,file_size)') &&
+  !uploadSetup.includes('grant select, insert, update') &&
+  updatePermissionsMigration.includes('drop policy if exists "Owners can update their own saved games"') &&
+  updatePermissionsMigration.includes('drop policy if exists "Owners can update their own uploaded games"') &&
+  updatePermissionsMigration.includes('create policy "Moderators can update community games"') &&
+  updatePermissionsMigration.includes('using (private.is_moderator())') &&
+  updatePermissionsMigration.includes('with check (private.is_moderator())') &&
+  updatePermissionsMigration.includes('revoke update (title,description,storage_path,original_file_name,file_size)');
 
 const docsMatchPrivateFirstModeration =
   uploadDocs.includes('private-first moderation contract') &&
@@ -195,9 +199,8 @@ if (!databaseAllowsFallbackGuides) errors.push('The guide metadata migration blo
 if (!docsMatchPrivateFirstModeration) errors.push('The documented alternate upload procedure does not match the private-first moderator publishing flow.');
 if (!builtInGuideUpsertsByStableId) errors.push('Built-in guide updates are not upserted by their stable catalogue ID.');
 if (!communityGuideUpsertsByDatabaseId) errors.push('Uploaded guide updates are not upserted by the stable community_games row ID.');
-if (!ownerEditKeepsExistingCommunityId) errors.push('The upload library does not distinguish a new upload from an update to an existing game record.');
-if (!ownerUpdatePolicyExists) errors.push('The owner-update migration does not preserve stable game identity and pending moderation.');
-if (!uploadEditorSupportsNoFileMetadataUpdates) errors.push('The edit workflow cannot update guide metadata without requiring a replacement game file.');
+if (!visitorUploadIsCreateOnly) errors.push('The visitor upload page must allow new submissions only and must not expose an edit/update workflow.');
+if (!uploadedGameUpdatesAreModeratorOnly) errors.push('Uploaded-game updates must be denied to contributors and restricted to the moderator allow-list.');
 
 for (const [id, game] of Object.entries(catalogue)) {
   if (game.guide) {
@@ -219,5 +222,5 @@ console.log(
   Object.keys(catalogue).length + ' shared catalogue entries. ' +
   'Compiled inline scripts in the homepage, guide, upload and moderation pages. ' +
   'Verified paginated approved community-game guide loading, upload metadata insertion, ' +
-  'moderator private-to-public approval flow, owner edits that preserve community game IDs, idempotent guide upserts, optional database guide fields, dynamically generated homepage links for every built-in guide and approved community-game guide, plus fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
+  'moderator private-to-public approval flow, create-only visitor submissions, moderator-only updates to existing community-game records, idempotent guide upserts, optional database guide fields, dynamically generated homepage links for every built-in guide and approved community-game guide, plus fallbacks for records without optional guide details, plus static Stickman guide and index-link fallbacks.'
 );
