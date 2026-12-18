@@ -85,16 +85,19 @@ function getShooterAim(e,lockedAxis,lockedDir){
  const dx=targetX-anchorX,dy=targetY-anchorY;
  const horizontalAligned=anchorY>=standingTop&&anchorY<=standingTop+46;
  const verticalAligned=anchorX>=player.x+4&&anchorX<=player.x+player.w-4;
+ const horizontalDir=Math.sign(dx)||(e.aimDir||1),verticalDir=Math.sign(dy)||1;
+ const horizontalClear=horizontalAligned&&dx*horizontalDir>54&&shooterShotPathClear(anchorX,anchorY,'horizontal',targetX,targetY);
+ const verticalClear=verticalAligned&&dy*verticalDir>54&&shooterShotPathClear(anchorX,anchorY,'vertical',targetX,targetY);
  let axis=lockedAxis||(Math.abs(dx)>=Math.abs(dy)?'horizontal':'vertical');
  if(!lockedAxis){
-  if(axis==='horizontal'&&!horizontalAligned&&verticalAligned)axis='vertical';
-  else if(axis==='vertical'&&!verticalAligned&&horizontalAligned)axis='horizontal';
+  if(axis==='horizontal'&&!horizontalClear&&verticalClear)axis='vertical';
+  else if(axis==='vertical'&&!verticalClear&&horizontalClear)axis='horizontal';
  }
  const dir=lockedDir||Math.sign(axis==='horizontal'?dx:dy)||(axis==='horizontal'?(e.aimDir||1):1);
  const muzzleX=axis==='horizontal'?anchorX+dir*44:anchorX;
  const muzzleY=axis==='vertical'?anchorY+dir*44:anchorY;
  const aligned=axis==='horizontal'?(horizontalAligned&&dx*dir>54):(verticalAligned&&dy*dir>54);
- const clear=aligned&&shooterShotPathClear(muzzleX,muzzleY,axis,targetX,targetY);
+ const clear=aligned&&shooterShotPathClear(anchorX,anchorY,axis,targetX,targetY);
  return{axis,dir,muzzleX,muzzleY,targetX,targetY,aligned,clear};
 }
 function shooterFullyVisible(e,screenX){
