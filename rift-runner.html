@@ -93,7 +93,7 @@ function getShooterAim(e,lockedAxis,lockedDir){
  const dir=lockedDir||Math.sign(axis==='horizontal'?dx:dy)||(axis==='horizontal'?(e.aimDir||1):1);
  const muzzleX=axis==='horizontal'?anchorX+dir*44:anchorX;
  const muzzleY=axis==='vertical'?anchorY+dir*44:anchorY;
- const aligned=axis==='horizontal'?horizontalAligned:verticalAligned;
+ const aligned=axis==='horizontal'?(horizontalAligned&&dx*dir>54):(verticalAligned&&dy*dir>54);
  const clear=aligned&&shooterShotPathClear(muzzleX,muzzleY,axis,targetX,targetY);
  return{axis,dir,muzzleX,muzzleY,targetX,targetY,aligned,clear};
 }
@@ -287,7 +287,7 @@ function update(dt){
  shots.forEach(shot=>{
   if(shot.dead)return;
   const oldX=shot.x,oldY=shot.y;
-  shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;
+  shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;
   shot.travelled+=(Math.abs(shot.vx)+Math.abs(shot.vy))*dt;
   if(shotBlockedByPlatform(shot,oldX,oldY)){shot.dead=true;return;}
   const playerBox={x:player.x+6,y:player.y+2,w:player.w-12,h:player.h-4};
