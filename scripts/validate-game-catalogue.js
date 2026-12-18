@@ -76,6 +76,48 @@ const riftRunnerGuideIsComplete =
   catalogue.rift.guide.order === 10 &&
   catalogue.rift.guide.anchor === 'rift-runner' &&
   catalogue.rift.guide.howToPlay.length >= 4;
+
+/*
+ * Rift Runner is a connected website feature: the standalone game, homepage
+ * launcher and shared catalogue jointly define the playable experience.
+ * Game Guides and homepage guide shortcuts render this same catalogue data.
+ * These assertions prevent game mechanics and their public instructions drifting.
+ */
+const riftRunnerWebsiteCopyMatchesRuntime =
+  Boolean(catalogue.rift && catalogue.rift.guide) &&
+  catalogue.rift.help.includes('HIMAL WORLD') &&
+  catalogue.rift.help.includes('exactly three hearts') &&
+  catalogue.rift.help.includes('DUCK') &&
+  catalogue.rift.help.includes('1–3 second warning') &&
+  catalogue.rift.help.includes('horizontal or vertical') &&
+  catalogue.rift.keys.includes('S / DOWN / CTRL: DUCK') &&
+  catalogue.rift.keys.includes('3 HEARTS / ALL DIFFICULTIES') &&
+  catalogue.rift.keys.includes('CARDINAL GUNFIRE / NO DIAGONALS') &&
+  catalogue.rift.keys.includes('5 TOUCH CONTROLS') &&
+  catalogue.rift.guide.objective.includes('HIMAL WORLD') &&
+  catalogue.rift.guide.objective.includes('exactly three hearts') &&
+  catalogue.rift.guide.howToPlay.some((step) => step.includes('five controls: LEFT, RIGHT, JUMP, DASH and DUCK')) &&
+  catalogue.rift.guide.howToPlay.some((step) => step.includes('1–3 second warning')) &&
+  catalogue.rift.guide.howToPlay.some((step) => step.includes('strictly horizontal or straight vertical')) &&
+  catalogue.rift.guide.howToPlay.some((step) => step.includes('opposite mouse button to jump')) &&
+  !JSON.stringify(catalogue.rift).includes('Pale Sky') &&
+  !JSON.stringify(catalogue.rift).includes('four on-screen movement');
+
+const riftRunnerRuntimeRulesMatchPublishedGuide =
+  riftRunnerHtml.includes('const STARTING_LIVES=3;') &&
+  riftRunnerHtml.includes('function getShooterAim(') &&
+  riftRunnerHtml.includes('Math.PI/2:-Math.PI/2') &&
+  riftRunnerHtml.includes('vx:vertical?0:aim.dir*config.shotSpeed,vy:vertical?aim.dir*config.shotSpeed:0') &&
+  riftRunnerHtml.includes('const visible=shooterFullyVisible(e,screenX)') &&
+  riftRunnerHtml.includes('shotCooldown=Math.max(.38,rand(1,3)-.62)') &&
+  riftRunnerHtml.includes('shotBlockedByPlatform(shot,oldX,oldY)') &&
+  riftRunnerHtml.includes('function drawShooterWarnings()') &&
+  ['left','right','jump','dash','crouch'].every((control) => riftRunnerHtml.includes('data-control="'+control+'"')) &&
+  riftRunnerHtml.includes("['ArrowDown','KeyS','ControlLeft','ControlRight']") &&
+  riftRunnerHtml.includes("mouse[name+'Ignored']=true") &&
+  riftRunnerHtml.includes('pressed.jump=true;') &&
+  indexHtml.includes('Run, jump and duck past armed gunners through three worlds, ending in snowy HIMAL WORLD.');
+
 const riftRunnerSlotTenOrderIsComplete =
   cardIds.indexOf('rift') === 9 &&
   cardIds.indexOf('targettap') === 8 &&
@@ -396,6 +438,8 @@ if (!riftRunnerHasCard) errors.push('Rift Runner is missing from the homepage bu
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
 if (!riftRunnerPageIsComplete) errors.push('Rift Runner standalone page is missing a required stage, gameplay or input system, including HIMAL WORLD.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
+if (!riftRunnerWebsiteCopyMatchesRuntime) errors.push('Rift Runner launcher help, control keys and shared Game Guides copy do not match HIMAL WORLD, three fixed hearts, five touch controls, original mouse behavior and cardinal gunfire.');
+if (!riftRunnerRuntimeRulesMatchPublishedGuide) errors.push('Rift Runner runtime rules, shooter visibility, cardinal projectile system, mouse behavior or homepage description no longer match the published guide.');
 if (!riftRunnerSlotTenOrderIsComplete) errors.push('Rift Runner must be the tenth game and its guide order must match the shifted guide sequence.');
 if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner is missing the Enter-to-advance action or fresh-run result reset.');
 if (!targetTapHasAutomaticGuide) errors.push('Target Tap is not registered for automatic guide generation and homepage guide linking.');
