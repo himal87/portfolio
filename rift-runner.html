@@ -255,7 +255,7 @@ function update(dt){
    const screenX=e.x-camera;
    const nearApproach=screenX>=-190&&screenX<=W+190&&Math.abs(player.x+player.w/2-(e.x+19))<=560;
    if(nearApproach){
-    if(!e.shotAwake){e.shotAwake=true;e.shotCooldown=rand(1,3);e.windup=0;}
+    if(!e.shotAwake){e.shotAwake=true;e.shotCooldown=Math.max(.38,rand(1,3)-.62);e.windup=0;}
     const aim=e.windup>0?getShooterAim(e,e.lockedAxis,e.lockedDir):getShooterAim(e);
     e.aimAxis=aim.axis;e.aimDir=aim.dir;
     const visible=shooterFullyVisible(e,screenX);
