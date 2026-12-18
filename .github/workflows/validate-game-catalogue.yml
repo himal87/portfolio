@@ -19,6 +19,7 @@ on:
       - main
     paths:
       - 'index.html'
+      - 'rift-runner.html'
       - 'game-catalogue.js'
       - 'game-guides.html'
       - 'upload.html'
