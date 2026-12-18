@@ -3372,6 +3372,7 @@ function renderChess(){
   if(depth===0)return chessDifficulty==='hard'?quiescenceBot(position,alpha,beta,ply,4):evaluateBot(position);
   const maximizing=position.turn()===botColor,moves=position.moves({verbose:true});
   if(chessDifficulty==='hard')moves.sort((a,b)=>botMovePriority(b)-botMovePriority(a));
+  else moves.sort((a,b)=>((b.captured?10:0)+(b.promotion?8:0))-((a.captured?10:0)+(a.promotion?8:0)));
   let best=maximizing?-Infinity:Infinity;
   for(const m of moves){
    position.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
