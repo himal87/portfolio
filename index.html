@@ -2204,15 +2204,41 @@ function ludoCpuChoose(){
  if(gameDifficulty==='easy')return options[Math.floor(Math.random()*options.length)];
  const score=idx=>{
   const p=ludoState.tokens[ludoState.turn][idx],next=p===-1?0:p+die;
+  const hard=gameDifficulty==='hard';
   let value=p===-1?18:next*1.6;
   if(next===58)value+=180;
   if(next<52){
    const global=(ludoStart[color]+next)%52;
-   if(!ludoSafe.includes(global)&&opp.some(other=>ludoState.tokens[ludoState.players.indexOf(other)].some(op=>op>=0&&op<52&&(ludoStart[other]+op)%52===global)))value+=gameDifficulty==='hard'?95:55;
+   const safe=ludoSafe.includes(global);
+   let captures=0,threats=0;
+   opp.forEach(other=>{
+    const seat=ludoState.players.indexOf(other);
+    (ludoState.tokens[seat]||[]).forEach(op=>{
+     if(op===-1){
+      if(!safe&&global===ludoStart[other])threats++;
+      return;
+     }
+     if(op<0||op>=52)return;
+     const opponentGlobal=(ludoStart[other]+op)%52;
+     if(opponentGlobal===global&&!safe)captures++;
+     else if(!safe){
+      const distance=(global-opponentGlobal+52)%52;
+      if(distance>=1&&distance<=6)threats++;
+     }
+    });
+   });
+   if(captures)value+=hard?captures*145:55;
+   if(!captures&&!safe&&opp.some(other=>ludoState.tokens[ludoState.players.indexOf(other)].some(op=>op>=0&&op<52&&(ludoStart[other]+op)%52===global)))value+=hard?145:55;
+   if(safe)value+=hard?24:14;
+   if(hard&&!safe)value-=threats*58;
   }
-  if(p>=0&&next<52&&ludoSafe.includes((ludoStart[color]+next)%52))value+=14;
-  if(p===-1&&gameDifficulty==='hard')value+=12;
-  return value+Math.random()*3;
+  if(hard){
+   const activeTokens=ludoState.tokens[ludoState.turn].filter(position=>position>=0).length;
+   if(p===-1)value+=activeTokens<2?38:16;
+   if(next>=52)value+=(next-51)*18;
+   if(next===58)value+=105;
+  }else if(p===-1&&gameDifficulty==='hard')value+=12;
+  return value+Math.random()*(hard?.5:3);
  };
  return options.sort((a,b)=>score(b)-score(a))[0];
 }
@@ -3272,22 +3298,80 @@ function renderChess(){
  }
  function evaluateBot(position){
   const values={p:100,n:320,b:335,r:500,q:900,k:0},board=position.board();let score=0;
+  const bishops={w:0,b:0},pawnFiles={w:Array(8).fill(0),b:Array(8).fill(0)},kingSquares={w:null,b:null};
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
    const piece=board[r][c];if(!piece)continue;
    const sign=piece.color===botColor?1:-1;let value=values[piece.type];
-   if(piece.type==='p'){const advance=piece.color==='w'?7-r:r;value+=advance*5}
+   if(piece.type==='p'){
+    const advance=piece.color==='w'?7-r:r;
+    value+=advance*5;
+    pawnFiles[piece.color][c]++;
+   }
    if(piece.type==='n'||piece.type==='b'){const center=7-(Math.abs(3.5-c)+Math.abs(3.5-r));value+=center*5}
    if(piece.type==='q'){const center=7-(Math.abs(3.5-c)+Math.abs(3.5-r));value+=center*2}
+   if(piece.type==='b')bishops[piece.color]++;
+   if(piece.type==='k')kingSquares[piece.color]={r,c};
+   if(piece.type==='r'&&!board.some(row=>row[c]&&row[c].type==='p'))value+=22;
    score+=sign*value;
   }
+  // Hard mode values piece coordination and king shelter, not only material.
+  if(chessDifficulty==='hard'){
+   for(const color of ['w','b']){
+    const sign=color===botColor?1:-1;
+    if(bishops[color]>=2)score+=sign*34;
+    for(let file=0;file<8;file++)if(pawnFiles[color][file]>1)score-=sign*(pawnFiles[color][file]-1)*14;
+    const king=kingSquares[color];
+    if(king){
+     let shield=0;
+     for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const piece=board[r][c];
+      if(piece&&piece.color===color&&piece.type==='p'&&Math.abs(c-king.c)<=1&&
+       (color==='w'?r<king.r&&r>=king.r-2:r>king.r&&r<=king.r+2))shield++;
+     }
+     score+=sign*Math.min(3,shield)*11;
+    }
+   }
+  }
   return score;
+ }
+ function botMovePriority(move){
+  const values={p:100,n:320,b:335,r:500,q:900,k:0};
+  let priority=0;
+  if(move.captured)priority+=1000+values[move.captured]-(values[move.piece]||0)*.15;
+  if(move.promotion)priority+=8000+values[move.promotion];
+  if(move.san&&move.san.includes('#'))priority+=12000;
+  else if(move.san&&move.san.includes('+'))priority+=180;
+  if(move.flags&&(move.flags.includes('k')||move.flags.includes('q')))priority+=60;
+  return priority;
+ }
+ function quiescenceBot(position,alpha,beta,ply,remaining){
+  const maximizing=position.turn()===botColor,inCheck=position.in_check();
+  let best=evaluateBot(position);
+  if(!inCheck){
+   if(maximizing){if(best>=beta)return best;alpha=Math.max(alpha,best)}
+   else{if(best<=alpha)return best;beta=Math.min(beta,best)}
+  }
+  if(remaining<=0)return best;
+  let moves=position.moves({verbose:true});
+  if(!inCheck)moves=moves.filter(move=>move.captured||move.promotion);
+  if(!moves.length)return inCheck?(maximizing?-100000+ply:100000-ply):best;
+  moves.sort((a,b)=>botMovePriority(b)-botMovePriority(a));
+  for(const move of moves){
+   position.move({from:move.from,to:move.to,promotion:move.promotion||'q'});
+   const score=quiescenceBot(position,alpha,beta,ply+1,remaining-1);
+   position.undo();
+   if(maximizing){if(score>best)best=score;if(best>alpha)alpha=best}
+   else{if(score<best)best=score;if(best<beta)beta=best}
+   if(beta<=alpha)break;
+  }
+  return best;
  }
  function searchBot(position,depth,alpha,beta,ply){
   if(position.in_checkmate())return position.turn()===botColor?-100000+ply:100000-ply;
   if(position.in_draw())return 0;
-  if(depth===0)return evaluateBot(position);
+  if(depth===0)return chessDifficulty==='hard'?quiescenceBot(position,alpha,beta,ply,4):evaluateBot(position);
   const maximizing=position.turn()===botColor,moves=position.moves({verbose:true});
-  moves.sort((a,b)=>((b.captured?10:0)+(b.promotion?8:0))-((a.captured?10:0)+(a.promotion?8:0)));
+  if(chessDifficulty==='hard')moves.sort((a,b)=>botMovePriority(b)-botMovePriority(a));
   let best=maximizing?-Infinity:Infinity;
   for(const m of moves){
    position.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
@@ -3303,8 +3387,9 @@ function renderChess(){
   const candidates=game.moves({verbose:true});
   if(!candidates.length)return null;
   if(chessDifficulty==='easy')return candidates[Math.floor(Math.random()*candidates.length)];
+  if(chessDifficulty==='hard')candidates.sort((a,b)=>botMovePriority(b)-botMovePriority(a));
   let best=-Infinity,bestMoves=[],alpha=-Infinity;
-  const depth=chessDifficulty==='medium'?1:3;
+  const depth=chessDifficulty==='medium'?1:4;
   for(const m of candidates){
    game.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
    const score=searchBot(game,depth,alpha,Infinity,1);
