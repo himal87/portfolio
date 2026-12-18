@@ -65,9 +65,9 @@ function createLevel(i){
  // Hard patrol lanes are deliberately kept clear of the ground spike fields.
  // Enemies remain on the same walkable platforms, but no longer patrol through spikes.
  const hardBaseEnemies=[
-  [[830,436,770,890],[1730,436,1650,1830],[2460,436,2380,2580]],
-  [[950,436,900,1050],[1550,436,1495,1660],[2130,436,2070,2220],[2770,436,2700,2890]],
-  [[880,436,820,970],[1450,436,1390,1515],[1980,436,1930,2080],[2530,436,2480,2620],[3060,436,3005,3170]]
+  [[830,436,770,890],[1730,436,1650,1810],[2460,436,2380,2580]],
+  [[950,436,900,1030],[1550,436,1495,1640],[2130,436,2070,2220],[2770,436,2700,2890]],
+  [[880,436,820,950],[1450,436,1390,1500],[1980,436,1930,2060],[2530,436,2480,2600],[3060,436,3005,3170]]
  ];
  const baseEnemies=hard?hardBaseEnemies[i]:s.enemies;
  const extraPlatforms=medium?[
@@ -93,7 +93,7 @@ function createLevel(i){
  ]:hard?[
   [offset+125,435],
   [offset+1045,435],
-  [offset+1395,350],
+  [offset+1490,435],
   [offset+1530,435],
   [offset+1740,435]
  ]:[];
@@ -101,9 +101,9 @@ function createLevel(i){
   [offset+465,356,offset+420,offset+525]
  ]:hard?[
   // Patrolling enemies occupy separate, spike-free platforms with room to react.
-  [offset+520,356,offset+455,offset+585],
+  [offset+520,356,offset+465,offset+580],
   [offset+800,436,offset+735,offset+865],
-  [offset+1270,356,offset+1205,offset+1345]
+  [offset+1270,356,offset+1210,offset+1335]
  ]:[];
  const extension=medium?900:hard?1900:0;
  const exit=medium?[offset+730,378,70,92]:hard?[offset+1810,378,70,92]:s.exit.slice();
