@@ -175,12 +175,12 @@ function update(dt){
  });
  shots=shots.filter(shot=>!shot.dead);if(state!=='running')return;
  if(stage===2){
-  if(player.x>=nextRockAt){
+  if(player.x>=nextRockAt&&snowSlides.length===0){
    const targetX=clamp(player.x+rand(120,250),player.x+75,level.width-35);
    rocks.push({x:targetX,y:-55,size:rand(28,44),phase:'warning',timer:config.rockWarning,vy:0,life:3.5});
    label(targetX,370,'ROCKFALL · MOVE!','#e8f6ff');nextRockAt+=config.rockInterval;
   }
-  if(player.x>=nextSlideAt-190){
+  if(player.x>=nextSlideAt-190&&rocks.length===0){
    const slideX=clamp(nextSlideAt+360,player.x+90,level.width-180);
    snowSlides.push({x:slideX,y:424,w:150,h:46,phase:'warning',timer:config.avalancheWarning,speed:config.avalancheSpeed,life:5});
    label(slideX+75,360,'SNOW SLIDE · JUMP!','#f2fbff');nextSlideAt+=config.avalancheInterval;
@@ -308,7 +308,7 @@ overlayAction.addEventListener('click',()=>{if(['intro','won','lost'].includes(s
 overlaySecondary.addEventListener('click',()=>{location.href='/#gameLibrary';});
 soundButton.addEventListener('click',()=>{sound=!sound;soundButton.textContent=sound?'SOUND ON':'SOUND OFF';soundButton.setAttribute('aria-pressed',sound?'true':'false');if(sound){tone(660,.12,'triangle',.035);document.getElementById('statusLine').textContent='SOUND ENABLED / '+difficulty.toUpperCase();}});
 function resize(){const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
-window.addEventListener('resize',resize,{passive:true});resize();loadLevel(0);state='intro';showOverlay('RIFT SIGNAL FOUND','Enter the first world','Run, jump, dash and duck through three dangerous worlds. Duck under enemy shots, escape falling rocks and leap over snow slides in HIMAL WORLD. Recover at least five shards per world. You have '+config.hearts+' hearts for the entire adventure.','START ADVENTURE');document.getElementById('statusLine').textContent='READY / '+difficulty.toUpperCase();raf=requestAnimationFrame(loop);
+window.addEventListener('resize',resize,{passive:true});resize();loadLevel(0);state='intro';showOverlay('RIFT SIGNAL FOUND','Enter the first world','Run, jump, dash and duck through three dangerous worlds. Hold S/Down or DUCK on touch to dodge enemy shots. Escape falling rocks and leap over snow slides in HIMAL WORLD. Recover at least five shards per world. You have '+config.hearts+' hearts for the entire adventure.','START ADVENTURE');document.getElementById('statusLine').textContent='READY / '+difficulty.toUpperCase();raf=requestAnimationFrame(loop);
 })();
 </script>
 </body></html>
