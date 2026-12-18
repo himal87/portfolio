@@ -2228,8 +2228,7 @@ function ludoCpuChoose(){
     });
    });
    if(captures)value+=hard?captures*145:55;
-   if(!captures&&!safe&&opp.some(other=>ludoState.tokens[ludoState.players.indexOf(other)].some(op=>op>=0&&op<52&&(ludoStart[other]+op)%52===global)))value+=hard?145:55;
-   if(safe)value+=hard?24:14;
+   if(p>=0&&safe)value+=hard?24:14;
    if(hard&&!safe)value-=threats*58;
   }
   if(hard){
@@ -2237,8 +2236,8 @@ function ludoCpuChoose(){
    if(p===-1)value+=activeTokens<2?38:16;
    if(next>=52)value+=(next-51)*18;
    if(next===58)value+=105;
-  }else if(p===-1&&gameDifficulty==='hard')value+=12;
-  return value+Math.random()*(hard?.5:3);
+  }
+  return value+Math.random()*(hard?0.5:3);
  };
  return options.sort((a,b)=>score(b)-score(a))[0];
 }
