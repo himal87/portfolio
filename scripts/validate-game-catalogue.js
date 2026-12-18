@@ -98,7 +98,7 @@ const riftRunnerWebsiteCopyMatchesRuntime =
   catalogue.rift.guide.objective.includes('exactly three hearts') &&
   catalogue.rift.guide.howToPlay.some((step) => step.includes('five controls: LEFT, RIGHT, JUMP, DASH and DUCK')) &&
   catalogue.rift.guide.howToPlay.some((step) => step.includes('1–3 second warning')) &&
-  catalogue.rift.guide.howToPlay.some((step) => step.includes('strictly horizontal or straight vertical')) &&
+  catalogue.rift.guide.howToPlay.some((step) => step.includes('straight horizontal or straight vertical')) &&
   catalogue.rift.guide.howToPlay.some((step) => step.includes('opposite mouse button to jump')) &&
   !JSON.stringify(catalogue.rift).includes('Pale Sky') &&
   !JSON.stringify(catalogue.rift).includes('four on-screen movement');
