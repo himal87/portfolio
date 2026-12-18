@@ -62,21 +62,15 @@ function burst(x,y,color,count,power){for(let i=0;i<count;i++){const a=Math.PI*2
 function label(x,y,text,color){labels.push({x:x,y:y,text:text,color:color,life:1});}
 function createLevel(i){
  const s=LEVELS[i],offset=s.width,medium=difficulty==='medium',hard=difficulty==='hard';
- // Hard maps deliberately mix enemy-only, spike-only and combined encounters.
- // Every combined encounter has a usable run-up, a single jump/dash crossing,
- // and enough clear platform to land; elevated platforms offer alternate lines.
+ // Hard retains long enemy patrols: enemies can travel across wide portions of a platform
+ // and move over spike fields. Their movement is not confined to tiny patrol boxes.
  const hardBaseSpikes=[
   [[390,450,52,20],[930,450,52,20],[1510,450,58,20]],
   [[315,450,52,20],[850,450,52,20],[1420,450,54,20],[1950,450,58,20]],
   [[260,450,50,20],[790,450,52,20],[1280,450,52,20],[1880,450,56,20],[2900,450,52,20]]
  ];
- const hardBaseEnemies=[
-  [[320,436,290,325],[860,436,825,865],[2440,436,2385,2495]],
-  [[245,436,220,255],[775,436,745,785],[1345,436,1315,1355],[2700,436,2650,2750]],
-  [[195,436,160,200],[690,436,660,700],[1775,436,1745,1785],[2320,436,2275,2365]]
- ];
  const baseSpikes=hard?hardBaseSpikes[i]:s.spikes;
- const baseEnemies=hard?hardBaseEnemies[i]:s.enemies;
+ const baseEnemies=s.enemies;
  const extraPlatforms=medium?[
   [offset+95,470,250,100],[offset+410,390,130,18],[offset+600,470,280,100]
  ]:hard?[
@@ -90,8 +84,9 @@ function createLevel(i){
  const extraSpikes=medium?[
   [offset+210,450,52,20],[offset+445,370,44,20],[offset+700,450,54,20]
  ]:hard?[
-  // Mixed encounters: spikes share two platforms with enemies, plus spike-only routes.
+  // Compact spike strips are placed below the long patrol lines, not across whole platforms.
   [offset+270,450,50,20],
+  [offset+740,370,44,20],
   [offset+1190,450,58,20],
   [offset+1690,360,42,20],
   [offset+2100,450,52,20]
@@ -108,11 +103,13 @@ function createLevel(i){
  const extraEnemies=medium?[
   [offset+465,356,offset+420,offset+525]
  ]:hard?[
-  // First and final sections combine a fast enemy with spikes, designed to clear in one jump.
-  // The middle platforms vary the challenge: one enemy-only and one small spike-only section.
-  [offset+195,436,offset+170,offset+205],
-  [offset+690,356,offset+660,offset+700],
-  [offset+2050,436,offset+2020,offset+2055]
+  // Long patrols deliberately cross some spike fields. Players can jump over or stomp the
+  // enemy, bounce, and steer clear before landing; other sections give enemy-only/spike-only choices.
+  [offset+220,436,offset+95,offset+470],
+  [offset+710,356,offset+585,offset+865],
+  [offset+1260,436,offset+1030,offset+1450],
+  [offset+1710,346,offset+1605,offset+1835],
+  [offset+2240,436,offset+1970,offset+2490]
  ]:[];
  const extension=medium?900:hard?2600:0;
  const exit=medium?[offset+730,378,70,92]:hard?[offset+2300,378,70,92]:s.exit.slice();
