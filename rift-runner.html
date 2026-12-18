@@ -38,7 +38,7 @@ button,a{font:inherit}a{color:inherit}.page{width:min(1160px,calc(100% - 30px));
 
 <div class="touch-controls" aria-label="Touch game controls"><button class="touch-btn" data-control="left" type="button" aria-label="Move left">◀ LEFT</button><button class="touch-btn" data-control="right" type="button" aria-label="Move right">RIGHT ▶</button><button class="touch-btn jump" data-control="jump" type="button" aria-label="Jump">JUMP ▲</button><button class="touch-btn dash" data-control="dash" type="button" aria-label="Dash">DASH ◆</button><button class="touch-btn crouch" data-control="crouch" type="button" aria-label="Crouch or duck">DUCK ▼</button></div>
 <section class="control-guide" aria-label="Game controls">
- <span><b>MOVE</b>A/D or ←/→. Left-click = left; right-click = right. Opposite click reverses direction.</span>
+ <span><b>MOVE</b>A/D or ←/→. Left-click = left; right-click = right. Hold to run, tap for a step; opposite click reverses.</span>
  <span><b>JUMP</b>Space, W or ↑</span>
  <span><b>DASH</b>Shift</span>
  <span><b>DUCK</b>S, ↓ or Ctrl</span>
@@ -203,9 +203,10 @@ function update(dt){
  const wantsCrouch=input.crouch&&!pressed.jump&&!pressed.dash&&player.grounded;
  if(wantsCrouch&&!player.crouching){player.y+=20;player.h=28;player.crouching=true;}
  else if(!wantsCrouch&&player.crouching){player.y-=20;player.h=48;player.crouching=false;}
- const leftActive=input.left||mouse.leftHeld||mouse.leftTapRemaining>0;
- const rightActive=input.right||mouse.rightHeld||mouse.rightTapRemaining>0;
- const dir=(rightActive?1:0)-(leftActive?1:0),runSpeed=player.crouching?165:285;
+ const mouseLeft=mouse.leftHeld||mouse.leftTapRemaining>0,mouseRight=mouse.rightHeld||mouse.rightTapRemaining>0;
+ const leftActive=input.left||mouseLeft;
+ const rightActive=input.right||mouseRight;
+ const mouseDir=mouseLeft!==mouseRight?(mouseLeft?-1:1):0,dir=mouseDir||((rightActive?1:0)-(leftActive?1:0)),runSpeed=player.crouching?165:285;
  if(dir){player.facing=dir;player.vx+=(dir*runSpeed-player.vx)*Math.min(1,13*dt);}else if(!dashTime)player.vx*=Math.pow(.0008,dt);
  if(pressed.jump&&player.grounded){player.vy=-650;player.grounded=false;tone(430,.1,'triangle',.035);burst(player.x+17,player.y+player.h,'#a4e9c6',5,55);}
  if(pressed.dash&&dashCooldown<=0){dashTime=.16;dashCooldown=1.05;player.vx=player.facing*850;player.vy=Math.min(player.vy,30);burst(player.x+17,player.y+player.h/2,'#9df2d2',10,105);tone(620,.12,'sawtooth',.035);}
@@ -427,8 +428,8 @@ function drawPlayer(){
    ctx.fillStyle='#fff0bc';ctx.fillRect(-4,-15,3,2);
    ctx.strokeStyle='#ffb34d';ctx.lineWidth=5.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,1);ctx.lineTo(-15,12+run*.35);ctx.moveTo(8,1);ctx.lineTo(14,11-run*.35);ctx.stroke();
    ctx.strokeStyle='#08192f';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,1);ctx.lineTo(-15,12+run*.35);ctx.moveTo(8,1);ctx.lineTo(14,11-run*.35);ctx.stroke();
-   ctx.strokeStyle='#102b4c';ctx.lineWidth=6.5;ctx.beginPath();ctx.moveTo(-6,16);ctx.lineTo(-8+run*.5,24);ctx.moveTo(6,16);ctx.lineTo(9-run*.5,24);ctx.stroke();
-   ctx.strokeStyle='#ffad43';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-8+run*.5,24);ctx.lineTo(-12+run*.5,24);ctx.moveTo(9-run*.5,24);ctx.lineTo(13-run*.5,24);ctx.stroke();
+   ctx.strokeStyle='#102b4c';ctx.lineWidth=6.5;ctx.beginPath();ctx.moveTo(-6,16);ctx.lineTo(-8+run*.5,20);ctx.moveTo(6,16);ctx.lineTo(9-run*.5,20);ctx.stroke();
+   ctx.strokeStyle='#ffad43';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-8+run*.5,21);ctx.lineTo(-12+run*.5,21);ctx.moveTo(9-run*.5,21);ctx.lineTo(13-run*.5,21);ctx.stroke();
   }
  }else{
   if(player.crouching){
@@ -438,7 +439,7 @@ function drawPlayer(){
    rounded(-12,-5,24,24,7,'#e2e9dc','#5a8a7c');ctx.shadowBlur=0;rounded(-10,-22,20,21,7,'#b6d4ce','#476d6d');rounded(-7,-18,14,12,5,'#193d4a');
    ctx.fillStyle='#a9fff0';ctx.beginPath();ctx.ellipse(0,-12,5,3,0,0,Math.PI*2);ctx.fill();
    ctx.strokeStyle='#d8e9dd';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,1);ctx.lineTo(-15,12+run*.35);ctx.moveTo(8,1);ctx.lineTo(14,11-run*.35);ctx.stroke();
-   ctx.strokeStyle='#94c4b1';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-6,16);ctx.lineTo(-8+run*.5,24);ctx.moveTo(6,16);ctx.lineTo(9-run*.5,24);ctx.stroke();
+   ctx.strokeStyle='#94c4b1';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-6,16);ctx.lineTo(-8+run*.5,20);ctx.moveTo(6,16);ctx.lineTo(9-run*.5,20);ctx.stroke();
   }
  }
  if(dashTime>0){ctx.globalAlpha=.65;ctx.strokeStyle=icy?'#a5f4ff':'#95ffe2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-21,-1);ctx.lineTo(-43,7);ctx.moveTo(-20,7);ctx.lineTo(-38,18);ctx.stroke();}
