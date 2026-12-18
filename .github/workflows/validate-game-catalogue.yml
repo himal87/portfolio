@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - 'index.html'
+      - 'rift-runner.html'
       - 'game-catalogue.js'
       - 'game-guides.html'
       - 'community.html'
