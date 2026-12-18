@@ -66,7 +66,7 @@ const riftRunnerPageIsComplete =
   riftRunnerHtml.includes("const LEVELS=[") &&
   riftRunnerHtml.includes("title:'LUMEN WOODS'") &&
   riftRunnerHtml.includes("title:'EMBER FOUNDRY'") &&
-  riftRunnerHtml.includes("title:'THE PALE SKY'") &&
+  riftRunnerHtml.includes("title:'HIMAL WORLD'") &&
   riftRunnerHtml.includes("function hurt(") &&
   riftRunnerHtml.includes("function nextStage(") &&
   riftRunnerHtml.includes("function finish(") &&
@@ -394,7 +394,7 @@ if (!targetTapHasPlayableRenderer) errors.push('The fifteenth Target Tap game ha
 if (!targetTapGuideHasRuntimeFallback) errors.push('Target Tap guide has no fallback when an older cached catalogue is served.');
 if (!riftRunnerHasCard) errors.push('Rift Runner is missing from the homepage built-in game collection.');
 if (!riftRunnerHasRenderer) errors.push('Rift Runner is missing its standalone game-frame renderer or result bridge.');
-if (!riftRunnerPageIsComplete) errors.push('Rift Runner standalone page is missing a required stage, gameplay or input system.');
+if (!riftRunnerPageIsComplete) errors.push('Rift Runner standalone page is missing a required stage, gameplay or input system, including HIMAL WORLD.');
 if (!riftRunnerGuideIsComplete) errors.push('Rift Runner is missing complete shared game-guide metadata.');
 if (!riftRunnerSlotTenOrderIsComplete) errors.push('Rift Runner must be the tenth game and its guide order must match the shifted guide sequence.');
 if (!riftRunnerInputLifecycleIsComplete) errors.push('Rift Runner is missing the Enter-to-advance action or fresh-run result reset.');
