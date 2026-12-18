@@ -158,8 +158,8 @@ function update(dt){
     if(e.windup>0){
      e.windup-=dt;
      if(e.windup<=0){
-      const dirShot=e.aimDir,muzzleX=e.x+19+dirShot*43;
-      shots.push({x:muzzleX,y:e.y-9,vx:dirShot*config.shotSpeed,life:2.4,color:stage===2?'#d8f1ff':'#d6e0e8'});
+      const dirShot=e.aimDir,muzzleX=e.x+19+dirShot*44;
+      shots.push({x:muzzleX,y:e.y-13,vx:dirShot*config.shotSpeed,life:2.4,color:stage===2?'#d8f1ff':'#d6e0e8'});
       e.muzzleFlash=.13;
       e.shotCooldown=config.shotDelay+rand(.2,.75);
       tone(stage===2?510:360,.09,'square',.018);
@@ -179,7 +179,7 @@ function update(dt){
  if(state!=='running')return;
  shots.forEach(shot=>{
   if(shot.dead)return;shot.x+=shot.vx*dt;shot.life-=dt;
-  const playerBox={x:player.x+6,y:player.y+5,w:player.w-12,h:player.h-7},shotBox={x:shot.x-5,y:shot.y-2,w:10,h:4};
+  const playerBox={x:player.x+6,y:player.y+2,w:player.w-12,h:player.h-4},shotBox={x:shot.x-5,y:shot.y-2,w:10,h:4};
   if(overlap(playerBox,shotBox)){shot.dead=true;burst(shot.x,shot.y,'#c5efff',7,80);hurt(shot.x);}
   if(shot.life<=0||shot.x<0||shot.x>level.width)shot.dead=true;
  });
@@ -254,8 +254,8 @@ function drawEnemy(e){
   const face=e.aimDir<0?-1:1;
   ctx.save();
   // The arm supports a compact rifle; the barrel and muzzle point in the bullet direction.
-  ctx.strokeStyle=icy?'#c8e8f5':'#754c3b';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(1,-5);ctx.lineTo(13,-10);ctx.stroke();
   ctx.scale(face,1);
+  ctx.strokeStyle=icy?'#c8e8f5':'#754c3b';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(1,-5);ctx.lineTo(13,-10);ctx.stroke();
   const metal=icy?'#b9d5e5':'#a9b3be',dark=icy?'#354e62':'#26313d',trim=icy?'#e8f6ff':'#e1c39a';
   rounded(5,-17,8,7,1,dark,metal);                 // stock
   rounded(11,-18,18,10,2,dark,metal);              // receiver
