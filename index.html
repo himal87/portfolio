@@ -3343,62 +3343,96 @@ function renderChess(){
   if(move.flags&&(move.flags.includes('k')||move.flags.includes('q')))priority+=60;
   return priority;
  }
- function quiescenceBot(position,alpha,beta,ply,remaining){
+ function botMoveRequest(move){
+  const request={from:move.from,to:move.to};
+  if(move.promotion)request.promotion=move.promotion;
+  return request;
+ }
+ function quiescenceBot(position,alpha,beta,ply,remaining,budget){
+  if(position.in_draw())return 0;
   const maximizing=position.turn()===botColor,inCheck=position.in_check();
-  let best=evaluateBot(position);
+  let best=inCheck?(maximizing?-Infinity:Infinity):evaluateBot(position);
   if(!inCheck){
    if(maximizing){if(best>=beta)return best;alpha=Math.max(alpha,best)}
    else{if(best<=alpha)return best;beta=Math.min(beta,best)}
   }
-  if(remaining<=0)return best;
-  let moves=position.moves({verbose:true});
-  if(!inCheck)moves=moves.filter(move=>move.captured||move.promotion);
+  if(remaining<=0&&!inCheck)return best;
+  const moves=position.moves({verbose:true}).filter(move=>inCheck||move.captured||move.promotion);
   if(!moves.length)return inCheck?(maximizing?-100000+ply:100000-ply):best;
   moves.sort((a,b)=>botMovePriority(b)-botMovePriority(a));
+  let searched=0;
   for(const move of moves){
-   position.move({from:move.from,to:move.to,promotion:move.promotion||'q'});
-   const score=quiescenceBot(position,alpha,beta,ply+1,remaining-1);
-   position.undo();
+   if(budget.nodes>=budget.maxNodes)break;
+   const applied=position.move(botMoveRequest(move));
+   if(!applied)continue;
+   budget.nodes++;searched++;
+   let score;
+   try{
+    score=remaining>0
+     ?quiescenceBot(position,alpha,beta,ply+1,remaining-1,budget)
+     :evaluateBot(position);
+   }finally{
+    position.undo();
+   }
    if(maximizing){if(score>best)best=score;if(best>alpha)alpha=best}
    else{if(score<best)best=score;if(best<beta)beta=best}
    if(beta<=alpha)break;
   }
-  return best;
+  return searched||Number.isFinite(best)?best:evaluateBot(position);
  }
- function searchBot(position,depth,alpha,beta,ply){
+ function searchBot(position,depth,alpha,beta,ply,budget){
   if(position.in_checkmate())return position.turn()===botColor?-100000+ply:100000-ply;
   if(position.in_draw())return 0;
-  if(depth===0)return chessDifficulty==='hard'?quiescenceBot(position,alpha,beta,ply,4):evaluateBot(position);
+  if(budget.nodes>=budget.maxNodes)return evaluateBot(position);
+  budget.nodes++;
+  if(depth<=0)return chessDifficulty==='hard'
+   ?quiescenceBot(position,alpha,beta,ply,2,budget)
+   :evaluateBot(position);
   const maximizing=position.turn()===botColor,moves=position.moves({verbose:true});
   if(chessDifficulty==='hard')moves.sort((a,b)=>botMovePriority(b)-botMovePriority(a));
   else moves.sort((a,b)=>((b.captured?10:0)+(b.promotion?8:0))-((a.captured?10:0)+(a.promotion?8:0)));
-  let best=maximizing?-Infinity:Infinity;
-  for(const m of moves){
-   position.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
-   const score=searchBot(position,depth-1,alpha,beta,ply+1);
-   position.undo();
+  let best=maximizing?-Infinity:Infinity,searched=0;
+  for(const move of moves){
+   if(budget.nodes>=budget.maxNodes)break;
+   const applied=position.move(botMoveRequest(move));
+   if(!applied)continue;
+   let score;
+   try{
+    score=searchBot(position,depth-1,alpha,beta,ply+1,budget);
+   }finally{
+    position.undo();
+   }
+   searched++;
    if(maximizing){if(score>best)best=score;if(best>alpha)alpha=best}
    else{if(score<best)best=score;if(best<beta)beta=best}
    if(beta<=alpha)break;
   }
-  return best;
+  return searched?best:evaluateBot(position);
  }
  function chooseBotMove(){
-  const candidates=game.moves({verbose:true});
+  // Search a FEN clone so analysis can never alter the live game or its undo history.
+  const position=new Chess(game.fen());
+  const candidates=position.moves({verbose:true});
   if(!candidates.length)return null;
   if(chessDifficulty==='easy')return candidates[Math.floor(Math.random()*candidates.length)];
   if(chessDifficulty==='hard')candidates.sort((a,b)=>botMovePriority(b)-botMovePriority(a));
   let best=-Infinity,bestMoves=[],alpha=-Infinity;
-  const depth=chessDifficulty==='medium'?1:4;
-  for(const m of candidates){
-   game.move({from:m.from,to:m.to,promotion:m.promotion||'q'});
-   const score=searchBot(game,depth,alpha,Infinity,1);
-   game.undo();
-   if(score>best){best=score;bestMoves=[m];}
-   else if(score===best)bestMoves.push(m);
+  const depth=chessDifficulty==='medium'?1:2;
+  for(const move of candidates){
+   const applied=position.move(botMoveRequest(move));
+   if(!applied)continue;
+   const budget={nodes:0,maxNodes:chessDifficulty==='hard'?1100:5000};
+   let score;
+   try{
+    score=searchBot(position,depth,alpha,Infinity,1,budget);
+   }finally{
+    position.undo();
+   }
+   if(score>best){best=score;bestMoves=[move]}
+   else if(score===best)bestMoves.push(move);
    if(best>alpha)alpha=best;
   }
-  return bestMoves.length?bestMoves[Math.floor(Math.random()*bestMoves.length)]:candidates[Math.floor(Math.random()*candidates.length)];
+  return bestMoves.length?bestMoves[Math.floor(Math.random()*bestMoves.length)]:null;
  }
  function scheduleBotMove(){
   if(mode!=='bot'||game.turn()!==botColor||game.game_over())return;
@@ -3406,11 +3440,28 @@ function renderChess(){
   botTimer=setTimeout(()=>{
    botTimer=null;
    if(!modal.classList.contains('open')||activeGame!=='chess'||chessModeChoice!=='bot'||game.game_over()){botThinking=false;return}
-   const move=chooseBotMove();botThinking=false;
-   const result=move?game.move({from:move.from,to:move.to,promotion:move.promotion||'q'}):null;
-   const motion=result?chessMoveVisual(boardEl,result):null;
-   draw(motion);
-  },350);
+   let result=null;
+   try{
+    const move=chooseBotMove();
+    if(move){
+     // Revalidate against the live position before committing anything to the board.
+     const legalMove=game.moves({verbose:true}).find(candidate=>
+      candidate.from===move.from&&candidate.to===move.to&&
+      (candidate.promotion||'')===(move.promotion||''));
+     if(legalMove)result=game.move(botMoveRequest(legalMove));
+    }
+   }catch(error){
+    console.error('Chess bot search failed:',error);
+   }
+   botThinking=false;
+   if(result){
+    const motion=chessMoveVisual(boardEl,result);
+    draw(motion);
+   }else{
+    draw();
+    if(!game.game_over())say('The computer could not verify a legal move. No move was applied.');
+   }
+  },150);
  }
  boardEl.addEventListener('click',e=>{
   if(game.game_over()||pendingPromotion||botThinking||(mode==='bot'&&game.turn()!=='w'))return;
