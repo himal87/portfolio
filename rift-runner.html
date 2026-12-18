@@ -38,7 +38,7 @@ button,a{font:inherit}a{color:inherit}.page{width:min(1160px,calc(100% - 30px));
 
 <div class="touch-controls" aria-label="Touch game controls"><button class="touch-btn" data-control="left" type="button" aria-label="Move left">◀ LEFT</button><button class="touch-btn" data-control="right" type="button" aria-label="Move right">RIGHT ▶</button><button class="touch-btn jump" data-control="jump" type="button" aria-label="Jump">JUMP ▲</button><button class="touch-btn dash" data-control="dash" type="button" aria-label="Dash">DASH ◆</button><button class="touch-btn crouch" data-control="crouch" type="button" aria-label="Crouch or duck">DUCK ▼</button></div>
 <section class="control-guide" aria-label="Game controls">
- <span><b>MOVE</b>A/D or ←/→. Left-click = left; right-click = right. Hold to run, tap for a step; opposite click reverses.</span>
+ <span><b>MOVE</b>A/D or ←/→. Hold left/right mouse button to move; a quick click gives a short step. Clicking the opposite direction while moving triggers a jump.</span>
  <span><b>JUMP</b>Space, W or ↑</span>
  <span><b>DASH</b>Shift</span>
  <span><b>DUCK</b>S, ↓ or Ctrl</span>
@@ -62,7 +62,7 @@ const LEVELS=[
 ];
 const themes={forest:{top:'#163a3b',bottom:'#091b27',far:'#224b4a',near:'#143632',ground:'#244d42',edge:'#88bd79',accent:'#73e1bd'},ember:{top:'#502a32',bottom:'#151621',far:'#6a3b43',near:'#37232d',ground:'#57383b',edge:'#d68b5d',accent:'#ffc06b'},snow:{top:'#10283f',bottom:'#6f91a9',far:'#86a7bc',near:'#456b86',ground:'#29465f',edge:'#f5fbff',accent:'#ffb85c',snow:true}};
 let state='intro',stage=0,level=null,player=null,camera=0,score=0,lives=STARTING_LIVES,shards=0,checkpoint=65,invuln=0,dashCooldown=0,dashTime=0,particles=[],labels=[],shots=[],rocks=[],snowSlides=[],nextRockAt=Infinity,nextSlideAt=Infinity,last=0,raf=0,clock=0,portalHint=0,shake=0,audio=null,sound=true,runFinished=false;
-const input={left:false,right:false,crouch:false},mouse={leftHeld:false,rightHeld:false,leftTapRemaining:0,rightTapRemaining:0,leftDownAt:0,rightDownAt:0},pressed={jump:false,dash:false},keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'},reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const input={left:false,right:false,crouch:false},mouse={leftHeld:false,rightHeld:false,leftTapRemaining:0,rightTapRemaining:0,leftDownAt:0,rightDownAt:0,leftIgnored:false,rightIgnored:false},pressed={jump:false,dash:false},keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'},reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
 function shooterShotPathClear(x,y,axis,targetX,targetY){
@@ -206,10 +206,9 @@ function update(dt){
  const wantsCrouch=input.crouch&&!pressed.jump&&!pressed.dash&&player.grounded;
  if(wantsCrouch&&!player.crouching){player.y+=20;player.h=28;player.crouching=true;}
  else if(!wantsCrouch&&player.crouching){player.y-=20;player.h=48;player.crouching=false;}
- const mouseLeft=mouse.leftHeld||mouse.leftTapRemaining>0,mouseRight=mouse.rightHeld||mouse.rightTapRemaining>0;
- const leftActive=input.left||mouseLeft;
- const rightActive=input.right||mouseRight;
- const mouseDir=mouseLeft!==mouseRight?(mouseLeft?-1:1):0,dir=mouseDir||((rightActive?1:0)-(leftActive?1:0)),runSpeed=player.crouching?165:285;
+ const leftActive=input.left||mouse.leftHeld||mouse.leftTapRemaining>0;
+ const rightActive=input.right||mouse.rightHeld||mouse.rightTapRemaining>0;
+ const dir=(rightActive?1:0)-(leftActive?1:0),runSpeed=player.crouching?165:285;
  if(dir){player.facing=dir;player.vx+=(dir*runSpeed-player.vx)*Math.min(1,13*dt);}else if(!dashTime)player.vx*=Math.pow(.0008,dt);
  if(pressed.jump&&player.grounded){player.vy=-650;player.grounded=false;tone(430,.1,'triangle',.035);burst(player.x+17,player.y+player.h,'#a4e9c6',5,55);}
  if(pressed.dash&&dashCooldown<=0){dashTime=.16;dashCooldown=1.05;player.vx=player.facing*850;player.vy=Math.min(player.vy,30);burst(player.x+17,player.y+player.h/2,'#9df2d2',10,105);tone(620,.12,'sawtooth',.035);}
@@ -481,18 +480,31 @@ window.addEventListener('keyup',e=>{if(keyMap[e.code])setInput(keyMap[e.code],fa
 // immediately and leaves the original held direction untouched.
 const MOUSE_TAP_MAX_MS=180;
 const MOUSE_TAP_TOTAL_MS=.18;
+function currentMovementDirection(){
+ const left=input.left||mouse.leftHeld||mouse.leftTapRemaining>0;
+ const right=input.right||mouse.rightHeld||mouse.rightTapRemaining>0;
+ if(left!==right)return left?-1:1;
+ if(player&&Math.abs(player.vx)>70)return player.vx<0?-1:1;
+ return 0;
+}
 function beginMouseDirection(name,direction){
  if(state!=='running')return;
- const opposite=name==='left'?'right':'left';
- input[opposite]=false;
- mouse[opposite+'Held']=false;
- mouse[opposite+'TapRemaining']=0;
- mouse[opposite+'DownAt']=0;
+ const current=currentMovementDirection();
+ if(current!==0&&current!==direction){
+  pressed.jump=true;
+  mouse[name+'Ignored']=true;
+  return;
+ }
+ mouse[name+'Ignored']=false;
  mouse[name+'Held']=true;
  mouse[name+'TapRemaining']=0;
  mouse[name+'DownAt']=performance.now();
 }
 function endMouseDirection(name){
+ if(mouse[name+'Ignored']){
+  mouse[name+'Ignored']=false;
+  return;
+ }
  if(!mouse[name+'Held'])return;
  const heldFor=performance.now()-mouse[name+'DownAt'];
  mouse[name+'Held']=false;
@@ -506,6 +518,7 @@ function stopMouseDirections(){
   mouse[name+'Held']=false;
   mouse[name+'TapRemaining']=0;
   mouse[name+'DownAt']=0;
+  mouse[name+'Ignored']=false;
  });
 }
 canvas.addEventListener('mousedown',e=>{
