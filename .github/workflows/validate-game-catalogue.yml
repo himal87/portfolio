@@ -5,6 +5,7 @@ on:
     paths:
       - 'index.html'
       - 'rift-runner.html'
+      - 'rift-runner-game/**'
       - 'game-catalogue.js'
       - 'game-guides.html'
       - 'community.html'
@@ -20,6 +21,7 @@ on:
     paths:
       - 'index.html'
       - 'rift-runner.html'
+      - 'rift-runner-game/**'
       - 'game-catalogue.js'
       - 'game-guides.html'
       - 'upload.html'
