@@ -1,6 +1,8 @@
 (function () {
   'use strict';
   var path = window.location.pathname || '/';
+  // Embedded game frames must not alter the parent tab's saved device preference.
+  if (new URLSearchParams(window.location.search).has('embeddedGame')) return;
   if (path === '/mobile' || path.indexOf('/mobile/') === 0) return;
   var view = null;
   try {

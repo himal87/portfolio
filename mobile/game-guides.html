@@ -60,7 +60,7 @@
 </main><footer>© 2026 ONLINE GAMES · <a href="/mobile/">HOME</a> · <a href="/mobile/privacy.html">PRIVACY POLICY</a> · <a href="/mobile/terms.html">TERMS OF USE</a> · <a href="/mobile/#contact">CONTACT</a></footer>
 <script>
 /* Load the current built-in gameplay and guide metadata instead of a stale cached copy. */
-document.write('<script src="game-catalogue.js?v=' + Date.now() + '"><\/script>');
+document.write('<script src="/game-catalogue.js?v=' + Date.now() + '"><\/script>');
 </script>
 <script>
 (function(){
@@ -184,6 +184,7 @@ window.refreshGuideJumpList=refreshGuideJumpList;
   const play=document.createElement('a');
   play.className='play';
   play.href='/mobile/#gameLibrary';
+  play.dataset.launch=id;
   play.textContent='PLAY '+String(info.title||id).toUpperCase()+' ↗';
   article.appendChild(play);
 
