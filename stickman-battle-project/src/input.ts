@@ -47,6 +47,7 @@ export class InputManager {
 
   // Track active pointer IDs per touch button so multi-touch (e.g. Move + Attack) is rock-solid
   private pointerMap = new Map<number, string>();
+  private mouseChargePointers = new Map<number, ChargeKey>();
   private buttonEls = new Map<string, HTMLElement>();
   private onFirstGesture: () => void;
   private onChargeReady: () => void;
@@ -99,6 +100,49 @@ export class InputManager {
       btn.addEventListener('lostpointercapture', handleUp);
       btn.addEventListener('contextmenu', (e) => e.preventDefault());
     });
+  }
+
+  bindMouseControls(canvas: HTMLCanvasElement): void {
+    const handleDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+
+      const kind: ChargeKey | null =
+        e.button === 0 ? 'hit' : e.button === 2 ? 'kick' : e.button === 1 ? 'guard' : null;
+      if (!kind) return;
+
+      e.preventDefault();
+      this.onFirstGesture();
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Pointer capture may be unavailable for synthetic browser events
+      }
+      this.mouseChargePointers.set(e.pointerId, kind);
+      const slot = kind === 'hit'
+        ? this.p1Charge.hit
+        : kind === 'kick'
+          ? this.p1Charge.kick
+          : this.p1Charge.guard;
+      this.startCharge(slot);
+    };
+
+    const handleUp = (e: PointerEvent) => {
+      const kind = this.mouseChargePointers.get(e.pointerId);
+      if (!kind) return;
+      this.mouseChargePointers.delete(e.pointerId);
+      const slot = kind === 'hit'
+        ? this.p1Charge.hit
+        : kind === 'kick'
+          ? this.p1Charge.kick
+          : this.p1Charge.guard;
+      this.releaseCharge(slot, this.p1Queue, kind, e.type === 'pointercancel');
+    };
+
+    canvas.addEventListener('pointerdown', handleDown);
+    canvas.addEventListener('pointerup', handleUp);
+    canvas.addEventListener('pointercancel', handleUp);
+    canvas.addEventListener('lostpointercapture', handleUp);
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
   private onControlPress(control: string): void {
@@ -248,6 +292,7 @@ export class InputManager {
       this.p1TouchMove.left = false;
       this.p1TouchMove.right = false;
       this.pointerMap.clear();
+      this.mouseChargePointers.clear();
       for (const btn of this.buttonEls.values()) {
         btn.classList.remove('pressed', 'charging', 'charged');
         btn.style.setProperty('--charge', '0%');

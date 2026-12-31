@@ -26,7 +26,7 @@
     <!-- Desktop Top Bar (automatically hidden on mobile viewports) -->
     <header id="top-bar">
       <div class="brand-badge">STICKMAN BATTLE</div>
-      <div class="top-hint">A/D Move • W Jump • J Hit (Hold 0.55s) • F Kick (Hold 0.55s) • Shift Dodge • S Block • K/Space Tornado</div>
+      <div class="top-hint">←/→ or A/D Move • ↑/W Jump • J / Left Click Hit • F / Right Click Kick • S / Middle Click Guard • Shift Dodge • K/Space Tornado</div>
       <div class="top-actions">
         <button id="btn-mute" class="util-btn" type="button" aria-pressed="false">SFX ON</button>
         <button id="btn-fullscreen" class="util-btn" type="button">FULLSCREEN</button>
@@ -36,7 +36,7 @@
 
     <!-- Main Game Stage -->
     <main id="stage">
-      <canvas id="game-canvas"></canvas>
+      <canvas id="game-canvas" tabindex="0" aria-label="Stickman Battle arena. Use arrow keys or A and D to move."></canvas>
 
       <!-- Combat HUD -->
       <section id="hud" class="hidden" aria-label="Combat HUD">
@@ -158,7 +158,7 @@
           <button id="btn-start" type="button" class="primary-cta">FIGHT!</button>
 
           <div class="controls-legend desktop-legend">
-            <span><strong>P1:</strong> A/D Move • W Jump • J Hit • F Kick • Shift Dodge • S Block • K/Space Tornado</span>
+            <span><strong>P1:</strong> ←/→ or A/D Move • ↑/W Jump • J / Left Click Hit • F / Right Click Kick • S / Middle Click Guard • Shift Dodge • K/Space Tornado</span>
             <span><strong>P2:</strong> Arrows Move/Jump • U/1 Hit • I/2 Kick • O/3 Guard • P/0 Tornado</span>
           </div>
           <div class="controls-legend touch-legend">
@@ -263,6 +263,12 @@
     if (!initialized && typeof game.startMatch === 'function') {
       game.startMatch(requestedMode, requestedDifficulty);
       initialized = true;
+      const arena = document.getElementById('game-canvas');
+      if (arena) {
+        arena.tabIndex = 0;
+        arena.focus({preventScroll:true});
+      }
+      window.focus();
     }
     if (resultSent && state.screen !== 'gameover') {
       resultSent = false;

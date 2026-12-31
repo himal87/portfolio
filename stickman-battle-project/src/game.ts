@@ -122,6 +122,10 @@ export class StickmanBattleGame {
     this.elPauseOverlay = document.getElementById('pause-overlay')!;
 
     this.input.bindTouchButtons(this.elMobileControls);
+    const arenaCanvas = document.getElementById('game-canvas');
+    if (arenaCanvas instanceof HTMLCanvasElement) {
+      this.input.bindMouseControls(arenaCanvas);
+    }
 
     // Mode buttons on title screen
     const modeBtns = document.querySelectorAll<HTMLButtonElement>('[data-mode]');
