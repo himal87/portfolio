@@ -762,9 +762,10 @@ body {
 }
 
 
-/* Desktop uses keyboard and mouse; keep the touch-only control strip off-screen. */
+/* Desktop uses the keyboard for horizontal movement.
+   Keep Jump and every combat action button available at the bottom. */
 @media (hover: hover) and (pointer: fine) {
-  .mobile-controls {
+  .move-row {
     display: none !important;
   }
 }
