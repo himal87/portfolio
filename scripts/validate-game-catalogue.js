@@ -312,7 +312,10 @@ const builtInAndCommunityGuideIndexesAreExpandable =
 const staticStickmanGuideFallbackExists =
   guideHtml.includes('id="stickman-battle"') &&
   guideHtml.includes('<h2>Stickman Battle</h2>') &&
-  guideHtml.includes('Force Strike') &&
+  guideHtml.includes('TORNADO') &&
+  guideHtml.includes('0.55 seconds') &&
+  guideHtml.includes('ARROWS') &&
+  guideHtml.includes('LEFT MOUSE CLICK') &&
   guideHtml.includes('TACTICAL TIPS');
 
 const staticStickmanJumpLinkExists =
