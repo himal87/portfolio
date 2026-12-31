@@ -13,6 +13,8 @@
   #stage{min-height:0;height:100%;}
   /* Website controls mode and difficulty; the game's title menu must never render in the embedded flow. */
   #title-overlay{display:none!important;visibility:hidden!important;pointer-events:none!important;}
+  /* In the embedded match, keep the bottom combat panel visible even if the game bundle toggles .hidden. */
+  #mobile-controls.embed-controls-visible{display:flex!important;visibility:visible!important;opacity:1!important;}
   @media (max-width:900px),(pointer:coarse){
     #top-bar{display:none!important}
     .mobile-util-bar{display:none!important}
@@ -260,15 +262,18 @@
     const game = window.game;
     if (!game || !game.state) return;
     const state = game.state;
-    // The bundled game hides its touch/action controls in 2P mode.
-    // The website embed keeps the bottom action buttons available in every active match.
+    // Keep the embedded match's combat buttons visible despite the bundle's 2P .hidden toggle.
     const combatControls = document.getElementById('mobile-controls');
-    if (combatControls && state.screen !== 'title') {
-      combatControls.classList.remove('hidden');
+    if (combatControls) {
+      const matchIsActive = state.screen !== 'title';
+      combatControls.classList.toggle('embed-controls-visible', matchIsActive);
+      if (matchIsActive) combatControls.classList.remove('hidden');
     }
     if (!initialized && typeof game.startMatch === 'function') {
       game.startMatch(requestedMode, requestedDifficulty);
-      document.getElementById('mobile-controls')?.classList.remove('hidden');
+      const controls = document.getElementById('mobile-controls');
+      controls?.classList.remove('hidden');
+      controls?.classList.add('embed-controls-visible');
       initialized = true;
       const arena = document.getElementById('game-canvas');
       if (arena) {
