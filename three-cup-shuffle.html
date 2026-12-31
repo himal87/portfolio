@@ -398,8 +398,8 @@ body{
   await wait(220);if(!isCurrent(token))return;
   const settings={
    easy:{count:5,duration:560,gap:180},
-   normal:{count:9,duration:410,gap:120},
-   hard:{count:14,duration:290,gap:75}
+   normal:{count:18,duration:150,gap:22},
+   hard:{count:32,duration:85,gap:0}
   }[difficultyLevel];
   message('Follow the ball!','The CPU is shuffling the cups.');
   for(let i=0;i<settings.count;i++){
