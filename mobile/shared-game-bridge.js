@@ -12,6 +12,7 @@
   var previousBodyOverflow = '';
   var historyToken = null;
   var overlayOpen = false;
+  var builtInGameIds = new Set();
 
   function ensureOverlay() {
     if (overlay) return;
@@ -84,12 +85,14 @@
     if (card) {
       if (card.classList.contains('community-game-card') || card.dataset.communityPath || card.dataset.communityGameId) return '';
       if (target.closest('button,a,input,textarea,select')) return '';
-      return card.dataset.id || '';
+      var cardId = card.dataset.id || '';
+      return builtInGameIds.has(cardId) ? cardId : '';
     }
     var shortcut = target.closest('[data-launch],[data-popular-game],[data-friend-game]');
     if (!shortcut) return '';
     if (target.closest('button,a,input,textarea,select') && !target.closest('[data-launch]')) return '';
-    return shortcut.dataset.launch || shortcut.dataset.popularGame || shortcut.dataset.friendGame || '';
+    var launchId = shortcut.dataset.launch || shortcut.dataset.popularGame || shortcut.dataset.friendGame || '';
+    return builtInGameIds.has(launchId) ? launchId : '';
   }
 
   window.addEventListener('click', function (event) {
@@ -127,7 +130,6 @@
 
   async function hydrateBuiltInGameCards() {
     var grid = document.querySelector(GRID_SELECTOR);
-    if (!grid) return;
     try {
       var sourceUrl = new URL('/index.html', window.location.origin);
       sourceUrl.searchParams.set('_mobile_game_source', String(Date.now()));
@@ -141,6 +143,8 @@
         return !card.classList.contains('community-game-card') && !card.dataset.communityPath && !card.dataset.communityGameId;
       });
       if (!sourceCards.length) throw new Error('The root homepage contains no built-in game cards.');
+      builtInGameIds = new Set(sourceCards.map(function (card) { return card.dataset.id; }).filter(Boolean));
+      if (!grid) return;
 
       // Preserve community uploads and remove only the duplicated built-in snapshot.
       Array.from(grid.querySelectorAll('.game-card[data-id]')).forEach(function (card) {

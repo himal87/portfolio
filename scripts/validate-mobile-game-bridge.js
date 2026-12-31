@@ -30,7 +30,8 @@ const checks = [
     read('mobile/game-guides.html').includes('src="/game-catalogue.js')],
   ['mobile community page loads the root game catalogue',
     read('mobile/community.html').includes('src="/game-catalogue.js')],
-  ['mobile guide Play links use the shared launcher',
+  ['mobile guide page loads the shared launcher bridge',
+    read('mobile/game-guides.html').includes('/mobile/shared-game-bridge.js') &&
     read('mobile/game-guides.html').includes('play.dataset.launch=id')],
   ['mobile bridge hydrates built-in cards from the root homepage',
     read('mobile/shared-game-bridge.js').includes("var GRID_SELECTOR = '#gameGrid'") &&
