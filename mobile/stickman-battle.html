@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="pillowfort:mobile-ready" content="any">
+  <title>Stickman Battle</title>
+  <base href="./stickman-battle-project/">
+  <link rel="stylesheet" href="styles.css">
+
+<style id="himal-site-embed-compat">
+  html,body,#app{width:100%;height:100%;min-height:100%;overflow:hidden}
+  #stage{min-height:0;height:100%;}
+  /* Website controls mode and difficulty; the game's title menu must never render in the embedded flow. */
+  #title-overlay{display:none!important;visibility:hidden!important;pointer-events:none!important;}
+  @media (max-width:900px),(pointer:coarse){
+    #top-bar{display:none!important}
+    .mobile-util-bar{display:none!important}
+    .mobile-controls{position:absolute!important;left:0!important;right:0!important;bottom:0!important}
+  }
+  html.himal-host-fullscreen,html.himal-host-fullscreen body,html.himal-host-fullscreen #app{height:100dvh!important;min-height:100dvh!important}
+</style>
+</head>
+<body>
+  <div id="app">
+    <!-- Desktop Top Bar (automatically hidden on mobile viewports) -->
+    <header id="top-bar">
+      <div class="brand-badge">STICKMAN BATTLE</div>
+      <div class="top-hint">A/D Move • W Jump • J Hit (Hold 0.55s) • F Kick (Hold 0.55s) • Shift Dodge • S Block • K/Space Tornado</div>
+      <div class="top-actions">
+        <button id="btn-mute" class="util-btn" type="button" aria-pressed="false">SFX ON</button>
+        <button id="btn-fullscreen" class="util-btn" type="button">FULLSCREEN</button>
+        <button id="btn-pause" class="util-btn" type="button">PAUSE</button>
+      </div>
+    </header>
+
+    <!-- Main Game Stage -->
+    <main id="stage">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Combat HUD -->
+      <section id="hud" class="hidden" aria-label="Combat HUD">
+        <div class="fighter-hud p1-hud">
+          <div class="fighter-meta">
+            <span id="p1-name" class="fighter-name p1-text">YOU</span>
+            <div id="p1-wins" class="win-dots" aria-label="Player 1 round wins">
+              <span class="win-dot"></span>
+              <span class="win-dot"></span>
+            </div>
+          </div>
+          <div class="bar-track hp-track">
+            <div id="p1-hp-fill" class="bar-fill p1-hp"></div>
+          </div>
+          <div class="bar-track energy-track">
+            <div id="p1-energy-fill" class="bar-fill energy-fill"></div>
+            <span class="energy-mark" title="Tornado Kick threshold"></span>
+          </div>
+        </div>
+
+        <div class="center-hud">
+          <div id="round-label" class="round-label">R1</div>
+          <div id="round-timer" class="round-timer">99</div>
+        </div>
+
+        <div class="fighter-hud p2-hud">
+          <div class="fighter-meta">
+            <div id="p2-wins" class="win-dots" aria-label="Opponent round wins">
+              <span class="win-dot"></span>
+              <span class="win-dot"></span>
+            </div>
+            <span id="p2-name" class="fighter-name p2-text">CPU (MEDIUM)</span>
+          </div>
+          <div class="bar-track hp-track">
+            <div id="p2-hp-fill" class="bar-fill p2-hp"></div>
+          </div>
+          <div class="bar-track energy-track">
+            <div id="p2-energy-fill" class="bar-fill energy-fill"></div>
+            <span class="energy-mark" title="Tornado Kick threshold"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compact floating utility controls shown only on mobile (when #top-bar is hidden) -->
+      <div id="mobile-util-bar" class="mobile-util-bar hidden" aria-label="Quick controls">
+        <button id="btn-mute-mob" class="mob-util-btn" type="button" aria-label="Toggle Sound">SFX</button>
+        <button id="btn-fullscreen-mob" class="mob-util-btn" type="button" aria-label="Fullscreen">FULL</button>
+        <button id="btn-pause-mob" class="mob-util-btn" type="button" aria-label="Pause">II</button>
+      </div>
+
+      <!-- Center Round / KO Callout Banner -->
+      <div id="center-banner" class="center-banner hidden" aria-live="polite">ROUND 1</div>
+
+      <!-- Bottom Combat Controls (Pointer Events + 0.55s Hold-to-Charge) -->
+      <section id="mobile-controls" class="mobile-controls hidden" aria-label="Combat Controls">
+        <div class="controls-left">
+          <div class="move-row">
+            <button type="button" class="ctrl-btn move-btn" data-control="left" aria-label="Move Left">
+              <span class="btn-label">LEFT</span>
+            </button>
+            <button type="button" class="ctrl-btn move-btn" data-control="right" aria-label="Move Right">
+              <span class="btn-label">RIGHT</span>
+            </button>
+          </div>
+          <button type="button" class="ctrl-btn jump-btn" data-control="jump" aria-label="Jump">
+            <span class="btn-label">JUMP</span>
+          </button>
+        </div>
+
+        <div class="controls-right">
+          <button type="button" class="ctrl-btn tornado-btn" data-control="tornado" aria-label="Tornado Kick">
+            <span class="btn-label">TORNADO</span>
+            <span class="btn-sub">KICK</span>
+          </button>
+
+          <div class="action-grid">
+            <button type="button" class="ctrl-btn charge-btn hit-btn" data-control="hit" aria-label="Hit">
+              <span class="charge-fill" aria-hidden="true"></span>
+              <span class="btn-label">HIT</span>
+              <span class="btn-sub">HOLD: HEAVY</span>
+            </button>
+            <button type="button" class="ctrl-btn charge-btn kick-btn" data-control="kick" aria-label="Kick">
+              <span class="charge-fill" aria-hidden="true"></span>
+              <span class="btn-label">KICK</span>
+              <span class="btn-sub">HOLD: HEAVY</span>
+            </button>
+            <button type="button" class="ctrl-btn charge-btn guard-btn" data-control="guard" aria-label="Guard">
+              <span class="charge-fill" aria-hidden="true"></span>
+              <span class="btn-label">GUARD</span>
+              <span class="btn-sub">TAP: DODGE</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Title Screen Overlay -->
+      <div id="title-overlay" class="overlay hidden" aria-hidden="true" inert>
+        <div class="menu-card">
+          <h1 class="game-title">STICKMAN BATTLE</h1>
+          <p class="game-subtitle">DOJO DUEL • BEST OF 3 ROUNDS</p>
+
+          <div class="selector-group">
+            <span class="selector-label">MODE</span>
+            <div class="pill-row">
+              <button type="button" class="pill-btn active" data-mode="cpu">VS CPU</button>
+              <button type="button" class="pill-btn" data-mode="2p">2 PLAYERS</button>
+            </div>
+          </div>
+
+          <div id="difficulty-row" class="selector-group">
+            <span class="selector-label">CPU DIFFICULTY</span>
+            <div class="pill-row">
+              <button type="button" class="pill-btn" data-diff="easy">EASY</button>
+              <button type="button" class="pill-btn active" data-diff="medium">MEDIUM</button>
+              <button type="button" class="pill-btn" data-diff="hard">HARD</button>
+            </div>
+          </div>
+
+          <button id="btn-start" type="button" class="primary-cta">FIGHT!</button>
+
+          <div class="controls-legend desktop-legend">
+            <span><strong>P1:</strong> A/D Move • W Jump • J Hit • F Kick • Shift Dodge • S Block • K/Space Tornado</span>
+            <span><strong>P2:</strong> Arrows Move/Jump • U/1 Hit • I/2 Kick • O/3 Guard • P/0 Tornado</span>
+          </div>
+          <div class="controls-legend touch-legend">
+            <span>Tap HIT/KICK/GUARD for quick moves • Hold 0.55s to charge Heavy or Block • Fill Energy for TORNADO KICK</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Round / Match Result Overlay -->
+      <div id="result-overlay" class="overlay hidden">
+        <div class="menu-card result-card">
+          <h2 id="result-title" class="result-title">VICTORY!</h2>
+          <p id="result-sub" class="result-sub">BLUE FIGHTER WINS</p>
+          <div class="result-actions">
+            <button id="btn-result-primary" type="button" class="primary-cta">PLAY AGAIN</button>
+            <button id="btn-result-menu" type="button" class="secondary-cta">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="menu-card result-card">
+          <h2 class="result-title">PAUSED</h2>
+          <div class="result-actions">
+            <button id="btn-resume" type="button" class="primary-cta">RESUME</button>
+            <button id="btn-restart-pause" type="button" class="secondary-cta">RESTART</button>
+            <button id="btn-menu-pause" type="button" class="secondary-cta">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script id="himal-export-loader">
+(async function(){
+  'use strict';
+  async function gunzip(url){
+    if(!('DecompressionStream' in window)) throw new Error('This browser does not support compressed game assets.');
+    const response=await fetch(url,{cache:'force-cache'});
+    if(!response.ok) throw new Error('Could not load game asset: '+url);
+    const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(stream).arrayBuffer();
+  }
+  const fontFiles=[
+    ['Bangers','assets/fonts/Bangers-Regular.ttf.gz','400'],
+    ['Chakra Petch','assets/fonts/ChakraPetch-Regular.ttf.gz','400'],
+    ['Chakra Petch','assets/fonts/ChakraPetch-Bold.ttf.gz','700']
+  ];
+  await Promise.all(fontFiles.map(async function(item){
+    try{
+      const bytes=await gunzip(item[1]);
+      const objectUrl=URL.createObjectURL(new Blob([bytes],{type:'font/ttf'}));
+      const face=new FontFace(item[0],'url('+objectUrl+')',{weight:item[2]});
+      await face.load();document.fonts.add(face);URL.revokeObjectURL(objectUrl);
+    }catch(error){console.warn('Using fallback font:',item[0],error);}
+  }));
+  const code=await gunzip('dist/bundle.js.gz');
+  const script=document.createElement('script');
+  script.textContent=new TextDecoder().decode(code);
+  document.body.appendChild(script);
+})().catch(function(error){
+  console.error('Stickman Battle could not load:',error);
+  const notice=document.createElement('div');
+  notice.setAttribute('role','alert');
+  notice.style.cssText='position:absolute;inset:15%;z-index:99;background:#211812;color:white;padding:24px;border:2px solid #facc15;border-radius:12px;font:600 16px system-ui;text-align:center';
+  notice.textContent='The game assets could not be loaded. Reload the page or try a current browser.';
+  document.body.appendChild(notice);
+});
+</script>
+
+<script id="himal-site-integration">
+(function(){
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  const allowedDifficulty = ['easy','medium','hard'];
+  const requestedDifficulty = allowedDifficulty.includes(params.get('difficulty')) ? params.get('difficulty') : 'medium';
+  const requestedMode = params.get('mode') === '2p' ? '2p' : 'cpu';
+  let initialized = false;
+  let resultSent = false;
+  function send(type, extra) {
+    if (!window.parent || window.parent === window) return;
+    try { window.parent.postMessage(Object.assign({type}, extra || {}), location.origin); } catch (_) {}
+  }
+  // Intercept the result screen's Main Menu action before the bundled game
+  // handler can reopen its hidden internal title menu.
+  document.addEventListener('click', function(event){
+    const target = event.target;
+    const button = target && typeof target.closest === 'function'
+      ? target.closest('#btn-result-menu')
+      : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    send('stickman-battle-main-menu');
+  }, true);
+  const bridgeTimer = window.setInterval(function(){
+    const game = window.game;
+    if (!game || !game.state) return;
+    const state = game.state;
+    if (!initialized && typeof game.startMatch === 'function') {
+      game.startMatch(requestedMode, requestedDifficulty);
+      initialized = true;
+    }
+    if (resultSent && state.screen !== 'gameover') {
+      resultSent = false;
+      send('stickman-battle-reset');
+    }
+    if (state.screen === 'gameover' && !resultSent) {
+      resultSent = true;
+      send('stickman-battle-result', {
+        outcome: state.player.wins > state.opponent.wins ? 'win' : 'lose',
+        playerWins: state.player.wins,
+        opponentWins: state.opponent.wins
+      });
+    }
+  }, 150);
+  window.addEventListener('message', function(event){
+    if (event.origin !== location.origin || event.source !== window.parent) return;
+    const data = event.data;
+    if (!data || data.type !== 'himal-game-fullscreen') return;
+    document.documentElement.classList.toggle('himal-host-fullscreen', !!data.active);
+    requestAnimationFrame(function(){ window.dispatchEvent(new Event('resize')); });
+  });
+  window.addEventListener('beforeunload', function(){ window.clearInterval(bridgeTimer); });
+})();
+</script>
+
+</body>
+</html>
