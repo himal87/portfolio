@@ -260,6 +260,12 @@
     const game = window.game;
     if (!game || !game.state) return;
     const state = game.state;
+    // The bundled game hides its touch/action controls in 2P mode.
+    // The website embed keeps the bottom action buttons available in every active match.
+    const combatControls = document.getElementById('mobile-controls');
+    if (combatControls && state.screen !== 'title') {
+      combatControls.classList.remove('hidden');
+    }
     if (!initialized && typeof game.startMatch === 'function') {
       game.startMatch(requestedMode, requestedDifficulty);
       initialized = true;
