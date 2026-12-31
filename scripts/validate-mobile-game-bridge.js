@@ -2,9 +2,21 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
 const root = process.cwd();
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const syntaxCheck = file => {
+  try {
+    execFileSync(process.execPath, ['--check', path.join(root, file)], { stdio: 'pipe' });
+    return true;
+  } catch (error) {
+    process.stderr.write('JavaScript syntax check failed for ' + file + ': ' +
+      String(error.stderr || error.message || error) + '\n');
+    return false;
+  }
+};
+
 const checks = [
   ['desktop homepage loads the shared embedded-game host',
     read('index.html').includes('/mobile/shared-game-host.js')],
@@ -21,14 +33,18 @@ const checks = [
   ['mobile guide Play links use the shared launcher',
     read('mobile/game-guides.html').includes('play.dataset.launch=id')],
   ['mobile bridge hydrates built-in cards from the root homepage',
-    read('mobile/shared-game-bridge.js').includes("new URL('/index.html'") &&
-    read('mobile/shared-game-bridge.js').includes('#gameGrid .game-card[data-id]')],
+    read('mobile/shared-game-bridge.js').includes("var GRID_SELECTOR = '#gameGrid'") &&
+    read('mobile/shared-game-bridge.js').includes("querySelectorAll('.game-card[data-id]')")],
   ['mobile bridge launches the root runtime with a game ID',
     read('mobile/shared-game-bridge.js').includes("url.searchParams.set('embeddedGame', id)")],
   ['root host opens requested games through the existing launcher',
     read('mobile/shared-game-host.js').includes('window.openGame(gameId)')],
   ['root catalogue contains built-in game guide metadata',
-    read('game-catalogue.js').includes('const guideData')]
+    read('game-catalogue.js').includes('const guideData')],
+  ['mobile bridge JavaScript parses successfully',
+    syntaxCheck('mobile/shared-game-bridge.js')],
+  ['embedded root host JavaScript parses successfully',
+    syntaxCheck('mobile/shared-game-host.js')]
 ];
 
 let failed = 0;
