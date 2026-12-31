@@ -13,6 +13,8 @@
   #stage{min-height:0;height:100%;}
   /* Website controls mode and difficulty; the game's title menu must never render in the embedded flow. */
   #title-overlay{display:none!important;visibility:hidden!important;pointer-events:none!important;}
+  /* This embedded page has no in-game title menu; always keep combat actions visible even if the bundle adds .hidden. */
+  #mobile-controls,#mobile-controls.hidden{display:flex!important;visibility:visible!important;}
   /* In the embedded match, keep the bottom combat panel visible even if the game bundle toggles .hidden. */
   #mobile-controls.embed-controls-visible{display:flex!important;visibility:visible!important;opacity:1!important;}
   @media (max-width:900px),(pointer:coarse){
