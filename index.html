@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script src="/device-router.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2efe6">
 <meta name="description" content="Play free browser games in your browser: 16 built-in games plus admin-approved community uploads. Read clear objectives, controls and game guides. No downloads required.">
@@ -1972,6 +1973,8 @@ function openGame(id,keepChessMode){
   };
   if(onlineRoomGame)mountRoomChatPanel();
 }
+// The embedded mobile host must invoke the same registered game runtime.
+window.openGame = openGame;
 function openRoomLobby(){
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};activeGame='room';chessModeChoice=null;window.onlineChessSelected=null;
  $('#modalIcon').textContent='MP';$('#modalTitle').textContent='Multiplayer Room';$('#modalSub').textContent='ROOM '+(roomCode||'----')+' / '+(roomRole||'PLAYER').toUpperCase();
@@ -4963,4 +4966,5 @@ syncSectionNavigationFromUrl();
 }
 </style>
 
+<script src="/mobile/shared-game-host.js?v=shared-source-20270101"></script>
 </body></html>

@@ -10,6 +10,8 @@ on:
       - 'game-catalogue.js'
       - 'game-guides.html'
       - 'community.html'
+      - 'mobile/**'
+      - 'scripts/validate-mobile-game-bridge.js'
       - 'upload.html'
       - 'moderation.html'
       - 'UPLOAD_SETUP.md'
@@ -26,6 +28,8 @@ on:
       - 'midnight-mischief/**'
       - 'game-catalogue.js'
       - 'game-guides.html'
+      - 'mobile/**'
+      - 'scripts/validate-mobile-game-bridge.js'
       - 'upload.html'
       - 'moderation.html'
       - 'UPLOAD_SETUP.md'
@@ -48,3 +52,5 @@ jobs:
           node-version: 20
       - name: Validate built-in games and guide coverage
         run: node scripts/validate-game-catalogue.js
+      - name: Validate shared mobile game integration
+        run: node scripts/validate-mobile-game-bridge.js
