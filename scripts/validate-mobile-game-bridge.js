@@ -36,6 +36,9 @@ const checks = [
   ['mobile bridge hydrates built-in cards from the root homepage',
     read('mobile/shared-game-bridge.js').includes("var GRID_SELECTOR = '#gameGrid'") &&
     read('mobile/shared-game-bridge.js').includes("querySelectorAll('.game-card[data-id]')")],
+  ['mobile bridge retains playable fallback IDs before its source refresh completes',
+    read('mobile/shared-game-bridge.js').includes('var fallbackIds = []') &&
+    read('mobile/shared-game-bridge.js').includes('builtInGameIds = new Set(fallbackIds.filter')],
   ['mobile bridge launches the root runtime with a game ID',
     read('mobile/shared-game-bridge.js').includes("url.searchParams.set('embeddedGame', id)")],
   ['root host opens requested games through the existing launcher',
