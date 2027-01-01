@@ -1973,6 +1973,8 @@ function openGame(id,keepChessMode){
   };
   if(onlineRoomGame)mountRoomChatPanel();
 }
+// The embedded mobile host must invoke the same registered game runtime.
+window.openGame = openGame;
 function openRoomLobby(){
  cancelAutoRestart();cleanupGame();cleanupGame=function(){};activeGame='room';chessModeChoice=null;window.onlineChessSelected=null;
  $('#modalIcon').textContent='MP';$('#modalTitle').textContent='Multiplayer Room';$('#modalSub').textContent='ROOM '+(roomCode||'----')+' / '+(roomRole||'PLAYER').toUpperCase();
