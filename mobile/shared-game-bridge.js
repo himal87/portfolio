@@ -130,6 +130,17 @@
 
   async function hydrateBuiltInGameCards() {
     var grid = document.querySelector(GRID_SELECTOR);
+    // Keep the copied mobile catalogue playable even if the desktop-source fetch fails.
+    var fallbackIds = [];
+    if (grid) {
+      Array.from(grid.querySelectorAll('.game-card[data-id]')).forEach(function (card) {
+        if (!card.classList.contains('community-game-card') && !card.dataset.communityPath && !card.dataset.communityGameId) fallbackIds.push(card.dataset.id);
+      });
+    }
+    Array.from(document.querySelectorAll('[data-launch],[data-popular-game],[data-friend-game]')).forEach(function (item) {
+      fallbackIds.push(item.dataset.launch || item.dataset.popularGame || item.dataset.friendGame || '');
+    });
+    builtInGameIds = new Set(fallbackIds.filter(function (id) { return /^[a-z0-9_-]{1,64}$/i.test(id); }));
     try {
       var sourceUrl = new URL('/index.html', window.location.origin);
       sourceUrl.searchParams.set('_mobile_game_source', String(Date.now()));
